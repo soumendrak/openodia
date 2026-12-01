@@ -1,8 +1,8 @@
 # Find and mask personal identifiers
 
-`pii` finds Indian mobile numbers, email addresses, URLs, Aadhaar numbers, PAN codes, PIN codes, and calendar dates. It reads Odia digits and ASCII digits, and it runs offline. It does not find names, street addresses, or amounts, so masked text can still identify a person.
+`pii` finds Indian mobile numbers, email addresses, URLs, Aadhaar numbers, PAN codes, PIN codes, calendar dates, and money amounts. It reads Odia digits and ASCII digits, and it runs offline. It does not find names, street addresses, or amounts without `₹`, `Rs`, or `ଟଙ୍କା`, so masked text can still identify a person.
 
-`pii` needs a release newer than 0.1.14. On PyPI 0.1.14, `import openodia.pii` fails and `openodia pii` exits with code 2. `DATE` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["DATE"])` raises `ValueError` and `openodia pii --type DATE` exits 2. From a source checkout, `uv run python` can import it.
+`pii` needs a release newer than 0.1.14. On PyPI 0.1.14, `import openodia.pii` fails and `openodia pii` exits with code 2. `DATE` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["DATE"])` raises `ValueError` and `openodia pii --type DATE` exits 2. `MONEY` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["MONEY"])` raises `ValueError` and `openodia pii --type MONEY` exits 2. From a source checkout, `uv run python` can import it.
 
 Every example on this page is run by the test suite.
 
@@ -43,6 +43,19 @@ A `DATE` is a real calendar day from 1900 to 2099, day before month. A date with
 []
 ```
 
+## Find amounts
+
+A `MONEY` amount is digits, with optional `,` groups and a `.` decimal part, directly after `₹`, `Rs` or `Rs.`, or directly before `ଟଙ୍କା`. One space or no-break space can come between the amount and the sign or word. `Rs` is case-sensitive and must not follow a letter. A `MONEY` match has confidence 0.9. A word such as `lakh` after the digits is not part of the match.
+
+```pycon
+>>> [entity.text for entity in pii.detect("₹1,50,000.50, Rs. 500 ଓ ୫୦୦ ଟଙ୍କା")]
+['₹1,50,000.50', 'Rs. 500', '୫୦୦ ଟଙ୍କା']
+>>> pii.mask("ମୁଁ ୫୦୦ ଟଙ୍କା ଦେଲି")
+'ମୁଁ <MONEY> ଦେଲି'
+>>> pii.detect("rs 500")
+[]
+```
+
 ## Mask matches
 
 `mask` replaces each match with `<TYPE>`. With those tags, masking the result again changes nothing, unless the input chains more than 10 values that were glued together.
@@ -56,7 +69,7 @@ A `DATE` is a real calendar day from 1900 to 2099, day before month. A date with
 'ମୋ ଫୋନ ୯୮୭୬୫୪୩୨୧୦ ଓ <EMAIL>'
 ```
 
-`types` is a list of `PHONE`, `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PINCODE`, and `DATE`. A bare string raises `TypeError`.
+`types` is a list of `PHONE`, `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PINCODE`, `DATE`, and `MONEY`. A bare string raises `TypeError`.
 
 ```pycon
 >>> pii.detect(text, types="EMAIL")
@@ -80,7 +93,7 @@ An Aadhaar-shaped number that passes the Verhoeff checksum has confidence 0.95. 
 
 ## Limits
 
-Overlapping matches become one span. The type is the longest match. When the lengths are equal, the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, and `DATE` wins, so `mask` does not leave part of a detected value visible.
+Overlapping matches become one span. The type is the longest match. When the lengths are equal, the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, and `DATE` wins, so `mask` does not leave part of a detected value visible.
 
 `mask` repeats until the text stops changing, and it stops after 10 passes. After more than 10 glued values, the text it returns can still contain a raw value.
 

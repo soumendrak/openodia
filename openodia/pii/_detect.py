@@ -23,6 +23,8 @@ _PINCODE = re.compile(
     r"(?:(?<![A-Za-z])pin(?:[\s-]?code)?|ପିନ[\u0B00-\u0B7F\u200c\u200d]{0,10})[\s:.-]{0,3}(?<![0-9])([1-9][0-9]{5})(?![0-9])",
     re.IGNORECASE,
 )
+_AMOUNT = r"[0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?"
+_MONEY = re.compile(rf"(?:₹|(?<![A-Za-z])Rs\.?)[ \u00a0]?{_AMOUNT}|{_AMOUNT}[ \u00a0]?ଟଙ୍କା")
 
 _CHECKSUM_PASSED = 0.95
 _SHAPE_ONLY = 0.5
@@ -43,6 +45,7 @@ _DETECTORS: tuple[tuple[PIIType, re.Pattern[str], int, Callable[[str], float]], 
     ("PAN", _PAN, 0, _fixed(0.95)),
     ("PHONE", _PHONE, 0, _fixed(0.9)),
     ("PINCODE", _PINCODE, 1, _fixed(0.8)),
+    ("MONEY", _MONEY, 0, _fixed(0.9)),
 )
 _RANK: dict[PIIType, int] = {kind: rank for rank, kind in enumerate((*(kind for kind, *_ in _DETECTORS), "DATE"))}
 
@@ -171,7 +174,7 @@ def detect(text: str, types: Iterable[str] | None = None, min_confidence: float 
     ``PII_TYPES``. ``min_confidence`` (0 to 1) drops weaker matches first. Matches that
     overlap are merged into one entity spanning all of them, so for every detected value no
     part of it is left visible; see the limits below. Its type and confidence come from the
-    longest match; on a tie the earlier of EMAIL, URL, AADHAAR, PAN, PHONE, PINCODE, DATE wins.
+    longest match; on a tie the earlier of EMAIL, URL, AADHAAR, PAN, PHONE, PINCODE, MONEY, DATE wins.
 
     Limits: an email local part over 64 characters is not found, and one with punctuation keeps
     its earlier part visible; one that starts with non-ASCII letters keeps those letters visible.
