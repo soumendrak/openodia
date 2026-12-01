@@ -415,7 +415,7 @@ def test_pages_name_to_unicode_and_its_two_fonts(page: str) -> None:
 
 def test_the_module_examples_run() -> None:
     result = doctest.testmod(openodia.legacy, optionflags=doctest.ELLIPSIS)
-    assert result == doctest.TestResults(failed=0, attempted=5)
+    assert result == doctest.TestResults(failed=0, attempted=7)
 
 
 LONG_SHAPES = {

@@ -40,6 +40,14 @@ numeric separator rule are for ORTTSarala only (``Kú`` gives ``କୀ`` and ``1
 AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter, with
 one change: ``Gø`` gives ``ଐ``, where that converter puts a space before ``ଐ``.
 
+``legacy.detect_font(text)`` guesses the font from the keys for vowel signs, the left
+matra and the reph, because no two fonts share one of those keys. It returns a
+``FontGuess`` with ``font`` and ``confidence``. ``legacy.to_unicode_auto(text)`` converts
+with that font. Text with an
+Odia code point or a danda gets no font and stays as it is. Latin text with accented
+letters, such as ``café``, can look like AkrutiOriSarala, so pass ``font`` to
+``to_unicode`` when you know the font.
+
 Examples:
     >>> from openodia import legacy
     >>> legacy.decode(b"JX\\xcf\\x85")
@@ -50,9 +58,14 @@ Examples:
     'ଓଡ଼ିଆ'
     >>> legacy.to_unicode("IWÿò@û", font="AkrutiOriSarala")
     'ଓଡ଼ିଆ'
+    >>> legacy.detect_font("IWÿò@û")
+    FontGuess(font='AkrutiOriSarala', confidence=1.0)
+    >>> legacy.to_unicode_auto("JXÏÞA")
+    'ଓଡ଼ିଆ'
 """
 
 from openodia.legacy._convert import SUPPORTED_FONTS, to_unicode
 from openodia.legacy._decode import decode
+from openodia.legacy._detect import FontGuess, detect_font, to_unicode_auto
 
-__all__ = ["SUPPORTED_FONTS", "decode", "to_unicode"]
+__all__ = ["SUPPORTED_FONTS", "FontGuess", "decode", "detect_font", "to_unicode", "to_unicode_auto"]
