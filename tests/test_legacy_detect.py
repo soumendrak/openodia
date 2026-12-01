@@ -1,4 +1,6 @@
 import json
+import random
+import string
 from collections.abc import Callable
 from pathlib import Path
 
@@ -63,8 +65,65 @@ def test_code_points_next_to_the_odia_block_and_dandas_do_not_block_a_guess(text
     assert legacy.detect_font(text)["font"] == "ORTTSarala"
 
 
-def test_a_single_letter_can_match_the_wrong_font() -> None:
-    assert legacy.detect_font("K") == {"font": "AkrutiOriSarala", "confidence": 1.0}
+def test_a_word_of_ascii_characters_only_counts_for_no_font() -> None:
+    assert legacy.detect_font("K") == {"font": None, "confidence": 0.0}
+    assert legacy.detect_font("IWÿò@û Kcð JXÏÞA K bm 2026") == {"font": "AkrutiOriSarala", "confidence": 2 / 3}
+    assert legacy.detect_font("JXÏÞA K") == {"font": "ORTTSarala", "confidence": 1.0}
+
+
+ENGLISH = (
+    "I am at home",
+    "Files: *",
+    "whether or not they are linked directly with the Library itself.",
+    "Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>",
+    "You are not responsible for enforcing compliance by third parties to this License.",
+    "Hello, world! 123 + 456 = 579",
+)
+
+
+@pytest.mark.parametrize("text", ENGLISH)
+def test_plain_english_is_left_as_it_is(text: str) -> None:
+    assert legacy.detect_font(text) == {"font": None, "confidence": 0.0}
+    assert legacy.to_unicode_auto(text) == text
+
+
+def test_two_thousand_seeded_ascii_lines_are_left_as_they_are() -> None:
+    rng = random.Random(194)
+    alphabet = string.ascii_letters + string.digits + string.punctuation + "   "
+    lines = ["".join(rng.choices(alphabet, k=rng.randint(1, 80))) for _ in range(2000)]
+    assert [line for line in lines if legacy.to_unicode_auto(line) != line] == []
+
+
+def test_text_with_a_non_ascii_symbol_can_match_a_font() -> None:
+    assert legacy.detect_font("£5 ½") == {"font": "ORTTSarala", "confidence": 1.0}
+    assert legacy.to_unicode_auto("£5 ½") == "କ୍କ୫ ଷ୍ଟ"
+
+
+def test_a_text_that_mixes_the_two_fonts_gets_one_font_for_all_words() -> None:
+    mixed = "JXÏÞA JXÏÞA IWÿò@û"
+    assert legacy.detect_font(mixed) == {"font": "ORTTSarala", "confidence": 2 / 3}
+    assert legacy.to_unicode_auto(mixed) == "ଓଡ଼ିଆ ଓଡ଼ିଆ ଐଠÿòଅ୰"
+    assert legacy.to_unicode_auto("IWÿò@û") == "ଓଡ଼ିଆ"
+    runs = [legacy.to_unicode_auto(run) for run in ("JXÏÞA JXÏÞA", "IWÿò@û")]
+    assert runs == ["ଓଡ଼ିଆ ଓଡ଼ିଆ", "ଓଡ଼ିଆ"]
+
+
+@pytest.mark.parametrize("space", ["\n", "\t", "\r\n", "\u00a0", "\u2003", "  "])
+def test_a_word_ends_at_any_whitespace(space: str) -> None:
+    assert legacy.detect_font(f"JXÏÞA{space}JXÏÞA") == {"font": "ORTTSarala", "confidence": 1.0}
+    assert legacy.detect_font(f"bm{space}IWÿò@û") == {"font": "AkrutiOriSarala", "confidence": 1.0}
+    assert legacy.to_unicode_auto(f"JXÏÞA{space}JXÏÞA") == f"ଓଡ଼ିଆ{space}ଓଡ଼ିଆ"
+
+
+@pytest.mark.parametrize("text", ["“JXÏÞA”", "‘JXÏÞA’", "«JXÏÞA»", "JXÏÞA…", "JXÏÞA–"])
+def test_punctuation_that_is_not_ascii_is_not_left_out(text: str) -> None:
+    assert legacy.detect_font(text) == {"font": None, "confidence": 0.0}
+    assert legacy.to_unicode_auto(text) == text
+
+
+def test_text_that_is_unchanged_keeps_its_form() -> None:
+    assert legacy.to_unicode_auto("cafe\u0301") == "cafe\u0301"
+    assert len(legacy.to_unicode_auto("cafe\u0301")) == 5
 
 
 @pytest.mark.parametrize("call", [legacy.detect_font, legacy.to_unicode_auto])
@@ -74,21 +133,57 @@ def test_text_must_be_a_string(call: Callable[[bytes], object]) -> None:
 
 
 DETECT_SENTENCE = (
-    "`legacy.detect_font(text)` converts the text with each font and picks the font whose result has the "
-    "most words that `spell.is_correct` accepts. It returns a dict with the keys `font` and `confidence`,"
-    " typed as `FontGuess`. `legacy.to_unicode_auto(text)` converts with that font. A tie, text with no k"
-    "nown word, and text with an Odia code point or a danda get no font, and `to_unicode_auto` leaves the"
-    "m as they are. A short text can match the wrong font: `K` is the word `କ` in AkrutiOriSarala. Pass `"
-    "font` to `to_unicode` when you know the font."
+    "`legacy.detect_font(text)` converts each word of the text with each font and picks the font whose result has the "
+    "most words that `spell.is_correct` accepts. A word is a run of characters between whitespace, as `str.split` sees it, "
+    "and ASCII punctuation at its ends is left out. A word of ASCII characters only counts for no font, because English "
+    "text is typed with the same keys. It returns a dict with the keys `font` and `confidence`, typed as `FontGuess`. "
+    "`confidence` is the count for that font divided by the count for all fonts. `legacy.to_unicode_auto(text)` converts "
+    "the whole text with that font. A tie, text with no known word, text of ASCII words only, and text with an Odia code "
+    "point or a danda get no font, and `to_unicode_auto` leaves them as they are, so plain ASCII text does not change. "
+    "A text that mixes the two fonts gets the one font with the most known words, and the words of the other font are "
+    "converted with it and come out wrong: split such a text into runs of one font and call `to_unicode_auto` on each run. "
+    "Text with a non-ASCII symbol, such as `£` or `½`, can match a font. Pass `font` to `to_unicode` when you know the font."
 )
+DETECT_DOCSTRING = (
+    "Guess which font in `SUPPORTED_FONTS` the keystrokes in `text` were typed in. Each word of `text` is converted with "
+    "each font. A word is a run of characters between whitespace, as `str.split` sees it. ASCII punctuation at the ends of "
+    "a converted word is left out. A word of ASCII characters only counts for no font, because English text is typed with "
+    "the same keys. The guess is the font whose result has the most words that `spell.is_correct` accepts. `confidence` is "
+    "that count divided by the count for all fonts. `font` is None, with confidence 0.0, when no result has a known word or "
+    "when `text` holds an Odia code point (U+0B00 to U+0B7F) or a danda (U+0964, U+0965), because that text is already "
+    "Unicode. On a tie, `font` is None and `confidence` is the share of each tied font. A text that mixes the two fonts "
+    "gets the one font with the most known words, and the words of the other font are converted with it and come out "
+    "wrong. Raises: TypeError: `text` is not `str`."
+)
+AUTO_DOCSTRING = (
+    "Convert `text` with the font `detect_font` picks, or return it unchanged when it picks none. ASCII text has no known "
+    "word, so it comes back unchanged. Raises: TypeError: `text` is not `str`."
+)
+GUESS_DOCSTRING = "The font `detect_font` picks, or None, and the share of known words for it."
+
+
+def _flat(text: str | None) -> str:
+    assert text is not None
+    return " ".join(text.replace("``", "`").split())
 
 
 @pytest.mark.parametrize(
     "page", ["README.md", "docs/index.md", "docs/llms.txt", "CHANGELOG.md", "openodia/legacy/__init__.py"]
 )
 def test_each_page_states_how_the_font_is_guessed(page: str) -> None:
-    text = " ".join((ROOT / page).read_text(encoding="utf-8").replace("``", "`").split())
-    assert DETECT_SENTENCE in text
+    assert DETECT_SENTENCE in _flat((ROOT / page).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(
+    ("doc", "expected"),
+    [
+        (legacy.detect_font.__doc__, DETECT_DOCSTRING),
+        (legacy.to_unicode_auto.__doc__, AUTO_DOCSTRING),
+        (legacy.FontGuess.__doc__, GUESS_DOCSTRING),
+    ],
+)
+def test_each_docstring_states_the_rule(doc: str | None, expected: str) -> None:
+    assert _flat(doc) == expected
 
 
 @pytest.mark.parametrize("page", ["README.md", "docs/index.md"])

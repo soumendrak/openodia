@@ -17,7 +17,8 @@ def _is_unicode_odia(char: str) -> bool:
 
 
 def _known_words(text: str, font: str) -> int:
-    return sum(is_correct(word.strip(punctuation)) for word in to_unicode(text, font).split())
+    legacy_words = " ".join(word for word in text.split() if not word.isascii())
+    return sum(is_correct(word.strip(punctuation)) for word in to_unicode(legacy_words, font).split())
 
 
 def _check(text: object) -> None:
@@ -28,13 +29,16 @@ def _check(text: object) -> None:
 def detect_font(text: str) -> FontGuess:
     """Guess which font in ``SUPPORTED_FONTS`` the keystrokes in ``text`` were typed in.
 
-    ``text`` is converted with each font. A word is a run of characters between spaces,
-    without the punctuation at its ends. The guess is the font whose result has the most
-    words that ``spell.is_correct`` accepts. ``confidence`` is that count divided by the
-    count for all fonts. ``font`` is None, with confidence 0.0, when no result has a known
-    word or when ``text`` holds an Odia code point (U+0B00 to U+0B7F) or a danda (U+0964,
-    U+0965), because that text is already Unicode. On a tie, ``font`` is None and
-    ``confidence`` is the share of each tied font.
+    Each word of ``text`` is converted with each font. A word is a run of characters between
+    whitespace, as ``str.split`` sees it. ASCII punctuation at the ends of a converted word is
+    left out. A word of ASCII characters only counts for no font, because English text is typed
+    with the same keys. The guess is the font whose result has the most words that
+    ``spell.is_correct`` accepts. ``confidence`` is that count divided by the count for all
+    fonts. ``font`` is None, with confidence 0.0, when no result has a known word or when
+    ``text`` holds an Odia code point (U+0B00 to U+0B7F) or a danda (U+0964, U+0965), because
+    that text is already Unicode. On a tie, ``font`` is None and ``confidence`` is the share of
+    each tied font. A text that mixes the two fonts gets the one font with the most known
+    words, and the words of the other font are converted with it and come out wrong.
 
     Raises:
         TypeError: ``text`` is not ``str``.
@@ -53,6 +57,8 @@ def detect_font(text: str) -> FontGuess:
 
 def to_unicode_auto(text: str) -> str:
     """Convert ``text`` with the font ``detect_font`` picks, or return it unchanged when it picks none.
+
+    ASCII text has no known word, so it comes back unchanged.
 
     Raises:
         TypeError: ``text`` is not ``str``.
