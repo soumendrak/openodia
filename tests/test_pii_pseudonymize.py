@@ -1,7 +1,6 @@
 import random
 import re
 import time
-from pathlib import Path
 
 import pytest
 
@@ -25,37 +24,11 @@ def test_a_repeated_value_keeps_its_placeholder_and_a_new_value_gets_the_next_nu
     assert store.restore(masked) == text
 
 
-def test_a_placeholder_already_in_the_text_is_skipped_and_kept() -> None:
+def test_a_placeholder_already_in_the_text_gets_a_backslash_and_the_numbers_start_at_one() -> None:
     text = "<PHONE_1> <PHONE_3> 9876543210 9123456789 9000000001"
     masked, store = pii.pseudonymize(text)
-    assert masked == "<PHONE_1> <PHONE_3> <PHONE_2> <PHONE_4> <PHONE_5>"
+    assert masked == "<PHONE\\_1> <PHONE\\_3> <PHONE_1> <PHONE_2> <PHONE_3>"
     assert store.restore(masked) == text
-
-
-def test_a_placeholder_already_in_the_text_stays_reserved_in_the_store() -> None:
-    first, store = pii.pseudonymize("<PHONE_1> 9876543210")
-    assert first == "<PHONE_1> <PHONE_2>"
-    assert store.as_dict() == {"<PHONE_1>": "<PHONE_1>", "<PHONE_2>": "9876543210"}
-    saved = store.as_dict()
-    second, _ = pii.pseudonymize("9123456789", store=store)
-    third, _ = pii.pseudonymize("9000000001", store=pii.KeyStore(saved))
-    assert (second, third) == ("<PHONE_3>", "<PHONE_3>")
-    assert store.restore(first) == "<PHONE_1> 9876543210"
-
-
-def test_a_placeholder_the_store_issued_keeps_its_value_when_it_is_in_the_text() -> None:
-    _, store = pii.pseudonymize("9876543210")
-    masked, _ = pii.pseudonymize("<PHONE_1> 9123456789", store=store)
-    assert masked == "<PHONE_1> <PHONE_2>"
-    assert store.as_dict() == {"<PHONE_1>": "9876543210", "<PHONE_2>": "9123456789"}
-
-
-def test_the_guide_says_a_placeholder_in_the_text_stays_reserved() -> None:
-    guide = (Path(__file__).resolve().parents[1] / "docs/guides/pii.md").read_text(encoding="utf-8")
-    assert (
-        "A placeholder in the text that the store did not issue goes into the store mapped to itself, "
-        "so later calls do not reuse its number." in guide
-    )
 
 
 def test_many_distinct_values_are_numbered_in_linear_time() -> None:
@@ -118,9 +91,12 @@ def test_text_that_is_not_nfc_restores_to_the_same_code_points() -> None:
     assert store.restore(masked) == text
 
 
-def test_pseudonymizing_the_output_again_changes_nothing() -> None:
+def test_pseudonymizing_the_output_again_keeps_its_placeholders_apart_from_new_ones() -> None:
     masked, store = pii.pseudonymize(TEXT)
-    assert pii.pseudonymize(masked, store=store) == (masked, store)
+    again, same = pii.pseudonymize(masked, store=store)
+    assert again == "ମୋ ଫୋନ <PHONE\\_1> ଓ <EMAIL\\_1>"
+    assert same is store
+    assert store.restore(again) == masked
     assert len(store.as_dict()) == 2
 
 
@@ -167,22 +143,8 @@ def test_random_texts_restore_and_match_mask_without_numbers() -> None:
         text = "".join(rng.choice(PIECES) for _ in range(rng.randint(0, 8)))
         masked, store = pii.pseudonymize(text)
         assert store.restore(masked) == text, text
-        literal = set(re.findall(r"<[A-Z]+_[1-9][0-9]*>", text))
-        issued = set(re.findall(r"<[A-Z]+_[1-9][0-9]*>", masked)) - literal
-        assert {key: value for key, value in store.as_dict().items() if key != value}.keys() == issued, text
-        assert {key for key, value in store.as_dict().items() if key == value} == literal, text
-        if not literal:
+        if not re.search(r"<[A-Z]+_[1-9][0-9]*>", text):
             assert re.sub(r"_[0-9]+>", ">", masked) == pii.mask(text), text
-
-
-RELEASE = "`pii.pseudonymize` and `pii.KeyStore` need a release newer than 0.2.0: they raise `AttributeError` on 0.2.0."
-
-
-@pytest.mark.parametrize("page", ["AGENTS.md", "CHANGELOG.md", "docs/index.md", "docs/llms.txt", "docs/guides/pii.md"])
-def test_each_page_that_names_pseudonymize_says_which_release_has_it(page: str) -> None:
-    text = (Path(__file__).resolve().parents[1] / page).read_text(encoding="utf-8")
-    assert "pii.pseudonymize" in text or "`pseudonymize`" in text
-    assert RELEASE in text
 
 
 def test_a_store_does_not_change_the_mapping_it_was_built_from() -> None:

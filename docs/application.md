@@ -34,7 +34,7 @@ name.generate_names()
 
 #### Masking phone numbers, emails, URLs, Aadhaar, PAN, PIN codes and dates
 
-- `openodia.pii.mask(text)` replaces them with `<PHONE>`, `<EMAIL>`, `<AADHAAR>`, `<PAN>`, `<PINCODE>`, `<URL>` and `<DATE>` tags. See [Find and mask personal identifiers](guides/pii.md) for what it does and does not catch. It does not mask names. `openodia.pii.pseudonymize(text)` writes numbered tags such as `<PHONE_1>` instead and returns a key store whose `restore` puts the values back. `openodia pii` exits 2 on 0.1.14 and `import openodia.pii` fails there; it needs a newer release.
+- `openodia.pii.mask(text)` replaces them with `<PHONE>`, `<EMAIL>`, `<AADHAAR>`, `<PAN>`, `<PINCODE>`, `<URL>` and `<DATE>` tags. See [Find and mask personal identifiers](guides/pii.md) for what it does and does not catch. It does not mask names. `openodia.pii.pseudonymize(text)` writes numbered tags such as `<PHONE_1>` instead and returns a key store whose `restore` puts the values back. `pii.pseudonymize` and `pii.KeyStore` need a release newer than 0.2.0: they raise `AttributeError` on 0.2.0. `openodia pii` exits 2 on 0.1.14 and `import openodia.pii` fails there; it needs a newer release.
 
 #### Masking names: 
 

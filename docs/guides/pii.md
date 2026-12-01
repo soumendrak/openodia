@@ -67,7 +67,7 @@ TypeError: types must be a list of PII type names, not a single string; wrap it 
 
 ## Pseudonymize and restore
 
-`pseudonymize` replaces each match with a numbered placeholder such as `<PHONE_1>`. It returns the text and a `KeyStore`. A value seen before gets the same placeholder again. A new value gets the lowest free number of its type. A number is not free when its placeholder is already in the text or in the store. A placeholder in the text that the store did not issue goes into the store mapped to itself, so later calls do not reuse its number. `restore` puts back each value that the store has a placeholder for. Other text stays as written.
+`pseudonymize` replaces each match with a numbered placeholder such as `<PHONE_1>`. It returns the text and a `KeyStore`. A value seen before gets the same placeholder again. A new value gets the lowest free number of its type. A number is free when the store has no placeholder with it. `restore` puts back each value that the store has a placeholder for. Other text stays as written.
 
 ```pycon
 >>> masked, store = pii.pseudonymize("9876543210, 9123456789, 9876543210")
@@ -79,7 +79,15 @@ TypeError: types must be a list of PII type names, not a single string; wrap it 
 {'<PHONE_1>': '9876543210', '<PHONE_2>': '9123456789'}
 ```
 
-`store.restore(masked)` gives back the text you passed when that text holds no placeholder that the store issued before the call. Pass `store=` to continue the numbers of an earlier call. `KeyStore(store.as_dict())` rebuilds a store, for example from saved JSON. The store holds the raw values, so keep it as private as the original text.
+Text that already holds a string shaped like a placeholder, such as `<PHONE_1>`, is kept apart from the placeholders that the store issues. `pseudonymize` adds one backslash after the type name, so `<PHONE_1>` becomes `<PHONE\_1>`, and `restore` removes it. So `store.restore(masked)` gives back the text you passed, also when you reuse one store for many texts. A call that raises leaves the store as it was. Pass `store=` to continue the numbers of an earlier call. `KeyStore(store.as_dict())` rebuilds a store, for example from saved JSON. The store holds the raw values, so keep it as private as the original text.
+
+```pycon
+>>> second, _ = pii.pseudonymize("<PHONE_1> wrote 9123456789", store=store)
+>>> second
+'<PHONE\\_1> wrote <PHONE_2>'
+>>> store.restore(second)
+'<PHONE_1> wrote 9123456789'
+```
 
 ```pycon
 >>> again, _ = pii.pseudonymize("a@b.com 9876543210", store=pii.KeyStore(store.as_dict()))
