@@ -45,7 +45,7 @@ A `DATE` is a real calendar day from 1900 to 2099, day before month. A date with
 
 ## Find amounts
 
-A `MONEY` amount is digits, with optional `,` groups and a `.` decimal part, directly after `₹`, `Rs` or `Rs.`, or directly before `ଟଙ୍କା`. One space or no-break space can come between the amount and the sign or word. `Rs` is case-sensitive and must not follow a letter. A `MONEY` match has confidence 0.9. A word such as `lakh` after the digits is not part of the match.
+A `MONEY` amount is digits, with optional `,` groups and a `.` decimal part, directly after `₹`, `Rs` or `Rs.`, or directly before `ଟଙ୍କା`. One space or no-break space can come between the amount and the sign or word. `Rs` is case-sensitive and must not follow a letter. A `MONEY` match has confidence 0.9. A word such as `lakh` after the digits is not part of the match. The amount before `ଟଙ୍କା` starts where its number starts, so `1.2.3 ଟଙ୍କା` holds no `MONEY`.
 
 ```pycon
 >>> [entity.text for entity in pii.detect("₹1,50,000.50, Rs. 500 ଓ ୫୦୦ ଟଙ୍କା")]

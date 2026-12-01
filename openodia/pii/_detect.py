@@ -10,6 +10,7 @@ from typing import NamedTuple
 from openodia.numbers import odia_to_ascii
 from openodia.pii._date import find_dates
 from openodia.pii._entity import PII_TYPES, PIIEntity, PIIType
+from openodia.pii._money import MONEY
 from openodia.pii._verhoeff import is_valid
 
 _URL = re.compile(r"(?i:https?://|(?<![A-Za-z0-9@.-])www\.)(?:[^\s<>\"'।]|'(?=[^\s<>\"'।.,;:!?)\]]))*[^\s<>\"'।.,;:!?)\]]")
@@ -23,8 +24,6 @@ _PINCODE = re.compile(
     r"(?:(?<![A-Za-z])pin(?:[\s-]?code)?|ପିନ[\u0B00-\u0B7F\u200c\u200d]{0,10})[\s:.-]{0,3}(?<![0-9])([1-9][0-9]{5})(?![0-9])",
     re.IGNORECASE,
 )
-_AMOUNT = r"[0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?"
-_MONEY = re.compile(rf"(?:₹|(?<![A-Za-z])Rs\.?)[ \u00a0]?{_AMOUNT}|{_AMOUNT}[ \u00a0]?ଟଙ୍କା")
 
 _CHECKSUM_PASSED = 0.95
 _SHAPE_ONLY = 0.5
@@ -45,7 +44,7 @@ _DETECTORS: tuple[tuple[PIIType, re.Pattern[str], int, Callable[[str], float]], 
     ("PAN", _PAN, 0, _fixed(0.95)),
     ("PHONE", _PHONE, 0, _fixed(0.9)),
     ("PINCODE", _PINCODE, 1, _fixed(0.8)),
-    ("MONEY", _MONEY, 0, _fixed(0.9)),
+    ("MONEY", MONEY, 0, _fixed(0.9)),
 )
 _RANK: dict[PIIType, int] = {kind: rank for rank, kind in enumerate((*(kind for kind, *_ in _DETECTORS), "DATE"))}
 

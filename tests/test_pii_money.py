@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -48,6 +49,25 @@ def test_an_amount_after_a_rupee_sign_or_before_taka_is_money(text: str, found: 
 )
 def test_text_without_a_marker_next_to_the_amount_is_not_money(text: str) -> None:
     assert amounts(text) == []
+
+
+@pytest.mark.parametrize(
+    "text", ["1" * 50_000, "1," * 25_000, "11," * 17_000, "1." * 25_000], ids=["digits", "commas", "pairs", "dots"]
+)
+def test_a_long_number_without_a_marker_is_scanned_in_linear_time(text: str) -> None:
+    started = time.perf_counter()
+    assert amounts(text) == []
+    assert time.perf_counter() - started < 2
+
+
+@pytest.mark.parametrize(("text", "found"), [("1..5 ଟଙ୍କା", ["5 ଟଙ୍କା"]), ("1.2.3 ଟଙ୍କା", [])])
+def test_an_amount_before_taka_starts_where_its_number_starts(text: str, found: list[str]) -> None:
+    assert amounts(text) == found
+
+
+def test_the_guide_states_where_an_amount_before_taka_starts() -> None:
+    guide = (Path(__file__).resolve().parents[1] / "docs/guides/pii.md").read_text(encoding="utf-8")
+    assert "The amount before `ଟଙ୍କା` starts where its number starts, so `1.2.3 ଟଙ୍କା` holds no `MONEY`." in guide
 
 
 def test_money_has_its_own_confidence_and_tag() -> None:
