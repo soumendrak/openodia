@@ -13,16 +13,17 @@ _PAIR = re.compile(r'`(?P<call>[a-z_.]+)\("(?P<arg>[^"`]+)"\)` gives `(?P<new>[^
 _PINNED_OLD = {
     ("hyphenate", "ଭୁବନେଶ୍ୱର"): "ଭୁ-ବ-ନେ-ଶ୍ୱର",
     ("hyphenate", "ଅଣ୍ଡରୱର୍କସ୍"): "ଅ-ଣ୍ଡ-ରୱର୍କ-ସ୍",
-    ("correct_text", "ବିସ୍ୱ"): "ବିଶ୍ୱ",
-    ("correct_text", "ଆକ୍ୱ"): "ଆକ୍ୱା",
+    ("correct_text", "ୱାଟଶୁ"): "ୱାଟର",
+    ("correct_text", "ୱାଶେଲ"): "ୱାସେଲ",
 }
 _CALLS = {"hyphenate": syllable.hyphenate, "correct_text": spell.correct_text}
 _OUTLINE = (
     "- `ୱ` as a consonant also changes `syllable.hyphenate`, `spell.suggest`, `spell.correct_text` and `openodia spell`. "
     "`hyphenate` used to treat `ୱ` as a break with no hyphen beside it, and now puts a hyphen between aksharas: "
     "<pair>, and <pair>. "
-    "Spell ranking counts aksharas, and a conjunct with `ୱ` is now one akshara, "
-    "so for a misspelt word with `ୱ` a wrong word can rank above the right one: "
+    "Spell ranking counts aksharas, and a conjunct with `ୱ` is now one akshara. "
+    "The ranking also weighs a replaced akshara (see the `openodia.spell` entry above), "
+    "so the first suggestion changes for some misspelt words with `ୱ`: "
     "<pair>, and <pair>. "
     "`spell.is_correct`, `openodia spell --check` and `sandhi.split` do not change."
 )

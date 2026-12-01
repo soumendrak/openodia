@@ -77,7 +77,10 @@ def test_suggest_finds_a_swap_combined_with_an_insertion() -> None:
 def test_suggest_returns_the_requested_number_of_candidates() -> None:
     from openodia import spell
 
-    assert spell.suggest("ନମସ୍କର", top_k=5) == ["ନମସ୍କାର", "ନମ୍ବର", "ଚମତ୍କାର", "ନରମ", "ନର୍କର"]
+    five = spell.suggest("ନମସ୍କର", top_k=5)
+    assert len(five) == 5
+    assert five[0] == "ନମସ୍କାର"
+    assert five == spell.suggest("ନମସ୍କର", top_k=50)[:5]
 
 
 def test_suggest_of_a_dictionary_word_with_top_k_zero_is_empty() -> None:
@@ -90,7 +93,8 @@ def test_equal_distance_and_frequency_break_ties_by_code_point() -> None:
     from openodia import spell
 
     ranked = spell.suggest("ତସ", top_k=40)
-    assert ranked.index("ଏସ") + 1 == ranked.index("ତର")
+    assert ranked.index("ପାସ") + 1 == ranked.index("ପେସ")
+    assert ranked.index("ପେସ") + 1 == ranked.index("ପୋସ")
 
 
 @pytest.mark.parametrize(
@@ -117,7 +121,6 @@ def test_a_word_a_few_letters_away_beats_a_more_common_word_further_away(typo: s
     (
         ("ଶ୍ୱିଗଲିଙ୍ଗ୍", "ସ୍ୱିଗଲିଙ୍ଗ୍"),
         ("ୱୋଲଟୀ", "ୱୋଲଟି"),
-        ("ୱାଶେଲ", "ୱାସେଲ"),
         ("ୟେୱନ", "ୟେୱନ୍"),
         ("ୱାବୀଟ୍", "ୱାବିଟ୍"),
         ("ୱିଶିସ୍", "ୱିସିସ୍"),
@@ -135,16 +138,60 @@ def test_frequency_still_outweighs_one_extra_letter_of_distance() -> None:
     from openodia import spell
 
     ranked = spell.suggest("ତସ", top_k=40)
-    assert ranked[0] == "ଆସ"
-    assert ranked.index("ଘାସ") < ranked.index("ହସ")
+    assert ranked[0] == "ତଳ"
+    assert ranked.index("ଘାସ") < ranked.index("ଏସ")
 
 
-def test_one_letter_weighs_as_much_as_appearing_about_three_point_eight_times_as_often() -> None:
+def test_one_letter_weighs_as_much_as_appearing_about_three_point_two_times_as_often() -> None:
     from openodia import spell
 
-    assert spell.suggest("ସପୀଂଗ") == ["ସପିଂଗ", "ସଜାଗ", "ସଙ୍କଗ", "ସମୟ", "ସପିଂ"]
-    assert spell.suggest("ଆଠି", top_k=3) == ["ଆଖି", "ଆସ", "ଆତ୍ମ"]
-    assert spell.suggest("ଯୋସତା") == ["ଯୋତା", "ଯୋଗ୍ୟତା", "ଯୋଜନା", "ଜୋତା", "ଯୋଗ୍ୟ"]
+    ranked = spell.suggest("ସବଜ", top_k=40)
+    assert ranked.index("ସବୁ") < ranked.index("ପବନ")
+    assert ranked.index("ବଡ") < ranked.index("ସବୁ")
+    assert spell.suggest("ଆଠି", top_k=1) == ["ଆଖି"]
+    assert spell.suggest("ଯୋସତା", top_k=1) == ["ଯୋତା"]
+
+
+def test_an_akshara_that_differs_in_more_than_one_part_weighs_as_much_as_appearing_about_thirty_four_times_less_often() -> (
+    None
+):
+    from openodia import spell
+
+    ranked = spell.suggest("ବୀଚ୍ଛେଦ", top_k=100)
+    assert ranked.index("ବୀମ") < ranked.index("ବୀଣା")
+    assert ranked.index("ବୀମା") < ranked.index("ବୀମ")
+
+
+def test_a_conjunct_that_differs_in_one_consonant_beats_a_whole_akshara_change() -> None:
+    from openodia import spell
+
+    assert spell.suggest("ବିସ୍ୱ", top_k=1) == ["ବିଶ୍ୱ"]
+    assert spell.correct_text("ବିସ୍ୱ") == "ବିଶ୍ୱ"
+
+
+def test_a_conjunct_that_differs_in_one_sign_beats_a_common_word_with_a_different_akshara() -> None:
+    from openodia import spell
+
+    assert spell.suggest("ଆକ୍ୱ", top_k=1) == ["ଆକ୍ୱା"]
+    assert spell.correct_text("ଆକ୍ୱ") == "ଆକ୍ୱା"
+
+
+def test_replacing_a_vowel_letter_by_a_consonant_costs_more_than_a_one_part_change() -> None:
+    from openodia import spell
+
+    assert spell.suggest("ଗୋଏ", top_k=1) == ["ଗୋଟିଏ"]
+
+
+def test_an_akshara_that_differs_only_in_its_vowel_sign_beats_one_that_also_changes_its_consonant() -> None:
+    from openodia import spell
+
+    assert spell.suggest("ନେଉତୀ", top_k=1) == ["ନେଉତି"]
+
+
+def test_a_missing_halant_inside_a_conjunct_beats_a_word_with_other_aksharas() -> None:
+    from openodia import spell
+
+    assert spell.suggest("ଫ୍ୟାନସକ୍ଲ୍", top_k=1) == ["ଫ୍ୟାନ୍ସକ୍ଲ୍"]
 
 
 def test_a_vowel_sign_that_decomposes_still_counts_as_one_letter() -> None:
@@ -152,7 +199,7 @@ def test_a_vowel_sign_that_decomposes_still_counts_as_one_letter() -> None:
 
     assert spell.suggest("ଭାବୈଲା", top_k=1) == ["ଭାବିଲା"]
     assert spell.correct_text("ଭାବୈଲା") == "ଭାବିଲା"
-    assert spell.suggest("ବୌକା", top_k=3) == ["ମକା", "ବୋକା", "ଫିକା"]
+    assert spell.suggest("ବୌକା", top_k=3) == ["ବୋକା", "ମକା", "ଫିକା"]
 
 
 def test_decomposed_input_is_ranked_as_its_nfc_form() -> None:
@@ -165,9 +212,9 @@ def test_decomposed_input_is_ranked_as_its_nfc_form() -> None:
 def test_a_compatibility_character_counts_as_the_one_character_typed() -> None:
     from openodia import spell
 
-    assert spell.suggest("କନ୍ତୁ…") == ["କରନ୍ତୁ", "କିନ୍ତୁ", "କର", "କରିବା", "କରେ"]
-    assert spell.suggest("କନ୍ତୁ½") == ["କରନ୍ତୁ", "କିନ୍ତୁ", "କର", "କରିବା", "କରେ"]
-    assert spell.suggest("ଚରﬁ") == ["ଚରଣ", "ଚରମ", "କର", "ଘର", "ରଖ"]
+    assert spell.suggest("କନ୍ତୁ…") == ["କରନ୍ତୁ", "କିନ୍ତୁ", "ତନ୍ତୁ", "କର", "ଡନ୍ତୁ"]
+    assert spell.suggest("କନ୍ତୁ½") == ["କରନ୍ତୁ", "କିନ୍ତୁ", "ତନ୍ତୁ", "କର", "ଡନ୍ତୁ"]
+    assert spell.suggest("ଚରﬁ") == ["ଚରଣ", "ଚରମ", "କର", "ଘର", "ର"]
 
 
 def test_a_smaller_top_k_is_a_prefix_of_a_larger_one() -> None:
@@ -325,10 +372,10 @@ def test_suggestion_accuracy_on_seeded_wa_and_control_typos() -> None:
     assert (len(wa), len(control)) == (287, 141)
     wa_suggestions = [(word, spell.suggest(typo)) for typo, word in wa]
     control_suggestions = [(word, spell.suggest(typo)) for typo, word in control]
-    assert sum(found[:1] == [word] for word, found in wa_suggestions) >= 218
-    assert sum(word in found for word, found in wa_suggestions) >= 266
-    assert sum(found[:1] == [word] for word, found in control_suggestions) >= 95
-    assert sum(word in found for word, found in control_suggestions) >= 122
+    assert sum(found[:1] == [word] for word, found in wa_suggestions) >= 237
+    assert sum(word in found for word, found in wa_suggestions) >= 280
+    assert sum(found[:1] == [word] for word, found in control_suggestions) >= 108
+    assert sum(word in found for word, found in control_suggestions) >= 133
 
 
 def test_cli_corrects_suggests_and_checks(capsys: pytest.CaptureFixture[str]) -> None:
