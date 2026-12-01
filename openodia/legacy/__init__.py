@@ -40,12 +40,12 @@ numeric separator rule are for ORTTSarala only (``Kú`` gives ``କୀ`` and ``1
 AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter, with
 one change: ``Gø`` gives ``ଐ``, where that converter puts a space before ``ଐ``.
 
-``legacy.detect_font(text)`` guesses the font from the keys for vowel signs, the left
-matra and the reph, because no two fonts share one of those keys. It returns a dict
-with the keys ``font`` and ``confidence``, typed as ``FontGuess``.
-``legacy.to_unicode_auto(text)`` converts with that font. Text with an Odia code point
-or a danda gets no font and stays as it is. Latin text with accented letters, such as
-``café``, can look like AkrutiOriSarala, so pass ``font`` to
+``legacy.detect_font(text)`` converts the text with each font and picks the font whose
+result has the most words that ``spell.is_correct`` accepts. It returns a dict with the
+keys ``font`` and ``confidence``, typed as ``FontGuess``. ``legacy.to_unicode_auto(text)``
+converts with that font. A tie, text with no known word, and text with an Odia code point
+or a danda get no font, and ``to_unicode_auto`` leaves them as they are. A short text can
+match the wrong font: ``K`` is the word ``କ`` in AkrutiOriSarala. Pass ``font`` to
 ``to_unicode`` when you know the font.
 
 Examples:
