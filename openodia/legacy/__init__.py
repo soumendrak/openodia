@@ -8,7 +8,7 @@ keystroke characters. Each defined byte uses cp1252. The five bytes that codec
 leaves undefined, 0x81, 0x8D, 0x8F, 0x90 and 0x9D, stay as those code points.
 
 ``to_unicode`` converts those keystrokes to NFC Unicode Odia. ``SUPPORTED_FONTS``
-is ``("ORTTSarala",)``. Output is NFC, so ଡ଼ is consonant plus nukta.
+is ``("ORTTSarala", "AkrutiOriSarala")``. Output is NFC, so ଡ଼ is consonant plus nukta.
 
 After the glyph table, ``to_unicode`` rebuilds each syllable in Unicode order: reph,
 base consonant, subjoined forms in the order typed, vowel sign, then nasal or visarga. A
@@ -31,6 +31,15 @@ numeric separators all convert (``1Ð2Ð3`` gives ``୧|୨|୩``).
 The ORTTSarala glyph table and the ``ú`` half-ta rule come from the OdiaWikimedia
 ORTT-Sarala converter, https://github.com/OdiaWikimedia/Converter.
 
+For AkrutiOriSarala the syllable rules above apply with its own keys. The left matra is
+``ù``, and its right halves ``÷``, ``û`` and ``ø`` give ୈ, ୋ and ୌ (``ùKû`` gives ``କୋ``).
+The reph is ``ð`` (``Kûð`` gives ``ର୍କା``). A Unicode ``଼`` follows the nukta rule
+(``Wû଼`` gives ``ଡ଼ା``). ``Wÿ`` and ``Xÿ`` give ଡ଼ and ଢ଼. The ``ú`` half-ta rule and the
+numeric separator rule are for ORTTSarala only (``Kú`` gives ``କୀ`` and ``1û2`` gives
+``୧ା୨``). The
+AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter, with
+one change: ``Gø`` gives ``ଐ``, where that converter puts a space before ``ଐ``.
+
 Examples:
     >>> from openodia import legacy
     >>> legacy.decode(b"JX\\xcf\\x85")
@@ -38,6 +47,8 @@ Examples:
     >>> legacy.decode(b"\\x8d")
     '\\x8d'
     >>> legacy.to_unicode(legacy.decode(b"JX\\xcf\\xdeA"), font="ORTTSarala")
+    'ଓଡ଼ିଆ'
+    >>> legacy.to_unicode("IWÿò@û", font="AkrutiOriSarala")
     'ଓଡ଼ିଆ'
 """
 
