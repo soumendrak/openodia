@@ -45,7 +45,7 @@ A `DATE` is a real calendar day from 1900 to 2099, day before month. A date with
 
 ## Find amounts
 
-A `MONEY` amount is digits, with optional `,` groups and a `.` decimal part, directly after `₹`, `Rs` or `Rs.`, or directly before `ଟଙ୍କା`. One space or no-break space can come between the amount and the sign or word. `Rs` is case-sensitive and must not follow a letter. A `MONEY` match has confidence 0.9. A word such as `lakh` after the digits is not part of the match. The amount before `ଟଙ୍କା` starts where its number starts, so `1.2.3 ଟଙ୍କା` holds no `MONEY`.
+A `MONEY` amount is a number directly after `₹`, `Rs` or `Rs.`, or directly before `ଟଙ୍କା`. One space or no-break space can come between the amount and the sign or word. A number is digits. Two digit runs join into one number when up to three letters, `.`, `,`, hyphens, en dashes, em dashes or zero-width joiners sit between them, or when a dash with a space on one side or both sits between them. So `500-600 ଟଙ୍କା`, `₹5.5.5`, `₹1,,2` and `5a00 ଟଙ୍କା` are each one `MONEY` match. Digit runs with more than three such characters between them are two numbers: `5abcd00 ଟଙ୍କା` gives `5abcd<MONEY>`, and `₹5abcd00` gives `<MONEY>abcd00`. `Rs` is case-sensitive and must not follow a letter of any script or an Odia sign, so `ଅRs 500` and `éRs 500` hold no `MONEY`. A digit, `_` or `.` before `Rs` is allowed. A `MONEY` match has confidence 0.9. A word such as `lakh` after the digits is not part of the match. Letters before the number stay outside the match, so `x1 ଟଙ୍କା` gives `x<MONEY>`.
 
 ```pycon
 >>> [entity.text for entity in pii.detect("₹1,50,000.50, Rs. 500 ଓ ୫୦୦ ଟଙ୍କା")]
@@ -94,6 +94,8 @@ An Aadhaar-shaped number that passes the Verhoeff checksum has confidence 0.95. 
 ## Limits
 
 Overlapping matches become one span. The type is the longest match. When the lengths are equal, the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, and `DATE` wins, so `mask` does not leave part of a detected value visible.
+
+A `MONEY` match can take over the span of a `PHONE`, `AADHAAR`, `PINCODE`, `DATE`, `EMAIL` or `URL` match, because it is the longest match. For example, `Rs 9876543210`, `234567890124ଟଙ୍କା`, `PIN 751001 ଟଙ୍କା`, `15-01-2024 ଟଙ୍କା`, `a@b.in.Rs 9876543210` and `www.x.in/Rs 9876543210` each give one `MONEY` span.
 
 `mask` repeats until the text stops changing, and it stops after 10 passes. After more than 10 glued values, the text it returns can still contain a raw value.
 

@@ -1,5 +1,6 @@
 import json
 import time
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -60,16 +61,6 @@ def test_a_long_number_without_a_marker_is_scanned_in_linear_time(text: str) -> 
     assert time.perf_counter() - started < 2
 
 
-@pytest.mark.parametrize(("text", "found"), [("1..5 ଟଙ୍କା", ["5 ଟଙ୍କା"]), ("1.2.3 ଟଙ୍କା", [])])
-def test_an_amount_before_taka_starts_where_its_number_starts(text: str, found: list[str]) -> None:
-    assert amounts(text) == found
-
-
-def test_the_guide_states_where_an_amount_before_taka_starts() -> None:
-    guide = (Path(__file__).resolve().parents[1] / "docs/guides/pii.md").read_text(encoding="utf-8")
-    assert "The amount before `ଟଙ୍କା` starts where its number starts, so `1.2.3 ଟଙ୍କା` holds no `MONEY`." in guide
-
-
 def test_money_has_its_own_confidence_and_tag() -> None:
     assert pii.detect("₹500") == [pii.PIIEntity("MONEY", "₹500", 0, 4, 0.9)]
     assert pii.mask("ମୁଁ ୫୦୦ ଟଙ୍କା ଦେଲି") == "ମୁଁ <MONEY> ଦେଲି"
@@ -94,6 +85,230 @@ def test_the_cli_accepts_money_as_a_type(capsys: pytest.CaptureFixture[str]) -> 
     assert json.loads(capsys.readouterr().out) == {
         "entities": [{"type": "MONEY", "text": "Rs 500", "start": 0, "end": 6, "confidence": 0.9}]
     }
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def flat(page: str) -> str:
+    return " ".join((ROOT / page).read_text(encoding="utf-8").split())
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["ଅRs 500", "éRs 500", "ମୁଁRs 500", "ARs 500", "zRs 500", "ÅRs 500", "aRs. 500", "e\u0301Rs 500"],
+)
+def test_rs_after_a_letter_of_any_script_is_not_money(text: str) -> None:
+    assert amounts(text) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "found"),
+    [
+        ("5Rs500", ["Rs500"]),
+        ("_Rs 500", ["Rs 500"]),
+        (".Rs 500", ["Rs 500"]),
+        ("-Rs 500", ["Rs 500"]),
+        ("(Rs 500)", ["Rs 500"]),
+    ],
+)
+def test_rs_after_a_digit_or_a_sign_is_money(text: str, found: list[str]) -> None:
+    assert amounts(text) == found
+
+
+@pytest.mark.parametrize(
+    ("text", "masked"),
+    [
+        ("500-600 ଟଙ୍କା", "<MONEY>"),
+        ("500\u2013600 ଟଙ୍କା", "<MONEY>"),
+        ("500\u2014600 ଟଙ୍କା", "<MONEY>"),
+        ("500 - 600 ଟଙ୍କା", "<MONEY>"),
+        ("500 -600 ଟଙ୍କା", "<MONEY>"),
+        ("500- 600 ଟଙ୍କା", "<MONEY>"),
+        ("500\u00a0-\u00a0600 ଟଙ୍କା", "<MONEY>"),
+        ("₹500-600", "<MONEY>"),
+        ("Rs 500 - 600", "<MONEY>"),
+        ("₹5.5.5", "<MONEY>"),
+        ("₹1,,2", "<MONEY>"),
+        ("5a00 ଟଙ୍କା", "<MONEY>"),
+        ("5ab00 ଟଙ୍କା", "<MONEY>"),
+        ("5abc00 ଟଙ୍କା", "<MONEY>"),
+        ("5ଅ00 ଟଙ୍କା", "<MONEY>"),
+        ("5\u0b3e00 ଟଙ୍କା", "<MONEY>"),
+        ("₹5\u200d00", "<MONEY>"),
+        ("₹5\u200c00", "<MONEY>"),
+        ("1.2.3 ଟଙ୍କା", "<MONEY>"),
+        ("1..5 ଟଙ୍କା", "<MONEY>"),
+        ("2024-01-15 ଟଙ୍କା", "<MONEY>"),
+        ("₹500-₹600", "<MONEY>-<MONEY>"),
+        ("₹500 - ₹600", "<MONEY> - <MONEY>"),
+    ],
+)
+def test_an_amount_with_joined_digit_runs_is_masked_in_full(text: str, masked: str) -> None:
+    assert pii.mask(text) == masked
+
+
+ODIA_SIGNS = [char for char in map(chr, range(0x0B00, 0x0B80)) if unicodedata.category(char) in {"Mn", "Mc"}]
+
+
+@pytest.mark.parametrize("sign", [*ODIA_SIGNS, "\u0301"])
+def test_a_sign_between_digits_joins_them(sign: str) -> None:
+    assert len(ODIA_SIGNS) == 21
+    assert pii.mask(f"5{sign}00 ଟଙ୍କା") == "<MONEY>"
+    assert pii.mask(f"₹5{sign}00") == "<MONEY>"
+    assert amounts(f"ଅ{sign}Rs 500") == []
+
+
+@pytest.mark.parametrize("text", ["୫୦୦ ଟଙ୍କ", "500 ଟଙ୍", "500 ଟ", "500 ଟଙ୍କ ।"])
+def test_the_word_taka_must_be_whole(text: str) -> None:
+    assert amounts(text) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "masked"),
+    [("5abcd00 ଟଙ୍କା", "5abcd<MONEY>"), ("₹5abcd00", "<MONEY>abcd00"), ("₹1....2", "<MONEY>....2"), ("₹1-,.-2", "<MONEY>-,.-2")],
+)
+def test_digit_runs_with_more_than_three_characters_between_them_are_two_numbers(text: str, masked: str) -> None:
+    assert pii.mask(text) == masked
+
+
+@pytest.mark.parametrize(
+    ("text", "masked"), [("x1 ଟଙ୍କା", "x<MONEY>"), ("ମୁଁ୫୦୦ଟଙ୍କା", "ମୁଁ<MONEY>"), ("a5 ଟଙ୍କା", "a<MONEY>"), ("୫ ଟଙ୍କା", "<MONEY>")]
+)
+def test_letters_before_a_number_stay_outside_the_amount(text: str, masked: str) -> None:
+    assert pii.mask(text) == masked
+
+
+@pytest.mark.parametrize(
+    ("text", "found"),
+    [
+        ("₹1,5", ["₹1,5"]),
+        ("₹1.234", ["₹1.234"]),
+        ("₹1.2345", ["₹1.2345"]),
+        ("₹1,23,456.7890", ["₹1,23,456.7890"]),
+        ("₹" + "1" * 20, ["₹" + "1" * 20]),
+        ("1" * 20 + " ଟଙ୍କା", ["1" * 20 + " ଟଙ୍କା"]),
+        ("₹9876543210", ["₹9876543210"]),
+        ("9876543210 ଟଙ୍କା", ["9876543210 ଟଙ୍କା"]),
+    ],
+)
+def test_the_size_and_grouping_of_an_amount_has_no_limit(text: str, found: list[str]) -> None:
+    assert amounts(text) == found
+    assert [entity.type for entity in pii.detect(text)] == ["MONEY"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "a1" * 25_000,
+        "1a" * 25_000,
+        "aaaa1" * 15_000,
+        "aaa1" * 15_000,
+        "aa1" * 15_000,
+        "1 -" * 20_000,
+        "1- " * 20_000,
+        "ଅ1" * 25_000,
+        "1-" * 25_000,
+        "1 - " * 20_000,
+        "1\u2013" * 25_000,
+        "1.a" * 20_000,
+    ],
+    ids=[
+        "letter-first",
+        "letter-last",
+        "four-letters",
+        "three-letters",
+        "two-letters",
+        "space-dash",
+        "dash-space",
+        "odia-letter",
+        "dashes",
+        "spaced-dashes",
+        "en-dashes",
+        "dot-letter",
+    ],
+)
+def test_digits_joined_by_letters_and_dashes_are_scanned_in_linear_time(text: str) -> None:
+    started = time.perf_counter()
+    assert amounts(text) == []
+    assert time.perf_counter() - started < 2
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("Rs 9876543210", "PHONE"),
+        ("234567890124ଟଙ୍କା", "AADHAAR"),
+        ("PIN 751001 ଟଙ୍କା", "PINCODE"),
+        ("15-01-2024 ଟଙ୍କା", "DATE"),
+        ("a@b.in.Rs 9876543210", "EMAIL"),
+        ("www.x.in/Rs 9876543210", "URL"),
+    ],
+)
+def test_money_takes_over_a_span_of_another_type_when_it_is_the_longest(text: str, kind: str) -> None:
+    others = [name for name in pii.PII_TYPES if name != "MONEY"]
+    inner = pii.detect(text, types=others)
+    [taken] = [entity for entity in inner if entity.type == kind]
+    [whole] = pii.detect(text)
+    assert whole.type == "MONEY"
+    assert whole.start <= taken.start and taken.end <= whole.end
+    assert pii.mask(text).count("<MONEY>") == 1
+
+
+MONEY_PARAGRAPH = (
+    "A `MONEY` amount is a number directly after `₹`, `Rs` or `Rs.`, or directly before `ଟଙ୍କା`. One space or no-break "
+    "space can come between the amount and the sign or word. A number is digits. Two digit runs join into one number "
+    "when up to three letters, `.`, `,`, hyphens, en dashes, em dashes or zero-width joiners sit between them, or when a "
+    "dash with a space on one side or both sits between them. So `500-600 ଟଙ୍କା`, `₹5.5.5`, `₹1,,2` and `5a00 ଟଙ୍କା` are "
+    "each one `MONEY` match. Digit runs with more than three such characters between them are two numbers: "
+    "`5abcd00 ଟଙ୍କା` gives `5abcd<MONEY>`, and `₹5abcd00` gives `<MONEY>abcd00`. `Rs` is case-sensitive and must not "
+    "follow a letter of any script or an Odia sign, so `ଅRs 500` and `éRs 500` hold no `MONEY`. A digit, `_` or `.` "
+    "before `Rs` is allowed. A `MONEY` match has confidence 0.9. A word such as `lakh` after the digits is not part of "
+    "the match. Letters before the number stay outside the match, so `x1 ଟଙ୍କା` gives `x<MONEY>`."
+)
+TAKE_OVER = (
+    "A `MONEY` match can take over the span of a `PHONE`, `AADHAAR`, `PINCODE`, `DATE`, `EMAIL` or `URL` match, because "
+    "it is the longest match."
+)
+TIE_ORDER = "`EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, `DATE`"
+
+
+def test_the_guide_states_the_amount_rules() -> None:
+    assert MONEY_PARAGRAPH in flat("docs/guides/pii.md")
+    assert TAKE_OVER in flat("docs/guides/pii.md")
+    assert "the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, and `DATE` wins" in flat(
+        "docs/guides/pii.md"
+    )
+
+
+def test_the_index_states_the_amount_rules() -> None:
+    page = flat("docs/index.md")
+    row = (
+        "| `MONEY` | A number directly after `₹`, `Rs` or `Rs.` (`₹1,50,000.50`, `Rs. 500`), or directly before `ଟଙ୍କା` "
+        "(`୫୦୦ ଟଙ୍କା`, `500-600 ଟଙ୍କା`). Digit runs join into one number across up to three letters, `.`, `,`, dashes or "
+        "zero-width joiners. One space or no-break space can come between the number and the sign or word. `Rs` is "
+        "case-sensitive and must not follow a letter of any script or an Odia sign | 0.9 |"
+    )
+    assert row in page
+    assert f"A tie goes to the earlier of {TIE_ORDER}. {TAKE_OVER}" in page
+
+
+def test_the_changelog_states_the_amount_rules_and_confidence() -> None:
+    entry = next(line for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines() if "as `MONEY` at" in line)
+    assert "as `MONEY` at confidence 0.9: a number directly after `₹`, `Rs` or `Rs.`" in entry
+    assert "(`୫୦୦ ଟଙ୍କା`, `500-600 ଟଙ୍କା`)" in entry
+    assert "Digit runs join into one number across up to three letters, `.`, `,`, dashes or zero-width joiners." in entry
+    assert "`Rs` must not follow a letter of any script." in entry
+    assert TAKE_OVER in entry
+
+
+def test_the_detect_docstring_states_the_tie_order_and_the_take_over() -> None:
+    doc = " ".join((pii.detect.__doc__ or "").split())
+    assert "on a tie the earlier of EMAIL, URL, AADHAAR, PAN, PHONE, PINCODE, MONEY, DATE wins." in doc
+    assert (
+        "A MONEY match can take over the span of a PHONE, AADHAAR, PINCODE, DATE, EMAIL or URL match, because it is the "
+        "longest match." in doc
+    )
 
 
 MONEY_RELEASE = (

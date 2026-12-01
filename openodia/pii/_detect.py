@@ -174,6 +174,8 @@ def detect(text: str, types: Iterable[str] | None = None, min_confidence: float 
     overlap are merged into one entity spanning all of them, so for every detected value no
     part of it is left visible; see the limits below. Its type and confidence come from the
     longest match; on a tie the earlier of EMAIL, URL, AADHAAR, PAN, PHONE, PINCODE, MONEY, DATE wins.
+    A MONEY match can take over the span of a PHONE, AADHAAR, PINCODE, DATE, EMAIL or URL match,
+    because it is the longest match.
 
     Limits: an email local part over 64 characters is not found, and one with punctuation keeps
     its earlier part visible; one that starts with non-ASCII letters keeps those letters visible.
