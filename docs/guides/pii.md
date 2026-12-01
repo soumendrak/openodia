@@ -67,7 +67,7 @@ TypeError: types must be a list of PII type names, not a single string; wrap it 
 
 ## Pseudonymize and restore
 
-`pseudonymize` replaces each match with a numbered placeholder such as `<PHONE_1>`. It returns the text and a `KeyStore`. A value seen before gets the same placeholder again. A new value gets the lowest free number of its type. A number is not free when its placeholder is already in the text or in the store. `restore` puts back each value that the store has a placeholder for. Other text stays as written.
+`pseudonymize` replaces each match with a numbered placeholder such as `<PHONE_1>`. It returns the text and a `KeyStore`. A value seen before gets the same placeholder again. A new value gets the lowest free number of its type. A number is not free when its placeholder is already in the text or in the store. A placeholder in the text that the store did not issue goes into the store mapped to itself, so later calls do not reuse its number. `restore` puts back each value that the store has a placeholder for. Other text stays as written.
 
 ```pycon
 >>> masked, store = pii.pseudonymize("9876543210, 9123456789, 9876543210")

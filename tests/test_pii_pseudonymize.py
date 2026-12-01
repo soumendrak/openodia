@@ -1,5 +1,6 @@
 import random
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -28,6 +29,41 @@ def test_a_placeholder_already_in_the_text_is_skipped_and_kept() -> None:
     text = "<PHONE_1> <PHONE_3> 9876543210 9123456789 9000000001"
     masked, store = pii.pseudonymize(text)
     assert masked == "<PHONE_1> <PHONE_3> <PHONE_2> <PHONE_4> <PHONE_5>"
+    assert store.restore(masked) == text
+
+
+def test_a_placeholder_already_in_the_text_stays_reserved_in_the_store() -> None:
+    first, store = pii.pseudonymize("<PHONE_1> 9876543210")
+    assert first == "<PHONE_1> <PHONE_2>"
+    assert store.as_dict() == {"<PHONE_1>": "<PHONE_1>", "<PHONE_2>": "9876543210"}
+    saved = store.as_dict()
+    second, _ = pii.pseudonymize("9123456789", store=store)
+    third, _ = pii.pseudonymize("9000000001", store=pii.KeyStore(saved))
+    assert (second, third) == ("<PHONE_3>", "<PHONE_3>")
+    assert store.restore(first) == "<PHONE_1> 9876543210"
+
+
+def test_a_placeholder_the_store_issued_keeps_its_value_when_it_is_in_the_text() -> None:
+    _, store = pii.pseudonymize("9876543210")
+    masked, _ = pii.pseudonymize("<PHONE_1> 9123456789", store=store)
+    assert masked == "<PHONE_1> <PHONE_2>"
+    assert store.as_dict() == {"<PHONE_1>": "9876543210", "<PHONE_2>": "9123456789"}
+
+
+def test_the_guide_says_a_placeholder_in_the_text_stays_reserved() -> None:
+    guide = (Path(__file__).resolve().parents[1] / "docs/guides/pii.md").read_text(encoding="utf-8")
+    assert (
+        "A placeholder in the text that the store did not issue goes into the store mapped to itself, "
+        "so later calls do not reuse its number." in guide
+    )
+
+
+def test_many_distinct_values_are_numbered_in_linear_time() -> None:
+    text = ", ".join(f"9{number:09d}" for number in range(20_000))
+    started = time.perf_counter()
+    masked, store = pii.pseudonymize(text)
+    assert time.perf_counter() - started < 5
+    assert masked.endswith("<PHONE_20000>")
     assert store.restore(masked) == text
 
 
@@ -133,8 +169,8 @@ def test_random_texts_restore_and_match_mask_without_numbers() -> None:
         assert store.restore(masked) == text, text
         literal = set(re.findall(r"<[A-Z]+_[1-9][0-9]*>", text))
         issued = set(re.findall(r"<[A-Z]+_[1-9][0-9]*>", masked)) - literal
-        assert issued == set(store.as_dict()), text
-        assert not literal & set(store.as_dict()), text
+        assert {key: value for key, value in store.as_dict().items() if key != value}.keys() == issued, text
+        assert {key for key, value in store.as_dict().items() if key == value} == literal, text
         if not literal:
             assert re.sub(r"_[0-9]+>", ">", masked) == pii.mask(text), text
 

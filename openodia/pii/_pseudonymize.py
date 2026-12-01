@@ -26,6 +26,7 @@ class KeyStore:
             if not _PLACEHOLDER.fullmatch(key):
                 raise ValueError(f"{key!r} is not a placeholder such as '<PHONE_1>'")
         self._placeholders = {value: key for key, value in self._originals.items()}
+        self._next_number: dict[str, int] = {}
 
     def as_dict(self) -> dict[str, str]:
         """Return a copy of the placeholder to original value mapping."""
@@ -38,11 +39,17 @@ class KeyStore:
         """
         return _PLACEHOLDER.sub(lambda found: self._originals.get(found[0], found[0]), text)
 
-    def _assign(self, entity: PIIEntity, taken: frozenset[str]) -> str:
+    def _reserve(self, text: str) -> None:
+        for placeholder in _PLACEHOLDER.findall(text):
+            if placeholder not in self._originals:
+                self._originals[placeholder] = placeholder
+
+    def _assign(self, entity: PIIEntity) -> str:
         if entity.text not in self._placeholders:
-            number = 1
-            while (candidate := f"<{entity.type}_{number}>") in self._originals or candidate in taken:
+            number = self._next_number.get(entity.type, 1)
+            while (candidate := f"<{entity.type}_{number}>") in self._originals:
                 number += 1
+            self._next_number[entity.type] = number + 1
             self._originals[candidate] = entity.text
             self._placeholders[entity.text] = candidate
         return self._placeholders[entity.text]
@@ -58,8 +65,9 @@ def pseudonymize(
 
     ``mask`` finds the values, so ``types``, ``min_confidence`` and its limits apply. A value
     seen before gets the same placeholder again. A new value gets the lowest free number of its
-    type. A number is not free when its placeholder is already in ``text`` or in ``store``. Pass
-    ``store`` to continue the numbers of an earlier call.
+    type. A number is not free when its placeholder is already in ``text`` or in ``store``. A
+    placeholder in ``text`` that ``store`` did not issue goes into ``store`` mapped to itself, so
+    later calls do not reuse its number. Pass ``store`` to continue the numbers of an earlier call.
 
     ``store.restore(result)`` gives back ``text`` when ``text`` holds no placeholder that
     ``store`` issued before this call.
@@ -70,5 +78,5 @@ def pseudonymize(
     if not isinstance(text, str):
         raise TypeError(f"text must be str, got {type(text).__name__}")
     keys = KeyStore() if store is None else store
-    taken = frozenset(_PLACEHOLDER.findall(text))
-    return mask(text, types, min_confidence, lambda entity: keys._assign(entity, taken)), keys
+    keys._reserve(text)
+    return mask(text, types, min_confidence, keys._assign), keys
