@@ -95,7 +95,7 @@ An Aadhaar-shaped number that passes the Verhoeff checksum has confidence 0.95. 
 
 Overlapping matches become one span. The type is the longest match. When the lengths are equal, the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, and `DATE` wins, so `mask` does not leave part of a detected value visible.
 
-A `MONEY` match can take over the span of a `PHONE`, `AADHAAR`, `PINCODE`, `DATE`, `EMAIL` or `URL` match, because it is the longest match. For example, `Rs 9876543210`, `234567890124ଟଙ୍କା`, `PIN 751001 ଟଙ୍କା`, `15-01-2024 ଟଙ୍କା`, `a@b.in.Rs 9876543210` and `www.x.in/Rs 9876543210` each give one `MONEY` span.
+A `MONEY` match can take over the span of a `PHONE`, `AADHAAR`, `PINCODE`, `DATE`, `EMAIL` or `URL` match, because it is the longest match. A group that holds a `PAN` match keeps the type `PAN`: `MONEY` does not take it over. For example, `Rs 9876543210`, `234567890124ଟଙ୍କା`, `PIN 751001 ଟଙ୍କା`, `15-01-2024 ଟଙ୍କା`, `a@b.in.Rs 9876543210` and `www.x.in/Rs 9876543210` each give one `MONEY` span.
 
 `mask` repeats until the text stops changing, and it stops after 10 passes. After more than 10 glued values, the text it returns can still contain a raw value.
 

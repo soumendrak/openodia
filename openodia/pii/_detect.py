@@ -57,14 +57,15 @@ class _Candidate(NamedTuple):
 
 
 def _collapse(group: list[_Candidate]) -> _Candidate:
-    lead = min(group, key=lambda c: (c.start - c.end, _RANK[c.kind]))
+    has_pan = any(c.kind == "PAN" for c in group)
+    lead = min(group, key=lambda c: (c.kind == "MONEY" and has_pan, c.start - c.end, _RANK[c.kind]))
     return _Candidate(group[0].start, max(c.end for c in group), lead.kind, lead.confidence)
 
 
 def _merge(candidates: Iterable[_Candidate]) -> list[_Candidate]:
     """Join overlapping candidates into one span each, typed by the longest member.
 
-    Equal lengths go to the earlier type in :data:`_RANK`. One sorted pass, so linear in the
+    A MONEY member does not type a group that holds a PAN member. Equal lengths go to the earlier type in :data:`_RANK`. One sorted pass, so linear in the
     number of candidates.
     """
     merged: list[_Candidate] = []
@@ -175,7 +176,8 @@ def detect(text: str, types: Iterable[str] | None = None, min_confidence: float 
     part of it is left visible; see the limits below. Its type and confidence come from the
     longest match; on a tie the earlier of EMAIL, URL, AADHAAR, PAN, PHONE, PINCODE, MONEY, DATE wins.
     A MONEY match can take over the span of a PHONE, AADHAAR, PINCODE, DATE, EMAIL or URL match,
-    because it is the longest match.
+    because it is the longest match. A group that holds a PAN match keeps the type PAN: MONEY does
+    not take it over.
 
     Limits: an email local part over 64 characters is not found, and one with punctuation keeps
     its earlier part visible; one that starts with non-ASCII letters keeps those letters visible.

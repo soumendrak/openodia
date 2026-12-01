@@ -270,12 +270,14 @@ TAKE_OVER = (
     "A `MONEY` match can take over the span of a `PHONE`, `AADHAAR`, `PINCODE`, `DATE`, `EMAIL` or `URL` match, because "
     "it is the longest match."
 )
+KEEP_PAN = "A group that holds a `PAN` match keeps the type `PAN`: `MONEY` does not take it over."
 TIE_ORDER = "`EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, `DATE`"
 
 
 def test_the_guide_states_the_amount_rules() -> None:
     assert MONEY_PARAGRAPH in flat("docs/guides/pii.md")
-    assert TAKE_OVER in flat("docs/guides/pii.md")
+    assert f"{TAKE_OVER} " in flat("docs/guides/pii.md")
+    assert KEEP_PAN in flat("docs/guides/pii.md")
     assert "the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, and `DATE` wins" in flat(
         "docs/guides/pii.md"
     )
@@ -290,7 +292,7 @@ def test_the_index_states_the_amount_rules() -> None:
         "case-sensitive and must not follow a letter of any script or an Odia sign | 0.9 |"
     )
     assert row in page
-    assert f"A tie goes to the earlier of {TIE_ORDER}. {TAKE_OVER}" in page
+    assert f"A tie goes to the earlier of {TIE_ORDER}. {TAKE_OVER} {KEEP_PAN}" in page
 
 
 def test_the_changelog_states_the_amount_rules_and_confidence() -> None:
@@ -299,7 +301,7 @@ def test_the_changelog_states_the_amount_rules_and_confidence() -> None:
     assert "(`୫୦୦ ଟଙ୍କା`, `500-600 ଟଙ୍କା`)" in entry
     assert "Digit runs join into one number across up to three letters, `.`, `,`, dashes or zero-width joiners." in entry
     assert "`Rs` must not follow a letter of any script." in entry
-    assert TAKE_OVER in entry
+    assert f"{TAKE_OVER} {KEEP_PAN}" in entry
 
 
 def test_the_detect_docstring_states_the_tie_order_and_the_take_over() -> None:
@@ -309,6 +311,7 @@ def test_the_detect_docstring_states_the_tie_order_and_the_take_over() -> None:
         "A MONEY match can take over the span of a PHONE, AADHAAR, PINCODE, DATE, EMAIL or URL match, because it is the "
         "longest match." in doc
     )
+    assert "A group that holds a PAN match keeps the type PAN: MONEY does not take it over." in doc
 
 
 MONEY_RELEASE = (
@@ -323,3 +326,46 @@ def test_each_page_that_names_money_says_which_release_has_it(page: str) -> None
     text = (Path(__file__).resolve().parents[1] / page).read_text(encoding="utf-8")
     assert "MONEY" in text
     assert MONEY_RELEASE in text
+
+
+AGENTS_RULE = MONEY_PARAGRAPH
+
+
+def test_agents_md_states_the_amount_rules_that_the_guide_states() -> None:
+    assert AGENTS_RULE in flat("AGENTS.md")
+    assert "A `MONEY` amount is digits, with optional" not in flat("AGENTS.md")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "ABCPE1234F5 ଟଙ୍କା",
+        "PAN ABCPE1234F-5 ଟଙ୍କା",
+        "ABCPE1234F5ଟଙ୍କା",
+    ],
+)
+def test_a_pan_that_an_amount_runs_into_stays_a_pan_and_is_masked_in_full(text: str) -> None:
+    found = pii.detect(text)
+    assert [entity.type for entity in found] == ["PAN"]
+    assert found[0].text == text[text.index("ABCPE") : found[0].end]
+    assert found[0].text.endswith("ଟଙ୍କା")
+    assert [entity.type for entity in pii.detect(text, types=["PAN"])] == ["PAN"]
+    assert "ABCPE" not in pii.mask(text)
+    assert "ଟଙ୍କା" not in pii.mask(text)
+    assert pii.mask(text).count("<PAN>") == 1
+
+
+def test_a_pan_and_an_amount_that_do_not_overlap_are_two_entities() -> None:
+    assert [(e.type, e.text) for e in pii.detect("ABCPE1234F 5 ଟଙ୍କା")] == [("PAN", "ABCPE1234F"), ("MONEY", "5 ଟଙ୍କା")]
+
+
+@pytest.mark.parametrize("dash", ["\u2013", "\u2014"])
+@pytest.mark.parametrize("gap", ["\u0020", "\u00a0"])
+@pytest.mark.parametrize(
+    "shape",
+    ["500{g}{d}{g}600 ଟଙ୍କା", "500{g}{d}600 ଟଙ୍କା", "500{d}{g}600 ଟଙ୍କା", "₹500{g}{d}{g}600", "Rs 500{g}{d}600", "Rs 500{d}{g}600"],
+)
+def test_a_spaced_en_dash_or_em_dash_joins_two_digit_runs_into_one_amount(shape: str, gap: str, dash: str) -> None:
+    text = shape.format(g=gap, d=dash)
+    assert pii.mask(text) == "<MONEY>"
+    assert amounts(text) == [text]
