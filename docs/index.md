@@ -892,7 +892,7 @@ wf.get_summary(threshold=3.0) # higher the threshold lesser the summary text
 
 ### :material-format-font: Legacy fonts
 
-`openodia.legacy` needs a release newer than 0.2.0: `import openodia.legacy` fails on 0.2.0. `legacy.decode` reads the bytes of text typed in an 8-bit Odia font as keystroke characters: cp1252 for each defined byte, while 0x81, 0x8D, 0x8F, 0x90 and 0x9D, which that codec leaves undefined, stay as those code points. `legacy.to_unicode(text, font="ORTTSarala")` converts those keystrokes to NFC Unicode Odia, so ଡ଼ is consonant plus nukta. `font="AkrutiOriSarala"` converts AkrutiOriSarala keystrokes the same way. `SUPPORTED_FONTS` is `("ORTTSarala", "AkrutiOriSarala")`. `legacy.detect_font(text)` guesses the font from the keys for vowel signs, the left matra and the reph, because no two fonts share one of those keys. It returns a `FontGuess` with `font` and `confidence`. `legacy.to_unicode_auto(text)` converts with that font. Text with an Odia code point or a danda gets no font and stays as it is. Latin text with accented letters, such as `café`, can look like AkrutiOriSarala, so pass `font` to `to_unicode` when you know the font.
+`openodia.legacy` needs a release newer than 0.2.0: `import openodia.legacy` fails on 0.2.0. `legacy.decode` reads the bytes of text typed in an 8-bit Odia font as keystroke characters: cp1252 for each defined byte, while 0x81, 0x8D, 0x8F, 0x90 and 0x9D, which that codec leaves undefined, stay as those code points. `legacy.to_unicode(text, font="ORTTSarala")` converts those keystrokes to NFC Unicode Odia, so ଡ଼ is consonant plus nukta. `font="AkrutiOriSarala"` converts AkrutiOriSarala keystrokes the same way. `SUPPORTED_FONTS` is `("ORTTSarala", "AkrutiOriSarala")`. `legacy.detect_font(text)` guesses the font from the keys for vowel signs, the left matra and the reph, because no two fonts share one of those keys. It returns a dict with the keys `font` and `confidence`, typed as `FontGuess`. `legacy.to_unicode_auto(text)` converts with that font. Text with an Odia code point or a danda gets no font and stays as it is. Latin text with accented letters, such as `café`, can look like AkrutiOriSarala, so pass `font` to `to_unicode` when you know the font.
 
 ```python
 from openodia import legacy
@@ -900,7 +900,7 @@ from openodia import legacy
 legacy.decode(b"JX\xcf\x85")  # 'JXÏ…'
 legacy.to_unicode(legacy.decode(b"JX\xcf\xdeA"), font="ORTTSarala")  # 'ଓଡ଼ିଆ'
 legacy.to_unicode("IWÿò@û", font="AkrutiOriSarala")  # 'ଓଡ଼ିଆ'
-legacy.detect_font("IWÿò@û")  # FontGuess(font='AkrutiOriSarala', confidence=1.0)
+legacy.detect_font("IWÿò@û")  # {'font': 'AkrutiOriSarala', 'confidence': 1.0}
 legacy.to_unicode_auto("JXÏÞA")  # 'ଓଡ଼ିଆ'
 ```
 

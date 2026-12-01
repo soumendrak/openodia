@@ -1,11 +1,11 @@
-from typing import NamedTuple
+from typing import TypedDict
 
 from openodia.legacy._convert import _FONTS, SUPPORTED_FONTS, _Font, to_unicode
 
 _VOWEL_SIGNS = frozenset("ାିୀୁୂୃେୈୋୌ")
 
 
-class FontGuess(NamedTuple):
+class FontGuess(TypedDict):
     """The font ``detect_font`` picks, or None, and the share of evidence for it."""
 
     font: str | None
@@ -45,14 +45,14 @@ def detect_font(text: str) -> FontGuess:
     """
     _check(text)
     if any(_is_unicode_odia(char) for char in text):
-        return FontGuess(None, 0.0)
+        return {"font": None, "confidence": 0.0}
     counts = {name: sum(char in keys for char in text) for name, keys in _EVIDENCE.items()}
     total = sum(counts.values())
     if total == 0:
-        return FontGuess(None, 0.0)
+        return {"font": None, "confidence": 0.0}
     best = max(counts.values())
     leaders = [name for name, count in counts.items() if count == best]
-    return FontGuess(leaders[0] if len(leaders) == 1 else None, best / total)
+    return {"font": leaders[0] if len(leaders) == 1 else None, "confidence": best / total}
 
 
 def to_unicode_auto(text: str) -> str:
@@ -61,5 +61,5 @@ def to_unicode_auto(text: str) -> str:
     Raises:
         TypeError: ``text`` is not ``str``.
     """
-    font = detect_font(text).font
+    font = detect_font(text)["font"]
     return text if font is None else to_unicode(text, font)

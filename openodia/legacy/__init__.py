@@ -41,11 +41,11 @@ AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter
 one change: ``Gø`` gives ``ଐ``, where that converter puts a space before ``ଐ``.
 
 ``legacy.detect_font(text)`` guesses the font from the keys for vowel signs, the left
-matra and the reph, because no two fonts share one of those keys. It returns a
-``FontGuess`` with ``font`` and ``confidence``. ``legacy.to_unicode_auto(text)`` converts
-with that font. Text with an
-Odia code point or a danda gets no font and stays as it is. Latin text with accented
-letters, such as ``café``, can look like AkrutiOriSarala, so pass ``font`` to
+matra and the reph, because no two fonts share one of those keys. It returns a dict
+with the keys ``font`` and ``confidence``, typed as ``FontGuess``.
+``legacy.to_unicode_auto(text)`` converts with that font. Text with an Odia code point
+or a danda gets no font and stays as it is. Latin text with accented letters, such as
+``café``, can look like AkrutiOriSarala, so pass ``font`` to
 ``to_unicode`` when you know the font.
 
 Examples:
@@ -59,7 +59,7 @@ Examples:
     >>> legacy.to_unicode("IWÿò@û", font="AkrutiOriSarala")
     'ଓଡ଼ିଆ'
     >>> legacy.detect_font("IWÿò@û")
-    FontGuess(font='AkrutiOriSarala', confidence=1.0)
+    {'font': 'AkrutiOriSarala', 'confidence': 1.0}
     >>> legacy.to_unicode_auto("JXÏÞA")
     'ଓଡ଼ିଆ'
 """
