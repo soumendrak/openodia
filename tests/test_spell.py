@@ -188,6 +188,18 @@ def test_an_akshara_that_differs_only_in_its_vowel_sign_beats_one_that_also_chan
     assert spell.suggest("ନେଉତୀ", top_k=1) == ["ନେଉତି"]
 
 
+def test_ha_is_a_consonant_for_the_akshara_cost() -> None:
+    from openodia import spell
+
+    assert spell.suggest("ସକଜ", top_k=1) == ["ସହଜ"]
+
+
+def test_yya_is_a_consonant_for_the_akshara_cost() -> None:
+    from openodia import spell
+
+    assert spell.suggest("କ୍ରାୟର", top_k=1) == ["କ୍ରାକର"]
+
+
 def test_a_missing_halant_inside_a_conjunct_beats_a_word_with_other_aksharas() -> None:
     from openodia import spell
 

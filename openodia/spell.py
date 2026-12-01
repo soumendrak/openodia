@@ -8,12 +8,13 @@ closest akshara distance first. Words at the same akshara distance are ordered
 by a score, lowest first, then by code point: the Damerau-Levenshtein distance
 over NFC code points, plus 3 times a weighted akshara distance, minus 0.85 times
 the natural log of how often the word appears in the dictionary. The weighted
-akshara distance counts a replaced akshara as 1 when the two differ in one part
-only (one consonant, the vowel sign and other marks, or the final halant) and as
-2 when they differ in more. One letter of distance weighs the same as appearing
-e**(1/0.85), about 3.2, times as often. A replaced akshara that differs in more
-than one part weighs 3 more, the same as appearing about 34 times less often, so
-``ବିସ୍ୱ`` gives ``ବିଶ୍ୱ`` before the common ``ବିଟ୍``. For ``ବୀଚ୍ଛେଦ``, ``ବିଚ୍ଛେଦ``
+akshara distance counts a replaced akshara as 1 when the two have the same number
+of consonants and differ in one part only (one consonant letter, the vowel sign
+and other marks, or the final halant). It counts 2 when they differ in more parts
+or have different numbers of consonants, as ``ସ`` and ``ସ୍ୱ`` do. One letter of
+distance weighs the same as appearing e**(1/0.85), about 3.2, times as often. A
+replaced akshara that costs 2 weighs 3 more than one that costs 1, the same as
+appearing about 34 times less often, so ``ବିସ୍ୱ`` gives ``ବିଶ୍ୱ`` before the common ``ବିଟ୍``. For ``ବୀଚ୍ଛେଦ``, ``ବିଚ୍ଛେଦ``
 (one letter away, seen 11 times in the dictionary) ranks ahead of ``ଉଚ୍ଛେଦ``
 (two letters away, seen 15 times). A vowel sign such as ``ୈ`` or ``ୌ`` is one NFC
 code point, so it counts as one letter: ``ଭାବୈଲା`` gives ``ଭାବିଲା`` first.
