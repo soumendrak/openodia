@@ -2,7 +2,7 @@
 
 `pii` finds Indian mobile numbers, email addresses, URLs, Aadhaar numbers, PAN codes, PIN codes, and calendar dates. It reads Odia digits and ASCII digits, and it runs offline. It does not find names, street addresses, or amounts, so masked text can still identify a person.
 
-`pii` needs a release newer than 0.1.14. On PyPI 0.1.14, `import openodia.pii` fails and `openodia pii` exits with code 2. `DATE` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["DATE"])` raises `ValueError` and `openodia pii --type DATE` exits 2. From a source checkout, `uv run python` can import it.
+`pii` needs a release newer than 0.1.14. On PyPI 0.1.14, `import openodia.pii` fails and `openodia pii` exits with code 2. `DATE` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["DATE"])` raises `ValueError` and `openodia pii --type DATE` exits 2. `pii.pseudonymize` and `pii.KeyStore` need a release newer than 0.2.0: they raise `AttributeError` on 0.2.0. From a source checkout, `uv run python` can import it.
 
 Every example on this page is run by the test suite.
 
@@ -63,6 +63,28 @@ A `DATE` is a real calendar day from 1900 to 2099, day before month. A date with
 Traceback (most recent call last):
   ...
 TypeError: types must be a list of PII type names, not a single string; wrap it in a list
+```
+
+## Pseudonymize and restore
+
+`pseudonymize` replaces each match with a numbered placeholder such as `<PHONE_1>`. It returns the text and a `KeyStore`. A value seen before gets the same placeholder again. A new value gets the lowest free number of its type. A number is not free when its placeholder is already in the text or in the store. `restore` puts back each value that the store has a placeholder for. Other text stays as written.
+
+```pycon
+>>> masked, store = pii.pseudonymize("9876543210, 9123456789, 9876543210")
+>>> masked
+'<PHONE_1>, <PHONE_2>, <PHONE_1>'
+>>> store.restore(masked)
+'9876543210, 9123456789, 9876543210'
+>>> store.as_dict()
+{'<PHONE_1>': '9876543210', '<PHONE_2>': '9123456789'}
+```
+
+`store.restore(masked)` gives back the text you passed when that text holds no placeholder that the store issued before the call. Pass `store=` to continue the numbers of an earlier call. `KeyStore(store.as_dict())` rebuilds a store, for example from saved JSON. The store holds the raw values, so keep it as private as the original text.
+
+```pycon
+>>> again, _ = pii.pseudonymize("a@b.com 9876543210", store=pii.KeyStore(store.as_dict()))
+>>> again
+'<EMAIL_1> <PHONE_1>'
 ```
 
 ## Drop a weak Aadhaar match
