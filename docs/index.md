@@ -904,7 +904,31 @@ legacy.to_unicode("IWÿò@û", font="AkrutiOriSarala")  # 'ଓଡ଼ିଆ'
 
 After the glyph table, `to_unicode` rebuilds each syllable in Unicode order: reph, base consonant, subjoined forms in the order typed, vowel sign, then nasal or visarga. A reph, vowel sign, nasal or visarga typed before a subjoined form gives the same output as typed after it (`ÒLÕÔÍ` and `ÒLÔÍÕ` both give `କ୍ୟ୍ରେଂ`). A reph typed in a syllable with no base consonant stays where it was typed. The left matra `Ò`, typed before the consonant, joins its right half `ß`, `×` or `Ð` into ୈ, ୌ or ୋ wherever that half is typed in the syllable (`ÒLàÔß` and `ÒLÔßà` both give `ର୍କ୍ୟୈ`). Only the first right half joins it, and a later one stays as typed (`ÒLÐß` gives `କୋß`). A second `Ò` in the same syllable gives େ after the joined sign (`ÒLÒÐ` gives `କୋେ`). A second reph in the same syllable is dropped (`Làà` gives `ର୍କ`). Nasals and visarga keep the order typed (`LÓÕ` gives `କଃଂ`). A nukta, `Ï` or a Unicode `଼`, goes right after the consonant typed last before it in the same syllable, ahead of any halant or zero-width joiner, also when a vowel sign, nasal, visarga or reph is typed in between (`XÐÏ` and `XÏÐ` both give `ଡ଼ା`). In a syllable with no consonant, a nukta goes ahead of the vowel signs. `ú` typed after କ, ସ or ପ puts a half ta before that consonant (`DLúf` gives `ଉତ୍କଳ`). A run of numeric separators all convert (`1Ð2Ð3` gives `୧|୨|୩`). The ORTTSarala glyph table and the `ú` half-ta rule come from the OdiaWikimedia ORTT-Sarala converter, https://github.com/OdiaWikimedia/Converter.
 
-For AkrutiOriSarala the syllable rules above apply with its own keys. The left matra is `ù`, and its right halves `÷`, `û` and `ø` give ୈ, ୋ and ୌ (`ùKû` gives `କୋ`). The reph is `ð` (`Kûð` gives `ର୍କା`). A Unicode `଼` follows the nukta rule (`Wû଼` gives `ଡ଼ା`). `Wÿ` and `Xÿ` give ଡ଼ and ଢ଼. The `ú` half-ta rule and the numeric separator rule are for ORTTSarala only (`Kú` gives `କୀ` and `1û2` gives `୧ା୨`). The AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter, with one change: `Gø` gives `ଐ`, where that converter puts a space before `ଐ`.
+For AkrutiOriSarala the syllable rules above apply with its own keys. The left matra is `ù`, and its right halves `÷`, `û` and `ø` give ୈ, ୋ and ୌ (`ùKû` gives `କୋ`). The reph is `ð` (`Kûð` gives `ର୍କା`). A Unicode `଼` follows the nukta rule (`Wû଼` gives `ଡ଼ା`). `Wÿ` and `Xÿ` give ଡ଼ and ଢ଼. The `ú` half-ta rule and the numeric separator rule are for ORTTSarala only (`Kú` gives `କୀ` and `1û2` gives `୧ା୨`). The AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter, with two changes. First, `Gø` gives `ଐ`, where that converter puts a space before `ଐ`. Second, `ô` gives `ି`, so `cô` gives `ମି` and `_ô` gives `ପି`, where that converter gives `ତ୍ମ` and `ତ୍ପ`. The Akruti 2006 fonts catalog, https://www.akruti.com/downloads/font-catalogs/Oriya/Akruti%20Regular%20Oriya%20%282006%29%20Font%20Catalog.pdf, page 6, shows `ô` as the sign ି in the font AkrutiOriSarala06Normal; that is the 2006 font, and other editions are not checked. Some other keys have two readings, one in this table and one in the SIL map of AkrutiOriSarala-99; the docs list them, and this table follows the converter.
+
+Keys with two readings in AkrutiOriSarala. The first reading is what `to_unicode` gives. It follows the OdiaWikimedia converter. The second reading is from the SIL TECkit map of AkrutiOriSarala-99 (`Ori2Uni_AkrutiOriSarala99.map`). No glyph-level evidence settles these keys, so the table keeps the first reading. A key marked "unchanged" is not in the table, so `to_unicode` leaves it as typed.
+
+| Key | `to_unicode` gives | SIL map gives |
+| --- | --- | --- |
+| `}` | କ୍ର | ତ୍କ |
+| `Ô` | ୍ଚ | ୍ଜ |
+| `Õ` | ୍ଜ | ୍ଝ |
+| `á` | ୍ମୃ | ମ୍ତ |
+| `œ` | ତ୍ସ୍ନ | ସ୍ତ୍ନ |
+| `¼` | ଶ୍ଛ | ଶ୍ଥ |
+| `t` | ଗ୍ଧ | ଗ୍ଚ |
+| `*` | ଞ୍ଚ | the ASCII character `*` |
+| `<` | ଣ୍ଟ | an ASCII character (the map names byte 0x3C `left_square_bracket`) |
+| `ö` | ` ।` (a space, then ।) | ।, with no space |
+| `€` (byte 0x80) | unchanged | ଚ୍ଛ |
+| `„` (byte 0x84) | unchanged | କ୍ଷ୍ଙ |
+| `†` (byte 0x86) | unchanged | ୍ହ |
+| `‡` (byte 0x87) | unchanged | ଡ୍ଡ |
+| `ˆ` (byte 0x88) | unchanged | ୍କ |
+| byte 0x90 | unchanged | ୍ଞ |
+| `˜` (byte 0x98) | unchanged | ୍ତ |
+| `·` (byte 0xB7) | unchanged | ଟ୍ଭ |
+| `ÿ` (byte 0xFF) | unchanged | ଼ |
 
 ## :bug: Known Issues
 
