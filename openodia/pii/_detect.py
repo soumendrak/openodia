@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from bisect import bisect_left
 from collections.abc import Callable, Iterable
+from itertools import accumulate
 from typing import NamedTuple
 
 from openodia.numbers import odia_to_ascii
@@ -57,15 +59,30 @@ class _Candidate(NamedTuple):
 
 
 def _collapse(group: list[_Candidate]) -> _Candidate:
-    has_pan = any(c.kind == "PAN" for c in group)
-    lead = min(group, key=lambda c: (c.kind == "MONEY" and has_pan, c.start - c.end, _RANK[c.kind]))
+    lead = min(group, key=lambda c: (c.start - c.end, _RANK[c.kind]))
     return _Candidate(group[0].start, max(c.end for c in group), lead.kind, lead.confidence)
+
+
+def _without_money_that_overlaps(candidates: list[_Candidate]) -> list[_Candidate]:
+    """Drop each MONEY candidate that overlaps a candidate of another type.
+
+    A sorted sweep with a running maximum of the end positions, so ``O(n log n)``.
+    """
+    others = sorted((c for c in candidates if c.kind != "MONEY"), key=lambda c: c.start)
+    starts = [c.start for c in others]
+    reach = list(accumulate((c.end for c in others), max))
+
+    def overlaps_another_type(money: _Candidate) -> bool:
+        before_end = bisect_left(starts, money.end)
+        return before_end > 0 and reach[before_end - 1] > money.start
+
+    return [c for c in candidates if c.kind != "MONEY" or not overlaps_another_type(c)]
 
 
 def _merge(candidates: Iterable[_Candidate]) -> list[_Candidate]:
     """Join overlapping candidates into one span each, typed by the longest member.
 
-    A MONEY member does not type a group that holds a PAN member. Equal lengths go to the earlier type in :data:`_RANK`. One sorted pass, so linear in the
+    Equal lengths go to the earlier type in :data:`_RANK`. One sorted pass, so linear in the
     number of candidates.
     """
     merged: list[_Candidate] = []
@@ -175,9 +192,9 @@ def detect(text: str, types: Iterable[str] | None = None, min_confidence: float 
     overlap are merged into one entity spanning all of them, so for every detected value no
     part of it is left visible; see the limits below. Its type and confidence come from the
     longest match; on a tie the earlier of EMAIL, URL, AADHAAR, PAN, PHONE, PINCODE, MONEY, DATE wins.
-    A MONEY match can take over the span of a PHONE, AADHAAR, PINCODE, DATE, EMAIL or URL match,
-    because it is the longest match. A group that holds a PAN match keeps the type PAN: MONEY does
-    not take it over.
+    A MONEY match that overlaps a match of another type is dropped, so MONEY never changes the span
+    or the type of another match. Only the types in ``types`` and the matches that reach
+    ``min_confidence`` count.
 
     Limits: an email local part over 64 characters is not found, and one with punctuation keeps
     its earlier part visible; one that starts with non-ASCII letters keeps those letters visible.
@@ -197,5 +214,5 @@ def detect(text: str, types: Iterable[str] | None = None, min_confidence: float 
         candidates.extend(_candidates(odia_to_ascii(text), wanted, min_confidence))
     return [
         PIIEntity(found.kind, text[found.start : found.end], found.start, found.end, found.confidence)
-        for found in _merge(candidates)
+        for found in _merge(_without_money_that_overlaps(candidates))
     ]

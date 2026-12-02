@@ -1,4 +1,6 @@
 import json
+import random
+import re
 import time
 import unicodedata
 from pathlib import Path
@@ -67,8 +69,9 @@ def test_money_has_its_own_confidence_and_tag() -> None:
     assert pii.mask("ମୁଁ ୫୦୦ ଟଙ୍କା ଦେଲି", min_confidence=0.95) == "ମୁଁ ୫୦୦ ଟଙ୍କା ଦେଲି"
 
 
-def test_a_phone_number_after_a_rupee_sign_is_one_money_span() -> None:
-    assert pii.detect("Rs 9876543210") == [pii.PIIEntity("MONEY", "Rs 9876543210", 0, 13, 0.9)]
+def test_a_phone_number_after_a_rupee_sign_is_a_phone_and_not_money() -> None:
+    assert pii.detect("Rs 9876543210") == [pii.PIIEntity("PHONE", "9876543210", 3, 13, 0.9)]
+    assert pii.mask("Rs 9876543210") == "Rs <PHONE>"
 
 
 def test_types_can_leave_money_out() -> None:
@@ -188,8 +191,8 @@ def test_letters_before_a_number_stay_outside_the_amount(text: str, masked: str)
         ("₹1,23,456.7890", ["₹1,23,456.7890"]),
         ("₹" + "1" * 20, ["₹" + "1" * 20]),
         ("1" * 20 + " ଟଙ୍କା", ["1" * 20 + " ଟଙ୍କା"]),
-        ("₹9876543210", ["₹9876543210"]),
-        ("9876543210 ଟଙ୍କା", ["9876543210 ଟଙ୍କା"]),
+        ("₹1234567890", ["₹1234567890"]),
+        ("1234567890 ଟଙ୍କା", ["1234567890 ଟଙ୍କା"]),
     ],
 )
 def test_the_size_and_grouping_of_an_amount_has_no_limit(text: str, found: list[str]) -> None:
@@ -234,25 +237,105 @@ def test_digits_joined_by_letters_and_dashes_are_scanned_in_linear_time(text: st
     assert time.perf_counter() - started < 2
 
 
+NO_MONEY = [name for name in pii.PII_TYPES if name != "MONEY"]
+
+
 @pytest.mark.parametrize(
-    ("text", "kind"),
+    ("text", "kinds"),
     [
-        ("Rs 9876543210", "PHONE"),
-        ("234567890124ଟଙ୍କା", "AADHAAR"),
-        ("PIN 751001 ଟଙ୍କା", "PINCODE"),
-        ("15-01-2024 ଟଙ୍କା", "DATE"),
-        ("a@b.in.Rs 9876543210", "EMAIL"),
-        ("www.x.in/Rs 9876543210", "URL"),
+        ("Rs 9876543210", ["PHONE"]),
+        ("₹9876543210", ["PHONE"]),
+        ("9876543210 ଟଙ୍କା", ["PHONE"]),
+        ("234567890124ଟଙ୍କା", ["AADHAAR"]),
+        ("PIN 751001 ଟଙ୍କା", ["PINCODE"]),
+        ("15-01-2024 ଟଙ୍କା", ["DATE"]),
+        ("₹15-01-2024", ["DATE"]),
+        ("a@b.in.Rs 9876543210", ["EMAIL", "PHONE"]),
+        ("www.x.in/Rs 9876543210", ["URL", "PHONE"]),
+        ("www.x.in/ABCPE1234F", ["URL"]),
+        ("www.x.in/a@b.in/₹500", ["URL"]),
+        ("ABCPE1234F5 ଟଙ୍କା", ["PAN"]),
+        ("PAN ABCPE1234F-5 ଟଙ୍କା", ["PAN"]),
+        ("ABCPE1234F5ଟଙ୍କା", ["PAN"]),
+        ("ABCPE1234F234567890124 ଟଙ୍କା", ["PAN", "AADHAAR"]),
+        ("ABCPE1234F9876543210 ଟଙ୍କା", ["PAN", "PHONE"]),
+        ("ABCPE1234F751001 ଟଙ୍କା PIN 751001 ଟଙ୍କା", ["PAN", "PINCODE"]),
+        ("a@b.inABCPE1234F ଟଙ୍କା", ["EMAIL"]),
     ],
 )
-def test_money_takes_over_a_span_of_another_type_when_it_is_the_longest(text: str, kind: str) -> None:
-    others = [name for name in pii.PII_TYPES if name != "MONEY"]
-    inner = pii.detect(text, types=others)
-    [taken] = [entity for entity in inner if entity.type == kind]
-    [whole] = pii.detect(text)
-    assert whole.type == "MONEY"
-    assert whole.start <= taken.start and taken.end <= whole.end
-    assert pii.mask(text).count("<MONEY>") == 1
+def test_money_never_changes_the_span_or_type_of_another_match(text: str, kinds: list[str]) -> None:
+    found = pii.detect(text)
+    assert found == pii.detect(text, types=NO_MONEY)
+    assert [entity.type for entity in found] == kinds
+
+
+@pytest.mark.parametrize(
+    ("text", "masked"),
+    [("ABCPE1234F5 ଟଙ୍କା", "<PAN><MONEY>"), ("PAN ABCPE1234F-5 ଟଙ୍କା", "PAN <PAN>-<MONEY>"), ("ABCPE1234F5ଟଙ୍କା", "<PAN><MONEY>")],
+)
+def test_mask_hides_the_amount_that_a_pan_leaves_behind_on_its_second_pass(text: str, masked: str) -> None:
+    assert [entity.type for entity in pii.detect(text)] == ["PAN"]
+    assert pii.mask(text) == masked
+
+
+def test_an_amount_found_only_in_the_text_before_normalisation_is_kept() -> None:
+    text = "9876543210\u0b47\u0b3eab00 ଟଙ୍କା"
+    assert [(entity.type, entity.text) for entity in pii.detect(text)] == [("PHONE", "9876543210"), ("MONEY", "00 ଟଙ୍କା")]
+    assert pii.mask(text) == "<PHONE>\u0b47\u0b3eab<MONEY>"
+
+
+def test_an_amount_that_touches_another_match_is_kept_next_to_it() -> None:
+    assert [(e.type, e.text) for e in pii.detect("9876543210₹500")] == [("PHONE", "9876543210"), ("MONEY", "₹500")]
+    assert [(e.type, e.text) for e in pii.detect("500 ଟଙ୍କା9876543210")] == [("MONEY", "500 ଟଙ୍କା"), ("PHONE", "9876543210")]
+    assert [(e.type, e.text) for e in pii.detect("ABCPE1234F 5 ଟଙ୍କା")] == [("PAN", "ABCPE1234F"), ("MONEY", "5 ଟଙ୍କା")]
+
+
+def test_a_match_counts_against_an_amount_only_when_it_is_asked_for_and_reaches_the_confidence() -> None:
+    assert pii.detect("Rs 9876543210", types=["MONEY"]) == [pii.PIIEntity("MONEY", "Rs 9876543210", 0, 13, 0.9)]
+    assert [entity.type for entity in pii.detect("234567890125 ଟଙ୍କା")] == ["AADHAAR"]
+    assert [entity.type for entity in pii.detect("234567890125 ଟଙ୍କା", min_confidence=0.9)] == ["MONEY"]
+    assert [entity.type for entity in pii.detect("234567890125 ଟଙ୍କା", types=["MONEY", "PAN"])] == ["MONEY"]
+
+
+PIECES = [
+    "₹",
+    "Rs ",
+    "Rs.",
+    " ଟଙ୍କା",
+    "ଟଙ୍କା",
+    " ",
+    "5",
+    "500",
+    "୫୦୦",
+    "-",
+    "\u2013",
+    ",",
+    ".",
+    "a",
+    "ଅ",
+    "\u200d",
+    "1,50,000",
+    "9876543210",
+    "234567890124",
+    "234567890125",
+    "ABCPE1234F",
+    "PIN ",
+    "751001",
+    "15-01-2024",
+    "a@b.in",
+    "www.x.in/",
+    "https://x.in/",
+    "\u0301",
+]
+
+
+def test_money_never_changes_another_match_in_random_text() -> None:
+    chooser = random.Random(311)
+    for _ in range(4_000):
+        text = "".join(chooser.choice(PIECES) for _ in range(chooser.randint(2, 9)))
+        found = pii.detect(text)
+        assert [entity for entity in found if entity.type != "MONEY"] == pii.detect(text, types=NO_MONEY), text
+        assert all(left.end <= right.start for left, right in zip(found, found[1:])), text
 
 
 MONEY_PARAGRAPH = (
@@ -266,18 +349,28 @@ MONEY_PARAGRAPH = (
     "before `Rs` is allowed. A `MONEY` match has confidence 0.9. A word such as `lakh` after the digits is not part of "
     "the match. Letters before the number stay outside the match, so `x1 ଟଙ୍କା` gives `x<MONEY>`."
 )
-TAKE_OVER = (
-    "A `MONEY` match can take over the span of a `PHONE`, `AADHAAR`, `PINCODE`, `DATE`, `EMAIL` or `URL` match, because "
-    "it is the longest match."
+GUIDE_EXAMPLES = (
+    "`Rs 9876543210`, `234567890124ଟଙ୍କା`, `PIN 751001 ଟଙ୍କା`, `15-01-2024 ଟଙ୍କା`, `a@b.in.Rs 9876543210`, "
+    "`www.x.in/Rs 9876543210` and `ABCPE1234F234567890124 ଟଙ୍କା`"
 )
-KEEP_PAN = "A group that holds a `PAN` match keeps the type `PAN`: `MONEY` does not take it over."
+MONEY_RULE = (
+    "A `MONEY` match that overlaps a match of another type is dropped, so `MONEY` never changes the span or the type of "
+    "another match. Only the types in `types` and the matches that reach `min_confidence` count."
+)
+CLI_RULE = (
+    "`openodia pii` does not look for `MONEY` unless you pass `--type MONEY`; repeat `--type` to search for other types too."
+)
 TIE_ORDER = "`EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, `DATE`"
 
 
 def test_the_guide_states_the_amount_rules() -> None:
     assert MONEY_PARAGRAPH in flat("docs/guides/pii.md")
-    assert f"{TAKE_OVER} " in flat("docs/guides/pii.md")
-    assert KEEP_PAN in flat("docs/guides/pii.md")
+    assert (
+        f"{MONEY_RULE} For example, {GUIDE_EXAMPLES} give no `MONEY` span: they give what they gave before `MONEY` existed."
+        in flat("docs/guides/pii.md")
+    )
+    assert f"On the command line, {CLI_RULE}" in flat("docs/guides/pii.md")
+    assert "take over" not in flat("docs/guides/pii.md")
     assert "the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, and `DATE` wins" in flat(
         "docs/guides/pii.md"
     )
@@ -292,7 +385,9 @@ def test_the_index_states_the_amount_rules() -> None:
         "case-sensitive and must not follow a letter of any script or an Odia sign | 0.9 |"
     )
     assert row in page
-    assert f"A tie goes to the earlier of {TIE_ORDER}. {TAKE_OVER} {KEEP_PAN}" in page
+    assert f"A tie goes to the earlier of {TIE_ORDER}. {MONEY_RULE}" in page
+    assert f"- {CLI_RULE}" in page
+    assert "take over" not in page
 
 
 def test_the_changelog_states_the_amount_rules_and_confidence() -> None:
@@ -301,17 +396,18 @@ def test_the_changelog_states_the_amount_rules_and_confidence() -> None:
     assert "(`୫୦୦ ଟଙ୍କା`, `500-600 ଟଙ୍କା`)" in entry
     assert "Digit runs join into one number across up to three letters, `.`, `,`, dashes or zero-width joiners." in entry
     assert "`Rs` must not follow a letter of any script." in entry
-    assert f"{TAKE_OVER} {KEEP_PAN}" in entry
+    assert f"{MONEY_RULE} {CLI_RULE}" in entry
+    assert "take over" not in entry
 
 
-def test_the_detect_docstring_states_the_tie_order_and_the_take_over() -> None:
+def test_the_detect_docstring_states_the_tie_order_and_the_money_rule() -> None:
     doc = " ".join((pii.detect.__doc__ or "").split())
     assert "on a tie the earlier of EMAIL, URL, AADHAAR, PAN, PHONE, PINCODE, MONEY, DATE wins." in doc
     assert (
-        "A MONEY match can take over the span of a PHONE, AADHAAR, PINCODE, DATE, EMAIL or URL match, because it is the "
-        "longest match." in doc
+        "A MONEY match that overlaps a match of another type is dropped, so MONEY never changes the span or the type of "
+        "another match. Only the types in ``types`` and the matches that reach ``min_confidence`` count." in doc
     )
-    assert "A group that holds a PAN match keeps the type PAN: MONEY does not take it over." in doc
+    assert "take over" not in doc
 
 
 MONEY_RELEASE = (
@@ -333,26 +429,10 @@ AGENTS_RULE = MONEY_PARAGRAPH
 
 def test_agents_md_states_the_amount_rules_that_the_guide_states() -> None:
     assert AGENTS_RULE in flat("AGENTS.md")
+    assert f"{MONEY_RULE} {CLI_RULE} `--type` (repeatable) limits the types:" in flat("AGENTS.md")
+    assert f"(a tie goes to the earlier of {TIE_ORDER})" in flat("AGENTS.md")
+    assert "take over" not in flat("AGENTS.md")
     assert "A `MONEY` amount is digits, with optional" not in flat("AGENTS.md")
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        "ABCPE1234F5 ଟଙ୍କା",
-        "PAN ABCPE1234F-5 ଟଙ୍କା",
-        "ABCPE1234F5ଟଙ୍କା",
-    ],
-)
-def test_a_pan_that_an_amount_runs_into_stays_a_pan_and_is_masked_in_full(text: str) -> None:
-    found = pii.detect(text)
-    assert [entity.type for entity in found] == ["PAN"]
-    assert found[0].text == text[text.index("ABCPE") : found[0].end]
-    assert found[0].text.endswith("ଟଙ୍କା")
-    assert [entity.type for entity in pii.detect(text, types=["PAN"])] == ["PAN"]
-    assert "ABCPE" not in pii.mask(text)
-    assert "ଟଙ୍କା" not in pii.mask(text)
-    assert pii.mask(text).count("<PAN>") == 1
 
 
 def test_a_pan_and_an_amount_that_do_not_overlap_are_two_entities() -> None:
@@ -369,3 +449,16 @@ def test_a_spaced_en_dash_or_em_dash_joins_two_digit_runs_into_one_amount(shape:
     text = shape.format(g=gap, d=dash)
     assert pii.mask(text) == "<MONEY>"
     assert amounts(text) == [text]
+
+
+@pytest.mark.parametrize("page", ["skills/openodia/SKILL.md", "docs/guides/cli.md"])
+def test_the_command_pages_say_that_the_cli_needs_type_money(page: str) -> None:
+    assert CLI_RULE in flat(page)
+
+
+def test_each_example_in_the_guide_gives_no_money_span() -> None:
+    texts = re.findall(r"`([^`]+)`", GUIDE_EXAMPLES)
+    assert len(texts) == 7
+    for text in texts:
+        assert "MONEY" not in [entity.type for entity in pii.detect(text)]
+        assert pii.detect(text) == pii.detect(text, types=NO_MONEY)

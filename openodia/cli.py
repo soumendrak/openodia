@@ -322,16 +322,18 @@ def _cmd_spell(args: argparse.Namespace) -> int:
 
 def _cmd_pii(args: argparse.Namespace) -> int:
     from openodia import pii
+    from openodia.pii import PII_TYPES
 
     text = _read_input(args.text, file=args.file)
+    types = args.type or [kind for kind in PII_TYPES if kind != "MONEY"]
     if args.mask:
-        masked = pii.mask(text, types=args.type, min_confidence=args.min_confidence)
+        masked = pii.mask(text, types=types, min_confidence=args.min_confidence)
         if args.json:
             _emit_json({"text": masked})
         else:
             print(masked)
         return 0
-    entities = pii.detect(text, types=args.type, min_confidence=args.min_confidence)
+    entities = pii.detect(text, types=types, min_confidence=args.min_confidence)
     if args.json:
         _emit_json({"entities": [asdict(entity) for entity in entities]})
         return 0
@@ -491,7 +493,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     from openodia.pii import PII_TYPES
 
-    p = sub.add_parser("pii", help="Find or mask phone, email, URL, Aadhaar, PAN, PIN code, date and money")
+    p = sub.add_parser("pii", help="Find or mask phone, email, URL, Aadhaar, PAN, PIN code and date; money with --type MONEY")
     p.add_argument("text", help="Inline text, or '-' for stdin; a path with --file")
     p.add_argument("--file", action="store_true", help="Read the text argument as a UTF-8 file path")
     p.add_argument("--mask", action="store_true", help="Print the text with each match replaced by <TYPE>")
