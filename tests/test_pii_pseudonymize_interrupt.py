@@ -255,7 +255,7 @@ def test_restore_loses_one_backslash_of_a_string_that_pseudonymize_wrote() -> No
 
 ONE_CALL = (
     "A call that raises adds none or all of its new placeholders to the store. A store is not safe for two calls at the "
-    "same time: do not share one store between threads, and do not call `pseudonymize` on a store from a signal handler "
+    "same time. Do not share one store between threads. Do not call `pseudonymize` on a store from a signal handler "
     "that can run during a call on that store."
 )
 

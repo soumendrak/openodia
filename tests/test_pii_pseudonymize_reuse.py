@@ -270,7 +270,7 @@ def test_the_guide_says_that_a_copy_of_a_store_is_independent() -> None:
         in guide
     )
     assert (
-        "During a call, `restore` and `as_dict` see the store as it was before the call, until the call adds all its new entries in one step at its end."
+        "Until a call ends, `restore` and `as_dict` see the store as it was before the call. At its end, the call adds all its new entries in one step. Then they see all of them."
         in guide
     )
 
