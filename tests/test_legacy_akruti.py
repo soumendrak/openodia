@@ -18,14 +18,15 @@ RULE = (
     "For AkrutiOriSarala the syllable rules above apply with its own keys. The left matra is `ù`, and its right "
     "halves `÷`, `û` and `ø` give ୈ, ୋ and ୌ (`ùKû` gives `କୋ`). The reph is `ð` (`Kûð` gives `ର୍କା`). A Unicode "
     "`଼` follows the nukta rule (`Wû଼` gives `ଡ଼ା`). `Wÿ` and `Xÿ` give ଡ଼ and ଢ଼. The `ú` half-ta rule and the "
-    "numeric separator rule are for ORTTSarala only (`Kú` gives `କୀ` and `1û2` gives `୧ା୨`). The AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter, with two changes. "
-    "First, `Gø` gives `ଐ`, where that converter puts a space before `ଐ`. Second, `ô` gives `ି`, so `cô` gives `ମି` and `_ô` gives `ପି`, where that converter gives `ତ୍ମ` and `ତ୍ପ`. "
-    "The Akruti 2006 fonts catalog, "
+    "numeric separator rule are for ORTTSarala only (`Kú` gives `କୀ` and `1û2` gives `୧ା୨`). The AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter, with one change: "
+    "`Gø` gives `ଐ`, where that converter puts a space before `ଐ`. As in that converter, the table has `ô` only after `[`, `]`, `L`, `c` and `_` "
+    "(`[ô` gives `ଥି`, `cô` gives `ତ୍ମ` and `_ô` gives `ତ୍ପ`), and `to_unicode` leaves any other `ô` as typed (`Kô` gives `କô`). "
+    "The text of the Akruti 2006 fonts catalog, "
     + CATALOG
-    + ", page 6, shows `ô` as the sign ି in the font AkrutiOriSarala06Normal; that is the 2006 font, and other editions are not checked. "
+    + ", has `ô` only after `[`, in `RûYò[ôfû` (`RûYò[ôfû` gives `ଜାଣିଥିଲା`). "
     "Some other keys have two readings, one in this table and one in the SIL map of AkrutiOriSarala-99; the docs list them, and this table follows the converter."
 )
-TABLE_SHA256 = "f43f2577a151e2362321ca8f1907586fd29108d0a6dfd2bde6f250132f80dba4"
+TABLE_SHA256 = "8a790e942347efb679502b802668ca229c3039f0543807d17ec27d589288f069"
 
 
 def akruti(text: str) -> str:
@@ -92,33 +93,28 @@ def test_akruti_output_is_nfc_with_the_nukta_as_its_own_mark() -> None:
     assert unicodedata.is_normalized("NFC", akruti("IWÿò@û"))
 
 
-O_ROWS = {
-    "cô": "ମି",
-    "_ô": "ପି",
-    "÷µôè̈ND": "÷ମ୍ପ୍ସି̈ଘଊ",
-    "ÐuóôO": "କ୍ଷ୍ଣଙ୍କିିଁଙ",
-    "ÕœXôèà©H": "୍ଜତ୍ସ୍ନଢ୍ସ୍ମିତ୍ତଐ",
-}
-
-
-def test_reference_outputs_from_the_odiawikimedia_converter_are_kept_except_for_the_o_key() -> None:
+def test_reference_outputs_from_the_odiawikimedia_converter_are_kept() -> None:
     data = json.loads(REFERENCE.read_text(encoding="utf-8"))
     rows = data["rows"]
     assert len(rows) == 709
     assert len({row["typed"] for row in rows}) == len(rows)
     for row in rows:
-        expected = O_ROWS.get(row["typed"], row["reference"].replace("ô", "ି"))
-        assert akruti(row["typed"]) == expected, row
+        assert akruti(row["typed"]) == row["reference"], row
     assert sum("ô" in row["typed"] for row in rows) == 15
-    assert set(O_ROWS) <= {row["typed"] for row in rows}
 
 
 @pytest.mark.parametrize(
     ("typed", "expected"),
-    [("ô", "ି"), ("Kô", "କି"), ("cô", "ମି"), ("_ô", "ପି"), ("[ô", "ଥି"), ("]ô", "ଧି"), ("Lô", "ଖି"), ("Kcô", "କମି")],
+    [("ô", "ô"), ("Kô", "କô"), ("Kcô", "କତ୍ମ"), ("cô", "ତ୍ମ"), ("_ô", "ତ୍ପ"), ("[ô", "ଥି"), ("]ô", "ଧି"), ("Lô", "ଖି")],
 )
-def test_the_o_key_is_the_sign_i_as_the_2006_catalog_shows(typed: str, expected: str) -> None:
+def test_the_o_key_gives_what_the_odiawikimedia_converter_gives(typed: str, expected: str) -> None:
+    rows = {row["typed"]: row["reference"] for row in json.loads(REFERENCE.read_text(encoding="utf-8"))["rows"]}
     assert akruti(typed) == expected
+    assert rows.get(typed, expected) == expected
+
+
+def test_the_catalog_text_has_the_o_key_only_in_the_sample_word() -> None:
+    assert akruti("RûYò[ôfû") == "ଜାଣିଥିଲା"
 
 
 def test_the_table_values_are_odia_text_except_the_purnacheda_pairs() -> None:
@@ -134,7 +130,7 @@ def test_the_table_is_pinned_with_one_pair_per_line() -> None:
     canonical = json.dumps(table, sort_keys=True, ensure_ascii=False).encode("utf-8")
     assert hashlib.sha256(canonical).hexdigest() == TABLE_SHA256
     pair_lines = [line for line in TABLE.read_text(encoding="utf-8").splitlines() if line.startswith("    [")]
-    assert len(pair_lines) == len(table["pairs"]) == 201
+    assert len(pair_lines) == len(table["pairs"]) == 200
     assert table["source"] == "https://github.com/OdiaWikimedia/Converter"
     assert _convert._FONTS["AkrutiOriSarala"].reph == "ð"
 
@@ -153,7 +149,7 @@ def test_the_akruti_example_on_each_page_is_what_to_unicode_gives(page: str) -> 
 
 def test_every_example_in_the_akruti_rules_is_what_to_unicode_gives() -> None:
     examples = re.findall(r"`([^`]+)` gives `([^`]+)`", RULE)
-    assert len(examples) == 9
+    assert len(examples) == 11
     for typed, expected in examples:
         assert akruti(typed) == expected, typed
 
@@ -202,13 +198,19 @@ TYPED = {
 }
 
 
+TWO_READINGS_INTRO = (
+    "Keys with two readings in AkrutiOriSarala. The first reading is what `to_unicode` gives. It follows the OdiaWikimedia "
+    "converter. The second reading is from the SIL TECkit map of AkrutiOriSarala-99 (`Ori2Uni_AkrutiOriSarala99.map`). "
+    'No glyph-level evidence settles these keys, so the table keeps the first reading. A key marked "unchanged" is not '
+    "in the table, so `to_unicode` leaves it as typed."
+)
+
+
 def test_the_docs_list_every_key_with_two_readings_in_a_table() -> None:
     page = (ROOT / "docs/index.md").read_text(encoding="utf-8")
     header = "| Key | `to_unicode` gives | SIL map gives |\n| --- | --- | --- |\n"
     rows = "".join(f"| {key} | {ours} | {sil} |\n" for key, ours, sil in KEYS_WITH_TWO_READINGS)
-    assert header + rows in page
-    assert "It follows the OdiaWikimedia converter." in page
-    assert "No glyph-level evidence settles these keys, so the table keeps the first reading." in page
+    assert TWO_READINGS_INTRO + "\n\n" + header + rows in page
 
 
 @pytest.mark.parametrize(("key", "ours", "sil"), KEYS_WITH_TWO_READINGS)

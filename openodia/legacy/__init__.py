@@ -36,15 +36,15 @@ For AkrutiOriSarala the syllable rules above apply with its own keys. The left m
 The reph is ``ð`` (``Kûð`` gives ``ର୍କା``). A Unicode ``଼`` follows the nukta rule
 (``Wû଼`` gives ``ଡ଼ା``). ``Wÿ`` and ``Xÿ`` give ଡ଼ and ଢ଼. The ``ú`` half-ta rule and the
 numeric separator rule are for ORTTSarala only (``Kú`` gives ``କୀ`` and ``1û2`` gives
-``୧ା୨``). The AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter, with
-two changes. First, ``Gø`` gives ``ଐ``, where that converter puts a space before ``ଐ``.
-Second, ``ô`` gives ``ି``, so ``cô`` gives ``ମି`` and ``_ô`` gives ``ପି``, where that
-converter gives ``ତ୍ମ`` and ``ତ୍ପ``. The Akruti 2006 fonts catalog,
+``୧ା୨``). The AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter,
+with one change: ``Gø`` gives ``ଐ``, where that converter puts a space before ``ଐ``. As in that
+converter, the table has ``ô`` only after ``[``, ``]``, ``L``, ``c`` and ``_`` (``[ô`` gives
+``ଥି``, ``cô`` gives ``ତ୍ମ`` and ``_ô`` gives ``ତ୍ପ``), and ``to_unicode`` leaves any other
+``ô`` as typed (``Kô`` gives ``କô``). The text of the Akruti 2006 fonts catalog,
 https://www.akruti.com/downloads/font-catalogs/Oriya/Akruti%20Regular%20Oriya%20%282006%29%20Font%20Catalog.pdf,
-page 6, shows ``ô`` as the sign ି in the font AkrutiOriSarala06Normal; that is the 2006
-font, and other editions are not checked. Some other keys have two readings, one in this
-table and one in the SIL map of AkrutiOriSarala-99; the docs list them, and this table
-follows the converter.
+has ``ô`` only after ``[``, in ``RûYò[ôfû`` (``RûYò[ôfû`` gives ``ଜାଣିଥିଲା``). Some other keys
+have two readings, one in this table and one in the SIL map of AkrutiOriSarala-99; the docs
+list them, and this table follows the converter.
 
 ``legacy.detect_font(text)`` converts each word of the text with each font and picks the font
 whose result has the most words that ``spell.is_correct`` accepts. A word is a run of characters
