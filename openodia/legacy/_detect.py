@@ -15,6 +15,7 @@ class FontGuess(TypedDict):
 
 _DANDAS = "\u0964\u0965"
 _BREAKS = set(whitespace + _DANDAS)
+_SENTENCE_MARKS = ".?!,;:'\"\u201c\u201d\u2018\u2019\u00ab\u00bb"
 
 
 def _is_unicode_odia(char: str) -> bool:
@@ -27,6 +28,9 @@ def _is_evidence(char: str, font: str) -> bool:
 
 
 def _is_known(word: str, font: str) -> bool:
+    core = word.strip(_SENTENCE_MARKS + whitespace + _DANDAS)
+    if len(core) <= 2 and core.isalpha():
+        return False
     converted = to_unicode(word, font).strip(punctuation + whitespace + _DANDAS)
     return any(_is_evidence(char, font) for char in word) and converted[:1].isalpha() and is_correct(converted)
 
@@ -45,8 +49,11 @@ def detect_font(text: str) -> FontGuess:
 
     Each word of ``text`` is converted with each font. A word is a run of characters between
     whitespace, as ``str.split`` sees it. A word counts for a font only when it holds a
-    non-ASCII key that the font does not turn into only spaces and dandas, because English text
-    is typed with the same ASCII keys and AkrutiOriSarala types the danda with ``ö``. Its
+    non-ASCII key that the font does not turn into only spaces and dandas, or into nothing, because English text
+    is typed with the same ASCII keys and AkrutiOriSarala types the danda with ``ö``. A word of
+    one or two letters, as ``str.isalpha`` sees each character after ``.?!,;:`` and quotes
+    at the ends are left out, does not count, because Latin text produces
+    such words (``jó``, ``dû``, ``É``). Its
     conversion, with ASCII punctuation, whitespace and dandas at the ends left out, must start
     with a letter, as ``str.isalpha`` sees it, and be a word that ``spell.is_correct`` accepts.
     The guess is the font whose result has the most words that ``spell.is_correct`` accepts.

@@ -128,6 +128,21 @@ def test_a_latin_word_that_converts_to_a_known_word_can_match_a_font() -> None:
     assert legacy.to_unicode_auto("ciò") == "ମସି"
 
 
+@pytest.mark.parametrize("text", ["a¤", "c¥", "d¤"])
+def test_a_key_that_the_font_turns_into_an_empty_string_is_no_evidence(text: str) -> None:
+    assert legacy.detect_font(text) == {"font": None, "confidence": 0.0}
+    assert legacy.to_unicode_auto(text) == text
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Ez egy jó film.", "Elle a dû partir.", "É um bom dia", "jó", "dû", "É"],
+)
+def test_short_latin_words_do_not_convert_hungarian_french_or_portuguese(text: str) -> None:
+    assert legacy.detect_font(text) == {"font": None, "confidence": 0.0}
+    assert legacy.to_unicode_auto(text) == text
+
+
 def test_a_text_that_mixes_the_two_fonts_gets_one_font_for_all_words() -> None:
     mixed = "JXÏÞA JXÏÞA IWÿò@û"
     assert legacy.detect_font(mixed) == {"font": "ORTTSarala", "confidence": 2 / 3}
@@ -163,7 +178,9 @@ def test_text_must_be_a_string(call: Callable[[bytes], object]) -> None:
 
 WORD_RULE = (
     "A word counts for a font only when it holds a non-ASCII key that the font does not turn into only spaces and dandas, "
-    "because English text is typed with the same ASCII keys and AkrutiOriSarala types the danda with `ö`. Its conversion, "
+    "or into nothing, because English text is typed with the same ASCII keys and AkrutiOriSarala types the danda with `ö`. "
+    "A word of one or two letters, as `str.isalpha` sees each character after `.?!,;:` and quotes at the ends are left "
+    "out, does not count, because Latin text produces such words (`jó`, `dû`, `É`). Its conversion, "
     "with ASCII punctuation, whitespace and dandas at the ends left out, must start with a letter, as `str.isalpha` sees "
     "it, and be a word that `spell.is_correct` accepts."
 )
@@ -178,8 +195,9 @@ DETECT_SENTENCE = (
     "A text that mixes the two fonts gets the one font with the most known words, and the words of the other font are "
     "converted with it and come out wrong: split such a text into runs of one font and call `to_unicode_auto` on each run. "
     "For example, `Niels Möller wrote this code.`, `Köln` and `£5` get no font, and `½` alone gets ORTTSarala (`ଷ୍ଟ`). "
-    "Latin text can still match when one of its words converts to a known word: `detect_font` gives AkrutiOriSarala for "
-    "Italian `ciò` (`ମସି`). Pass `font` to `to_unicode` when you know the font."
+    "Hungarian `Ez egy jó film.`, French `Elle a dû partir.` and Portuguese `É um bom dia` get no font. Latin text can "
+    "still match when a longer word converts to a known word: `detect_font` gives AkrutiOriSarala for Italian `ciò` "
+    "(`ମସି`). Pass `font` to `to_unicode` when you know the font."
 )
 DETECT_DOCSTRING = (
     "Guess which font in `SUPPORTED_FONTS` the keystrokes in `text` were typed in. Each word of `text` is converted with "
