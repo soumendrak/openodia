@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, get_args
 
-PIIType = Literal["PHONE", "EMAIL", "URL", "AADHAAR", "PAN", "PINCODE", "DATE"]
+PIIType = Literal["PHONE", "EMAIL", "URL", "AADHAAR", "PAN", "PINCODE", "DATE", "MONEY"]
 PII_TYPES: tuple[PIIType, ...] = get_args(PIIType)
 
 
