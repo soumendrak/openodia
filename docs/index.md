@@ -522,6 +522,10 @@ pii.mask(text)
 # 'ମୋ ଫୋନ <PHONE>, ମେଲ <EMAIL>, ଆଧାର <AADHAAR>, PIN <PINCODE>'
 pii.mask(text, types=["EMAIL"], placeholder=lambda entity: "***")
 pii.detect(text, min_confidence=0.9)
+masked, store = pii.pseudonymize(text)
+# 'ମୋ ଫୋନ <PHONE_1>, ମେଲ <EMAIL_1>, ଆଧାର <AADHAAR_1>, PIN <PINCODE_1>'
+store.restore(masked) == text
+# True
 ```
 
 | Type | What it matches | Confidence |
@@ -550,7 +554,7 @@ Confidence ranks how specific a pattern is; it is not a probability.
 
 - `mask` repeats detection and replacement until nothing changes, at most 10 passes, because masking a value can expose one that was glued to it, such as a PAN written right before a URL. With the default `<TYPE>` tags, masking its own output therefore changes nothing, unless the input chains more than 10 glued values. Past that, the text `mask` returns can still contain raw PII, so do not rely on it for input like that. A custom `placeholder` receives entities from the later passes too, with offsets into the partly masked text, and one that returns PII-shaped text, for example one that keeps the last four digits, can keep the loop running to its limit.
 - `detect` and `mask` raise `TypeError` for a `text` that is not a `str` or `types` given as a bare string, and `ValueError` for an unknown type or a `min_confidence` outside 0 to 1.
-- There is no pseudonymisation or reversible mapping: masking is one-way.
+- `mask` is one-way. `pseudonymize` writes numbered placeholders such as `<PHONE_1>` and returns a `KeyStore`, and `KeyStore.restore` puts the values back. The store holds the raw values, so keep it as private as the original text. `pii.pseudonymize` and `pii.KeyStore` need a release newer than 0.2.0: they raise `AttributeError` on 0.2.0.
 
 ### :material-format-letter-case: Odia alphabets 
 

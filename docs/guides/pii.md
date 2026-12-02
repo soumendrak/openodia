@@ -2,7 +2,7 @@
 
 `pii` finds Indian mobile numbers, email addresses, URLs, Aadhaar numbers, PAN codes, PIN codes, calendar dates, and money amounts. It reads Odia digits and ASCII digits, and it runs offline. It does not find names, street addresses, or amounts without `₹`, `Rs`, or `ଟଙ୍କା`, so masked text can still identify a person.
 
-`pii` needs a release newer than 0.1.14. On PyPI 0.1.14, `import openodia.pii` fails and `openodia pii` exits with code 2. `DATE` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["DATE"])` raises `ValueError` and `openodia pii --type DATE` exits 2. `MONEY` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["MONEY"])` raises `ValueError` and `openodia pii --type MONEY` exits 2. From a source checkout, `uv run python` can import it.
+`pii` needs a release newer than 0.1.14. On PyPI 0.1.14, `import openodia.pii` fails and `openodia pii` exits with code 2. `DATE` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["DATE"])` raises `ValueError` and `openodia pii --type DATE` exits 2. `MONEY` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["MONEY"])` raises `ValueError` and `openodia pii --type MONEY` exits 2. `pii.pseudonymize` and `pii.KeyStore` need a release newer than 0.2.0: they raise `AttributeError` on 0.2.0. From a source checkout, `uv run python` can import it.
 
 Every example on this page is run by the test suite.
 
@@ -76,6 +76,38 @@ A `MONEY` amount is a number directly after `₹`, `Rs` or `Rs.`, or directly be
 Traceback (most recent call last):
   ...
 TypeError: types must be a list of PII type names, not a single string; wrap it in a list
+```
+
+## Pseudonymize and restore
+
+`pseudonymize` replaces each match with a numbered placeholder such as `<PHONE_1>`. It returns the text and a `KeyStore`. A value seen before gets the same placeholder again. A new value gets the lowest free number of its type. A number is free when the store has no placeholder with it. `restore` puts back each value that the store has a placeholder for. Other text stays as written.
+
+```pycon
+>>> masked, store = pii.pseudonymize("9876543210, 9123456789, 9876543210")
+>>> masked
+'<PHONE_1>, <PHONE_2>, <PHONE_1>'
+>>> store.restore(masked)
+'9876543210, 9123456789, 9876543210'
+>>> store.as_dict()
+{'<PHONE_1>': '9876543210', '<PHONE_2>': '9123456789'}
+```
+
+`pseudonymize` searches for the same types as `mask`, so a money amount becomes a placeholder such as `<MONEY_1>`. The `openodia pii` rule that `MONEY` needs `--type MONEY` does not apply, because the command line has no `pseudonymize` command.
+
+Text that already holds a string shaped like a placeholder, such as `<PHONE_1>`, is kept apart from the placeholders that the store issues. `pseudonymize` adds one backslash after the type name, so `<PHONE_1>` becomes `<PHONE\_1>`, and `restore` removes it. So `store.restore(masked)` gives back the text you passed, also when you reuse one store for many texts. A call that raises adds none or all of its new placeholders to the store. A store is not safe for two calls at the same time. Do not share one store between threads. Do not call `pseudonymize` on a store from a signal handler that can run during a call on that store. Pass `store=` to continue the numbers of an earlier call. `KeyStore(store.as_dict())` rebuilds a store, for example from saved JSON. The store holds the raw values, so keep it as private as the original text. `copy.copy(store)`, `copy.deepcopy(store)` and a pickle round trip each give a store that does not share entries with the first. A call adds all its new entries in one step at its end, before it returns. Until that step, `restore` and `as_dict` see the store as it was before the call. After that step they see all of them.
+
+```pycon
+>>> second, _ = pii.pseudonymize("<PHONE_1> wrote 9123456789", store=store)
+>>> second
+'<PHONE\\_1> wrote <PHONE_2>'
+>>> store.restore(second)
+'<PHONE_1> wrote 9123456789'
+```
+
+```pycon
+>>> again, _ = pii.pseudonymize("a@b.com 9876543210", store=pii.KeyStore(store.as_dict()))
+>>> again
+'<EMAIL_1> <PHONE_1>'
 ```
 
 ## Drop a weak Aadhaar match
