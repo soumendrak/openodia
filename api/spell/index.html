@@ -1511,11 +1511,16 @@ Suggestions are other dictionary words within Damerau-Levenshtein distance 2
 over aksharas (insertion, deletion, substitution, or transposition of two
 adjacent aksharas, including a transposition combined with another edit),
 closest akshara distance first. Words at the same akshara distance are ordered
-by a score: the Damerau-Levenshtein distance over NFC code points minus 0.75
-times the natural log of how often the word appears in the dictionary, lowest
-first, then by code point. One letter of distance weighs the same as appearing
-e**(4/3), about 3.8, times as often, so a word one letter further away ranks ahead
-only when it appears more than 3.8 times as often. For <code>ବୀଚ୍ଛେଦ</code>, <code>ବିଚ୍ଛେଦ</code>
+by a score, lowest first, then by code point: the Damerau-Levenshtein distance
+over NFC code points, plus 3 times a weighted akshara distance, minus 0.85 times
+the natural log of how often the word appears in the dictionary. The weighted
+akshara distance counts a replaced akshara as 1 when the two have the same number
+of consonants and differ in one part only (one consonant letter, the vowel sign
+and other marks, or the final halant). It counts 2 when they differ in more parts
+or have different numbers of consonants, as <code>ସ</code> and <code>ସ୍ୱ</code> do. One letter of
+distance weighs the same as appearing e**(1/0.85), about 3.2, times as often. A
+replaced akshara that costs 2 weighs 3 more than one that costs 1, the same as
+appearing about 34 times less often, so <code>ବିସ୍ୱ</code> gives <code>ବିଶ୍ୱ</code> before the common <code>ବିଟ୍</code>. For <code>ବୀଚ୍ଛେଦ</code>, <code>ବିଚ୍ଛେଦ</code>
 (one letter away, seen 11 times in the dictionary) ranks ahead of <code>ଉଚ୍ଛେଦ</code>
 (two letters away, seen 15 times). A vowel sign such as <code>ୈ</code> or <code>ୌ</code> is one NFC
 code point, so it counts as one letter: <code>ଭାବୈଲା</code> gives <code>ଭାବିଲା</code> first.
@@ -1650,7 +1655,7 @@ A known word keeps the characters it was written with.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 17:58:50 UTC"><span class="timeago" datetime="2026-12-01T17:58:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 17:58:50 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 01:23:19 UTC"><span class="timeago" datetime="2026-12-02T01:23:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 01:23:19 UTC">2026-12-02</span>
   </span>
 
     
