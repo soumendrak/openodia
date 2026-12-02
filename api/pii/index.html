@@ -1319,6 +1319,45 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#openodia.pii.KeyStore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KeyStore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="KeyStore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#openodia.pii.KeyStore.as_dict" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        as_dict
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#openodia.pii.KeyStore.restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        restore
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#openodia.pii.detect" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1334,6 +1373,17 @@
     <span class="md-ellipsis">
       
         mask
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#openodia.pii.pseudonymize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pseudonymize
       
     </span>
   </a>
@@ -1515,6 +1565,11 @@ is not anonymisation.</p>
     <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">openodia</span><span class="w"> </span><span class="kn">import</span> <span class="n">pii</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">pii</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="s2">&quot;ମୋ ଫୋନ ୯୮୭୬୫୪୩୨୧୦ ।&quot;</span><span class="p">)</span>
 <span class="go">&#39;ମୋ ଫୋନ &lt;PHONE&gt; ।&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">masked</span><span class="p">,</span> <span class="n">store</span> <span class="o">=</span> <span class="n">pii</span><span class="o">.</span><span class="n">pseudonymize</span><span class="p">(</span><span class="s2">&quot;ମୋ ଫୋନ ୯୮୭୬୫୪୩୨୧୦ ।&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">masked</span>
+<span class="go">&#39;ମୋ ଫୋନ &lt;PHONE_1&gt; ।&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">store</span><span class="o">.</span><span class="n">restore</span><span class="p">(</span><span class="n">masked</span><span class="p">)</span>
+<span class="go">&#39;ମୋ ଫୋନ ୯୮୭୬୫୪୩୨୧୦ ।&#39;</span>
 </code></pre></div>
 
 
@@ -1577,6 +1632,136 @@ is not anonymisation.</p>
 
 
 
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="openodia.pii.KeyStore" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">KeyStore</span>
+
+
+<a href="#openodia.pii.KeyStore" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Map each placeholder that <code>pseudonymize</code> wrote to the value it replaced.</p>
+<p><code>KeyStore(store.as_dict())</code> rebuilds a store, for example from saved JSON.</p>
+<p>A store is not safe for two <code>pseudonymize</code> calls at the same time. Do not share one store
+between threads, and do not call <code>pseudonymize</code> on a store from a signal handler that can
+run during a call on that store. During a call, <code>restore</code> and <code>as_dict</code> see the store as
+it was before the call, until the call adds all its new entries in one step at its end. After
+that step they see all of them.</p>
+<p><code>copy.copy(store)</code>, <code>copy.deepcopy(store)</code> and a pickle round trip each give a store that
+does not share entries with the first.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>a key or a value of <code>originals</code> is not a <code>str</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>a key of <code>originals</code> is not a placeholder such as <code>&lt;PHONE_1&gt;</code>, or its type
+is not one of <code>PII_TYPES</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="openodia.pii.KeyStore.as_dict" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">as_dict</span>
+
+
+<a href="#openodia.pii.KeyStore.as_dict" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">as_dict</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return a copy of the placeholder to original value mapping.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="openodia.pii.KeyStore.restore" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">restore</span>
+
+
+<a href="#openodia.pii.KeyStore.restore" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">restore</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Put the original value back for each placeholder in <code>text</code> that this store issued.</p>
+<p>A string such as <code>&lt;PHONE\_1&gt;</code> that <code>pseudonymize</code> wrote for a <code>&lt;PHONE_1&gt;</code> in its input
+loses one backslash. Other text, and placeholders this store did not issue, stay as written.</p>
+
+
+    </div>
+
+</div>
 
 
 
@@ -1687,6 +1872,76 @@ that chains that many. <code>types</code> is read once, so an iterator works.</p
 
 </div>
 
+<div class="doc doc-object doc-function">
+
+
+<h3 id="openodia.pii.pseudonymize" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">pseudonymize</span>
+
+
+<a href="#openodia.pii.pseudonymize" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">pseudonymize</span><span class="p">(</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">types</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">min_confidence</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">store</span><span class="p">:</span> <span class="n">KeyStore</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">KeyStore</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Replace each detected value with a placeholder such as <code>&lt;PHONE_1&gt;</code> and return the store.</p>
+<p><code>detect</code> finds the values, with the same <code>types</code>, <code>min_confidence</code> and pass limit as
+<code>mask</code>. A value seen before gets the same placeholder again. A new value gets the lowest free
+number of its type. A number is free when <code>store</code> has no placeholder with it. Pass <code>store</code>
+to continue the numbers of an earlier call.</p>
+<p>A string of <code>text</code> that has the shape of a placeholder, such as <code>&lt;PHONE_1&gt;</code>, gets one
+backslash after its type name (<code>&lt;PHONE\_1&gt;</code>), so it is never taken for a placeholder that
+<code>store</code> issued. <code>store.restore(result)</code> removes that backslash and gives back <code>text</code>, for
+any texts in any order on one store. Each pass after the first searches only the text outside
+the placeholders that the call wrote, so a value cannot match part of a placeholder.</p>
+<p>A call changes <code>store</code> in one last step, after its result is complete. So a call that
+raises, also with <code>KeyboardInterrupt</code>, adds none or all of its new placeholders to
+<code>store</code>. A store is not safe for two calls at the same time: see <code>KeyStore</code>.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>text</code> is not a <code>str</code>, or <code>types</code> is a single string or is not iterable.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>types</code> holds an unknown type, or <code>min_confidence</code> is not from 0 to 1.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
 
 
   </div>
@@ -1714,7 +1969,7 @@ that chains that many. <code>types</code> is read once, so an iterator works.</p
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 04:44:59 UTC"><span class="timeago" datetime="2026-12-02T04:44:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 04:44:59 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 05:53:45 UTC"><span class="timeago" datetime="2026-12-02T05:53:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 05:53:45 UTC">2026-12-02</span>
   </span>
 
     

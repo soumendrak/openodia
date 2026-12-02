@@ -807,6 +807,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pseudonymize-and-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pseudonymize and restore
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#drop-a-weak-aadhaar-match" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1519,7 +1530,7 @@
 
 <h1 id="find-and-mask-personal-identifiers">Find and mask personal identifiers<a class="headerlink" href="#find-and-mask-personal-identifiers" title="Permanent link">&para;</a></h1>
 <p><code>pii</code> finds Indian mobile numbers, email addresses, URLs, Aadhaar numbers, PAN codes, PIN codes, calendar dates, and money amounts. It reads Odia digits and ASCII digits, and it runs offline. It does not find names, street addresses, or amounts without <code>₹</code>, <code>Rs</code>, or <code>ଟଙ୍କା</code>, so masked text can still identify a person.</p>
-<p><code>pii</code> needs a release newer than 0.1.14. On PyPI 0.1.14, <code>import openodia.pii</code> fails and <code>openodia pii</code> exits with code 2. <code>DATE</code> needs a release newer than 0.2.0: on 0.2.0, <code>pii.detect(text, types=["DATE"])</code> raises <code>ValueError</code> and <code>openodia pii --type DATE</code> exits 2. <code>MONEY</code> needs a release newer than 0.2.0: on 0.2.0, <code>pii.detect(text, types=["MONEY"])</code> raises <code>ValueError</code> and <code>openodia pii --type MONEY</code> exits 2. From a source checkout, <code>uv run python</code> can import it.</p>
+<p><code>pii</code> needs a release newer than 0.1.14. On PyPI 0.1.14, <code>import openodia.pii</code> fails and <code>openodia pii</code> exits with code 2. <code>DATE</code> needs a release newer than 0.2.0: on 0.2.0, <code>pii.detect(text, types=["DATE"])</code> raises <code>ValueError</code> and <code>openodia pii --type DATE</code> exits 2. <code>MONEY</code> needs a release newer than 0.2.0: on 0.2.0, <code>pii.detect(text, types=["MONEY"])</code> raises <code>ValueError</code> and <code>openodia pii --type MONEY</code> exits 2. <code>pii.pseudonymize</code> and <code>pii.KeyStore</code> need a release newer than 0.2.0: they raise <code>AttributeError</code> on 0.2.0. From a source checkout, <code>uv run python</code> can import it.</p>
 <p>Every example on this page is run by the test suite.</p>
 <h2 id="find-matches">Find matches<a class="headerlink" href="#find-matches" title="Permanent link">&para;</a></h2>
 <p><code>detect</code> returns one <code>PIIEntity</code> per match, in order. <code>start</code> and <code>end</code> are character offsets into the text you passed. Text that is not in NFC is also searched in its NFC form, and each match is mapped back to offsets in the text you passed, so a PAN followed by a decomposed accented letter is found. In text that is not in NFC, a match found in the NFC form whose last letter carries 32 or more combining marks also covers those marks.</p>
@@ -1571,6 +1582,28 @@
 <span class="w">  </span><span class="c">...</span>
 <span class="gr">TypeError</span>: <span class="n">types must be a list of PII type names, not a single string; wrap it in a list</span>
 </code></pre></div>
+<h2 id="pseudonymize-and-restore">Pseudonymize and restore<a class="headerlink" href="#pseudonymize-and-restore" title="Permanent link">&para;</a></h2>
+<p><code>pseudonymize</code> replaces each match with a numbered placeholder such as <code>&lt;PHONE_1&gt;</code>. It returns the text and a <code>KeyStore</code>. A value seen before gets the same placeholder again. A new value gets the lowest free number of its type. A number is free when the store has no placeholder with it. <code>restore</code> puts back each value that the store has a placeholder for. Other text stays as written.</p>
+<div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">masked</span><span class="p">,</span> <span class="n">store</span> <span class="o">=</span> <span class="n">pii</span><span class="o">.</span><span class="n">pseudonymize</span><span class="p">(</span><span class="s2">&quot;9876543210, 9123456789, 9876543210&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">masked</span>
+<span class="go">&#39;&lt;PHONE_1&gt;, &lt;PHONE_2&gt;, &lt;PHONE_1&gt;&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">store</span><span class="o">.</span><span class="n">restore</span><span class="p">(</span><span class="n">masked</span><span class="p">)</span>
+<span class="go">&#39;9876543210, 9123456789, 9876543210&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">store</span><span class="o">.</span><span class="n">as_dict</span><span class="p">()</span>
+<span class="go">{&#39;&lt;PHONE_1&gt;&#39;: &#39;9876543210&#39;, &#39;&lt;PHONE_2&gt;&#39;: &#39;9123456789&#39;}</span>
+</code></pre></div>
+<p><code>pseudonymize</code> searches for the same types as <code>mask</code>, so a money amount becomes a placeholder such as <code>&lt;MONEY_1&gt;</code>. The <code>openodia pii</code> rule that <code>MONEY</code> needs <code>--type MONEY</code> does not apply, because the command line has no <code>pseudonymize</code> command.</p>
+<p>Text that already holds a string shaped like a placeholder, such as <code>&lt;PHONE_1&gt;</code>, is kept apart from the placeholders that the store issues. <code>pseudonymize</code> adds one backslash after the type name, so <code>&lt;PHONE_1&gt;</code> becomes <code>&lt;PHONE\_1&gt;</code>, and <code>restore</code> removes it. So <code>store.restore(masked)</code> gives back the text you passed, also when you reuse one store for many texts. A call that raises adds none or all of its new placeholders to the store. A store is not safe for two calls at the same time. Do not share one store between threads. Do not call <code>pseudonymize</code> on a store from a signal handler that can run during a call on that store. Pass <code>store=</code> to continue the numbers of an earlier call. <code>KeyStore(store.as_dict())</code> rebuilds a store, for example from saved JSON. The store holds the raw values, so keep it as private as the original text. <code>copy.copy(store)</code>, <code>copy.deepcopy(store)</code> and a pickle round trip each give a store that does not share entries with the first. A call adds all its new entries in one step at its end, before it returns. Until that step, <code>restore</code> and <code>as_dict</code> see the store as it was before the call. After that step they see all of them.</p>
+<div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">second</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">pii</span><span class="o">.</span><span class="n">pseudonymize</span><span class="p">(</span><span class="s2">&quot;&lt;PHONE_1&gt; wrote 9123456789&quot;</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">second</span>
+<span class="go">&#39;&lt;PHONE\\_1&gt; wrote &lt;PHONE_2&gt;&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">store</span><span class="o">.</span><span class="n">restore</span><span class="p">(</span><span class="n">second</span><span class="p">)</span>
+<span class="go">&#39;&lt;PHONE_1&gt; wrote 9123456789&#39;</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">again</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">pii</span><span class="o">.</span><span class="n">pseudonymize</span><span class="p">(</span><span class="s2">&quot;a@b.com 9876543210&quot;</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">pii</span><span class="o">.</span><span class="n">KeyStore</span><span class="p">(</span><span class="n">store</span><span class="o">.</span><span class="n">as_dict</span><span class="p">()))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">again</span>
+<span class="go">&#39;&lt;EMAIL_1&gt; &lt;PHONE_1&gt;&#39;</span>
+</code></pre></div>
 <h2 id="drop-a-weak-aadhaar-match">Drop a weak Aadhaar match<a class="headerlink" href="#drop-a-weak-aadhaar-match" title="Permanent link">&para;</a></h2>
 <p>An Aadhaar-shaped number that passes the Verhoeff checksum has confidence 0.95. One that fails has confidence 0.5. <code>min_confidence</code> drops weaker matches before overlapping matches are merged.</p>
 <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">pii</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="s2">&quot;234567890124&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">confidence</span>
@@ -1613,7 +1646,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 04:44:59 UTC"><span class="timeago" datetime="2026-12-02T04:44:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 04:44:59 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 05:53:45 UTC"><span class="timeago" datetime="2026-12-02T05:53:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 05:53:45 UTC">2026-12-02</span>
   </span>
 
     
