@@ -39,13 +39,13 @@ def _keys(*extra: str) -> list[str]:
     return sorted(keys | {FONT.marker, FONT.reph, *FONT.halves, *extra} - {"ା"})
 
 
-def test_supported_fonts_is_ortt_only() -> None:
-    assert legacy.SUPPORTED_FONTS == ("ORTTSarala",)
+def test_supported_fonts_are_ortt_and_akruti() -> None:
+    assert legacy.SUPPORTED_FONTS == ("ORTTSarala", "AkrutiOriSarala")
 
 
 def test_an_unknown_font_is_rejected_with_the_supported_names() -> None:
-    with pytest.raises(ValueError, match=r"unknown font 'AkrutiOriSarala'; choose from ORTTSarala"):
-        legacy.to_unicode("K", font="AkrutiOriSarala")
+    with pytest.raises(ValueError, match=r"^unknown font 'Soumya'; choose from ORTTSarala, AkrutiOriSarala$"):
+        legacy.to_unicode("K", font="Soumya")
 
 
 @pytest.mark.parametrize("text", [None, 5, b"JX", bytearray(b"JX"), ["J"]])
@@ -407,15 +407,15 @@ def test_the_conversion_example_on_each_page_is_what_to_unicode_gives(page: str)
 
 
 @pytest.mark.parametrize("page", CONVERT_PAGES)
-def test_pages_name_to_unicode_and_its_one_font(page: str) -> None:
+def test_pages_name_to_unicode_and_its_two_fonts(page: str) -> None:
     text = _page(page)
     assert '`legacy.to_unicode(text, font="ORTTSarala")` converts those keystrokes to NFC Unicode Odia' in text
-    assert '`SUPPORTED_FONTS` is `("ORTTSarala",)`.' in text
+    assert '`SUPPORTED_FONTS` is `("ORTTSarala", "AkrutiOriSarala")`.' in text
 
 
 def test_the_module_examples_run() -> None:
     result = doctest.testmod(openodia.legacy, optionflags=doctest.ELLIPSIS)
-    assert result == doctest.TestResults(failed=0, attempted=4)
+    assert result == doctest.TestResults(failed=0, attempted=5)
 
 
 LONG_SHAPES = {
