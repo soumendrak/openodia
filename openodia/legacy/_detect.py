@@ -1,4 +1,5 @@
-from string import punctuation
+from functools import cache
+from string import punctuation, whitespace
 from typing import TypedDict
 
 from openodia.legacy._convert import SUPPORTED_FONTS, to_unicode
@@ -12,13 +13,26 @@ class FontGuess(TypedDict):
     confidence: float
 
 
+_DANDAS = "\u0964\u0965"
+_BREAKS = set(whitespace + _DANDAS)
+
+
 def _is_unicode_odia(char: str) -> bool:
-    return "\u0b00" <= char <= "\u0b7f" or char in "\u0964\u0965"
+    return "\u0b00" <= char <= "\u0b7f" or char in _DANDAS
+
+
+@cache
+def _is_evidence(char: str, font: str) -> bool:
+    return not char.isascii() and not set(to_unicode(char, font)) <= _BREAKS
+
+
+def _is_known(word: str, font: str) -> bool:
+    converted = to_unicode(word, font).strip(punctuation + whitespace + _DANDAS)
+    return any(_is_evidence(char, font) for char in word) and converted[:1].isalpha() and is_correct(converted)
 
 
 def _known_words(text: str, font: str) -> int:
-    legacy_words = " ".join(word for word in text.split() if not word.isascii())
-    return sum(is_correct(word.strip(punctuation)) for word in to_unicode(legacy_words, font).split())
+    return sum(_is_known(word, font) for word in text.split())
 
 
 def _check(text: object) -> None:
@@ -30,15 +44,18 @@ def detect_font(text: str) -> FontGuess:
     """Guess which font in ``SUPPORTED_FONTS`` the keystrokes in ``text`` were typed in.
 
     Each word of ``text`` is converted with each font. A word is a run of characters between
-    whitespace, as ``str.split`` sees it. ASCII punctuation at the ends of a converted word is
-    left out. A word of ASCII characters only counts for no font, because English text is typed
-    with the same keys. The guess is the font whose result has the most words that
-    ``spell.is_correct`` accepts. ``confidence`` is that count divided by the count for all
-    fonts. ``font`` is None, with confidence 0.0, when no result has a known word or when
-    ``text`` holds an Odia code point (U+0B00 to U+0B7F) or a danda (U+0964, U+0965), because
-    that text is already Unicode. On a tie, ``font`` is None and ``confidence`` is the share of
-    each tied font. A text that mixes the two fonts gets the one font with the most known
-    words, and the words of the other font are converted with it and come out wrong.
+    whitespace, as ``str.split`` sees it. A word counts for a font only when it holds a
+    non-ASCII key that the font does not turn into only spaces and dandas, because English text
+    is typed with the same ASCII keys and AkrutiOriSarala types the danda with ``ö``. Its
+    conversion, with ASCII punctuation, whitespace and dandas at the ends left out, must start
+    with a letter, as ``str.isalpha`` sees it, and be a word that ``spell.is_correct`` accepts.
+    The guess is the font whose result has the most words that ``spell.is_correct`` accepts.
+    ``confidence`` is that count divided by the count for all fonts. ``font`` is None, with
+    confidence 0.0, when no result has a known word or when ``text`` holds an Odia code point
+    (U+0B00 to U+0B7F) or a danda (U+0964, U+0965), because that text is already Unicode. On a
+    tie, ``font`` is None and ``confidence`` is the share of each tied font. A text that mixes
+    the two fonts gets the one font with the most known words, and the words of the other font
+    are converted with it and come out wrong.
 
     Raises:
         TypeError: ``text`` is not ``str``.
