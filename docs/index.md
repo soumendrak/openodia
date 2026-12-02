@@ -368,7 +368,7 @@ openodia name --kind first --count 5
 # Extractive summary
 openodia summarize --file article.txt --threshold 3
 
-# Find or mask phone, email, URL, Aadhaar, PAN, PIN code, date
+# Find or mask phone, email, URL, Aadhaar, PAN, PIN code, date, money
 openodia pii "ମୋ ଫୋନ ୯୮୭୬୫୪୩୨୧୦" --mask
 
 # Stopword removal + corpus stats
@@ -506,9 +506,10 @@ openodia spell --suggest --top 1 "ନମସ୍କର"
 
 ### :material-shield-account: PII detection and masking
 
-- `openodia.pii` finds and masks personal identifiers in Odia text with patterns and one checksum. It is offline and adds no dependency. It needs a release newer than 0.1.14: `openodia pii` exits 2 on 0.1.14 and `import openodia.pii` fails there. `DATE` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["DATE"])` raises `ValueError` and `openodia pii --type DATE` exits 2.
+- `openodia.pii` finds and masks personal identifiers in Odia text with patterns and one checksum. It is offline and adds no dependency. It needs a release newer than 0.1.14: `openodia pii` exits 2 on 0.1.14 and `import openodia.pii` fails there. `DATE` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["DATE"])` raises `ValueError` and `openodia pii --type DATE` exits 2. `MONEY` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["MONEY"])` raises `ValueError` and `openodia pii --type MONEY` exits 2.
 - Odia digits (`୦`-`୯`) and ASCII digits are both recognised. Offsets in the result count characters of your original text. On the command line they count the text it read: `--file` drops a leading BOM and turns CRLF and a lone CR into LF. `-` (stdin) drops a leading BOM only and keeps any `\r`: a Linux or macOS pipe delivers `\r\n` unchanged, so offsets from `-` can differ from `--file` by one per line break.
-- Matches that overlap merge into one span typed by the longest match, so for every detected value no part of it stays visible; see the limits below. A tie goes to the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `DATE`. `min_confidence` is applied before merging.
+- Matches that overlap merge into one span typed by the longest match, so for every detected value no part of it stays visible; see the limits below. A tie goes to the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, `DATE`. A `MONEY` match that overlaps a match of another type is dropped, so `MONEY` never changes the span or the type of another match. Only the types in `types` and the matches that reach `min_confidence` count. `min_confidence` is applied before merging.
+- `openodia pii` does not look for `MONEY` unless you pass `--type MONEY`; repeat `--type` to search for other types too.
 - `openodia pii --json` puts the raw matched `text` in every entity, so it contains the PII. Use `--mask --json` for output that holds only the masked text.
 
 ```python
@@ -536,6 +537,7 @@ store.restore(masked) == text
 | `PAN` | `AAAPA1234A`: uppercase, fourth letter one of `PCHFATBLJG` | 0.95 |
 | `PINCODE` | 6 digits, first 1-9, directly after `PIN`, `Pincode`, `PIN code` or `ପିନ` | 0.8 |
 | `DATE` | A real calendar day from 1900 to 2099. Named: `D Month YYYY` or `Month D, YYYY` with an English or Odia month name (`15 January 2024`, `15th Jan. 2024`, `May 4, 2024`, `୧୫ ଜାନୁଆରୀ ୨୦୨୪`), confidence 0.85. Digits only, day-month-year with `/`, `-` or `.` (`15/01/2024`, `5.1.2024`), confidence 0.7. `31/02/2024`, month 13, years outside that range and a date split by a line break are not found | 0.85 / 0.7 |
+| `MONEY` | A number directly after `₹`, `Rs` or `Rs.` (`₹1,50,000.50`, `Rs. 500`), or directly before `ଟଙ୍କା` (`୫୦୦ ଟଙ୍କା`, `500-600 ଟଙ୍କା`). Digit runs join into one number across up to three letters, `.`, `,`, dashes or zero-width joiners. One space or no-break space can come between the number and the sign or word. `Rs` is case-sensitive and must not follow a letter of any script or an Odia sign | 0.9 |
 
 The wider local-part class can mask more than the address: leading delimiters can be swallowed, so `key=val@host.com`, `?q=a@b.com`, `path/to/a@c.com` and `price$5@x.com` lose their prefix, `` `a@b.com` ``, `'a@b.com'` and `**a@b.com**` swallow only the leading delimiter, `ssh://git@host.com` loses `//` (`ssh://git@host` has no top-level domain and stays unchanged), and `www.x.com/a@b.com` becomes `<EMAIL>` instead of `<URL>`; nothing leaks.
 
@@ -543,7 +545,7 @@ Confidence ranks how specific a pattern is; it is not a probability.
 
 ??? warning "What it does not catch"
     - **Names**, nicknames and addresses. A masked text can still identify a person, so this is not anonymisation.
-    - Dates outside the `DATE` shapes, such as `15 January` with no year or `01/13/2024` month first, amounts, bank account and card numbers, landline numbers, passport and voter IDs.
+    - Dates outside the `DATE` shapes, such as `15 January` with no year or `01/13/2024` month first, amounts without `₹`, `Rs` or `ଟଙ୍କା` next to them, amount words such as `lakh` after the digits, bank account and card numbers, landline numbers, passport and voter IDs.
     - Lowercase PAN, Aadhaar written with other separators or split by line breaks, and a PIN code with no `PIN` or `ପିନ` before it.
     - Aadhaar numbers starting with 0 or 1, which UIDAI does not issue.
     - A bare domain with no `http(s)://` or `www.`, an email whose local part is over 64 characters (see the `EMAIL` row), and digits of other scripts such as Devanagari.

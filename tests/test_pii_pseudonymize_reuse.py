@@ -1,4 +1,6 @@
+import copy
 import doctest
+import pickle
 import random
 import re
 from pathlib import Path
@@ -225,6 +227,62 @@ def test_the_application_page_shows_the_tag_that_pseudonymize_writes() -> None:
     sentence = re.search(r"`openodia\.pii\.pseudonymize\(text\)` writes numbered tags such as `([^`]*)` instead", page)
     assert sentence
     assert sentence[1] == pii.pseudonymize("9876543210")[0]
+
+
+class CountingDict(dict[str, str]):
+    probes = 0
+
+    def __contains__(self, key: object) -> bool:
+        self.probes += 1
+        return super().__contains__(key)
+
+
+@pytest.mark.parametrize("rebuilt", [False, True])
+def test_separate_calls_on_a_large_store_start_at_the_saved_number_and_do_not_search_from_one(rebuilt: bool) -> None:
+    size, calls = 1000, 30
+    built = pii.pseudonymize(", ".join(f"9{number:09d}" for number in range(size)))[1]
+    store = pii.KeyStore(built.as_dict()) if rebuilt else built
+    store._originals = counting = CountingDict(store._originals)
+    pii.pseudonymize("9111111111", store=store)
+    counting.probes = 0
+    for number in range(calls):
+        masked, _ = pii.pseudonymize(f"9{number + 500_000_000:09d}", store=store)
+        assert masked == f"<PHONE_{size + 2 + number}>"
+    assert counting.probes <= 3 * calls
+    assert len(store.as_dict()) == size + 1 + calls
+
+
+@pytest.mark.parametrize("copier", [copy.copy, copy.deepcopy, lambda store: pickle.loads(pickle.dumps(store))])
+def test_a_copy_of_a_store_is_independent_and_continues_the_numbers(copier: Any) -> None:
+    store = pii.pseudonymize("9876543210")[1]
+    twin = copier(store)
+    assert twin.as_dict() == store.as_dict()
+    assert pii.pseudonymize("a@b.com 9123456789", store=twin)[0] == "<EMAIL_1> <PHONE_2>"
+    assert store.as_dict() == {"<PHONE_1>": "9876543210"}
+    assert pii.pseudonymize("9000000001", store=store)[0] == "<PHONE_2>"
+    assert twin.as_dict() == {"<PHONE_1>": "9876543210", "<EMAIL_1>": "a@b.com", "<PHONE_2>": "9123456789"}
+
+
+def test_the_guide_says_that_a_copy_of_a_store_is_independent() -> None:
+    guide = (ROOT / "docs/guides/pii.md").read_text(encoding="utf-8")
+    assert (
+        "`copy.copy(store)`, `copy.deepcopy(store)` and a pickle round trip each give a store that does not share entries with the first."
+        in guide
+    )
+    assert (
+        "During a call, `restore` and `as_dict` see the store as it was before the call, until the call adds all its new entries in one step at its end."
+        in guide
+    )
+
+
+def test_pseudonymize_replaces_a_money_amount_and_the_guide_says_so() -> None:
+    masked, store = pii.pseudonymize("₹500 and 9876543210 and ୫୦୦ ଟଙ୍କା")
+    assert masked == "<MONEY_1> and <PHONE_1> and <MONEY_2>"
+    assert store.as_dict() == {"<MONEY_1>": "₹500", "<PHONE_1>": "9876543210", "<MONEY_2>": "୫୦୦ ଟଙ୍କା"}
+    assert pii.pseudonymize("₹500", types=["PHONE"])[0] == "₹500"
+    guide = (ROOT / "docs/guides/pii.md").read_text(encoding="utf-8")
+    assert "so a money amount becomes a placeholder such as `<MONEY_1>`." in guide
+    assert "does not apply, because the command line has no `pseudonymize` command." in guide
 
 
 def test_the_guide_says_that_a_new_value_gets_the_lowest_free_number() -> None:

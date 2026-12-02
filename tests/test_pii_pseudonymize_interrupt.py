@@ -74,6 +74,7 @@ def _run_traced(target: int, first: dict[str, str]) -> tuple[KeyStore, int, bool
 @pytest.mark.parametrize("first", [{}, FIRST])
 def test_an_interrupt_before_any_opcode_of_a_call_adds_none_or_all_of_its_placeholders(first: dict[str, str]) -> None:
     masked, full = _done(first)
+    assert KeyStore(first).restore(masked) != KeyStore(full).restore(masked)
     total = _run_traced(0, first)[1]
     assert total > 100
     outcomes: set[str] = set()
@@ -83,6 +84,7 @@ def test_an_interrupt_before_any_opcode_of_a_call_adds_none_or_all_of_its_placeh
         state = store.as_dict()
         assert state in (first, full), target
         outcomes.add("none" if state == first else "all")
+        assert store.restore(masked) == KeyStore(state).restore(masked), target
         again, _ = pii.pseudonymize(TEXT, store=store)
         assert again == masked, target
         assert store.as_dict() == full, target
@@ -227,7 +229,7 @@ def test_a_read_in_the_middle_of_a_call_sees_the_store_as_it_was_and_does_not_wa
 
 
 PSEUDONYMIZE_DOC = "Replace each detected value with a placeholder such as ``<PHONE_1>`` and return the store. ``detect`` finds the values, with the same ``types``, ``min_confidence`` and pass limit as ``mask``. A value seen before gets the same placeholder again. A new value gets the lowest free number of its type. A number is free when ``store`` has no placeholder with it. Pass ``store`` to continue the numbers of an earlier call. A string of ``text`` that has the shape of a placeholder, such as ``<PHONE_1>``, gets one backslash after its type name (``<PHONE\\_1>``), so it is never taken for a placeholder that ``store`` issued. ``store.restore(result)`` removes that backslash and gives back ``text``, for any texts in any order on one store. Each pass after the first searches only the text outside the placeholders that the call wrote, so a value cannot match part of a placeholder. A call changes ``store`` in one last step, after its result is complete. So a call that raises, also with ``KeyboardInterrupt``, adds none or all of its new placeholders to ``store``. A store is not safe for two calls at the same time: see ``KeyStore``. Raises: TypeError: ``text`` is not a ``str``, or ``types`` is a single string or is not iterable. ValueError: ``types`` holds an unknown type, or ``min_confidence`` is not from 0 to 1."
-KEYSTORE_DOC = "Map each placeholder that ``pseudonymize`` wrote to the value it replaced. ``KeyStore(store.as_dict())`` rebuilds a store, for example from saved JSON. A store is not safe for two ``pseudonymize`` calls at the same time. Do not share one store between threads, and do not call ``pseudonymize`` on a store from a signal handler that can run during a call on that store. During a call, ``restore`` and ``as_dict`` see the store as it was before the call. Raises: TypeError: a key or a value of ``originals`` is not a ``str``. ValueError: a key of ``originals`` is not a placeholder such as ``<PHONE_1>``, or its type is not one of ``PII_TYPES``."
+KEYSTORE_DOC = "Map each placeholder that ``pseudonymize`` wrote to the value it replaced. ``KeyStore(store.as_dict())`` rebuilds a store, for example from saved JSON. A store is not safe for two ``pseudonymize`` calls at the same time. Do not share one store between threads, and do not call ``pseudonymize`` on a store from a signal handler that can run during a call on that store. During a call, ``restore`` and ``as_dict`` see the store as it was before the call, until the call adds all its new entries in one step at its end. After that step they see all of them. ``copy.copy(store)``, ``copy.deepcopy(store)`` and a pickle round trip each give a store that does not share entries with the first. Raises: TypeError: a key or a value of ``originals`` is not a ``str``. ValueError: a key of ``originals`` is not a placeholder such as ``<PHONE_1>``, or its type is not one of ``PII_TYPES``."
 RESTORE_DOC = "Put the original value back for each placeholder in ``text`` that this store issued. A string such as ``<PHONE\\_1>`` that ``pseudonymize`` wrote for a ``<PHONE_1>`` in its input loses one backslash. Other text, and placeholders this store did not issue, stay as written."
 
 

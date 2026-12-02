@@ -31,7 +31,11 @@ class KeyStore:
     A store is not safe for two ``pseudonymize`` calls at the same time. Do not share one store
     between threads, and do not call ``pseudonymize`` on a store from a signal handler that can
     run during a call on that store. During a call, ``restore`` and ``as_dict`` see the store as
-    it was before the call.
+    it was before the call, until the call adds all its new entries in one step at its end. After
+    that step they see all of them.
+
+    ``copy.copy(store)``, ``copy.deepcopy(store)`` and a pickle round trip each give a store that
+    does not share entries with the first.
 
     Raises:
         TypeError: a key or a value of ``originals`` is not a ``str``.
@@ -53,6 +57,9 @@ class KeyStore:
                 raise TypeError(f"value of {key!r} must be str, got {type(value).__name__}")
         self._placeholders = {value: key for key, value in self._originals.items()}
         self._next_number: dict[str, int] = {}
+
+    def __copy__(self) -> KeyStore:
+        return KeyStore(self._originals)
 
     def as_dict(self) -> dict[str, str]:
         """Return a copy of the placeholder to original value mapping."""
