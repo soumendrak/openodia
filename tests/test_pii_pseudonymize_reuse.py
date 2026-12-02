@@ -94,6 +94,26 @@ def test_any_call_order_on_one_store_restores_every_text() -> None:
             assert store.restore(masked) == text, (texts, outputs)
 
 
+def test_a_placeholder_number_that_has_the_shape_of_a_value_is_not_searched_again() -> None:
+    store = pii.KeyStore({"<PHONE_9876543210>": "9123456789"})
+    masked, _ = pii.pseudonymize("9123456789 and 9876543210", store=store)
+    assert masked == "<PHONE_9876543210> and <PHONE_1>"
+    assert store.restore(masked) == "9123456789 and 9876543210"
+    assert store.as_dict() == {"<PHONE_9876543210>": "9123456789", "<PHONE_1>": "9876543210"}
+
+
+def test_any_call_order_on_a_store_with_value_shaped_numbers_restores_every_text() -> None:
+    rng = random.Random(14)
+    numbers = ["9876543210", "9123456789", "751001", "1234"]
+    for _ in range(1000):
+        originals = {f"<PHONE_{number}>": rng.choice(PIECES[:4]) for number in rng.sample(numbers, rng.randint(1, 4))}
+        store = pii.KeyStore(dict(originals))
+        texts = ["".join(rng.choice(PIECES) for _ in range(rng.randint(0, 7))) for _ in range(rng.randint(1, 4))]
+        outputs = [pii.pseudonymize(text, store=store)[0] for text in texts]
+        for text, masked in zip(texts, outputs, strict=True):
+            assert store.restore(masked) == text, (originals, texts, outputs)
+
+
 def test_a_literal_token_is_kept_once_in_the_output_with_one_backslash_more() -> None:
     masked, store = pii.pseudonymize("<PHONE_1> <PHONE\\_1> \\9876543210")
     assert masked == "<PHONE\\_1> <PHONE\\\\_1> \\<PHONE_1>"
@@ -222,6 +242,6 @@ def test_the_guide_and_the_changelog_state_the_backslash_rule_the_code_follows()
         "`pseudonymize` adds one backslash after the type name, so `<PHONE_1>` becomes `<PHONE\\_1>`, "
         "and `restore` removes it." in guide
     )
-    assert "A call that raises leaves the store as it was." in guide
+    assert "A call that raises adds none or all of its new placeholders to the store." in guide
     assert "A string in the text that has the shape of a placeholder gets one backslash" in changelog
     assert pii.pseudonymize("<PHONE_1>")[0] == "<PHONE\\_1>"
