@@ -143,6 +143,34 @@ def test_short_latin_words_do_not_convert_hungarian_french_or_portuguese(text: s
     assert legacy.to_unicode_auto(text) == text
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Ez egy jó, film.",
+        "Ez egy jó: film.",
+        'Ez egy "jó" film.',
+        "Elle a dû. partir.",
+        '"É um bom dia',
+    ],
+)
+def test_end_marks_on_short_latin_words_still_leave_the_text_unchanged(text: str) -> None:
+    assert legacy.detect_font(text) == {"font": None, "confidence": 0.0}
+    assert legacy.to_unicode_auto(text) == text
+
+
+def test_a_word_keeps_typographic_quotes_that_a_font_maps_to_odia() -> None:
+    assert legacy.detect_font("Yû«") == {"font": "AkrutiOriSarala", "confidence": 1.0}
+    assert legacy.to_unicode_auto("Yû«") == "ଣାନ୍ତ"
+    assert legacy.detect_font("M”") == {"font": "ORTTSarala", "confidence": 1.0}
+    assert legacy.to_unicode_auto("M”") == "ଖଡ୍ଗ"
+
+
+@pytest.mark.parametrize("text", ["LÞ", "Kò Pû"])
+def test_a_text_of_only_short_legacy_words_gets_no_font(text: str) -> None:
+    assert legacy.detect_font(text) == {"font": None, "confidence": 0.0}
+    assert legacy.to_unicode_auto(text) == text
+
+
 def test_a_text_that_mixes_the_two_fonts_gets_one_font_for_all_words() -> None:
     mixed = "JXÏÞA JXÏÞA IWÿò@û"
     assert legacy.detect_font(mixed) == {"font": "ORTTSarala", "confidence": 2 / 3}
@@ -179,8 +207,10 @@ def test_text_must_be_a_string(call: Callable[[bytes], object]) -> None:
 WORD_RULE = (
     "A word counts for a font only when it holds a non-ASCII key that the font does not turn into only spaces and dandas, "
     "or into nothing, because English text is typed with the same ASCII keys and AkrutiOriSarala types the danda with `ö`. "
-    "A word of one or two letters, as `str.isalpha` sees each character after `.?!,;:` and quotes at the ends are left "
-    "out, does not count, because Latin text produces such words (`jó`, `dû`, `É`). Its conversion, "
+    "A word of one or two letters, as `str.isalpha` sees each character after `.?!,;:` and ASCII quotes at the ends are left "
+    "out, does not count, because Latin text produces such words (`jó`, `dû`, `É`). The typographic quotes `“`, `”`, `‘`, `’`, "
+    "`«` and `»` stay, because a font maps each of those keys to Odia. A text made only of such short words still gets no "
+    "font, even when the keys are legacy font keys (`LÞ`, `Kò Pû`). Its conversion, "
     "with ASCII punctuation, whitespace and dandas at the ends left out, must start with a letter, as `str.isalpha` sees "
     "it, and be a word that `spell.is_correct` accepts."
 )

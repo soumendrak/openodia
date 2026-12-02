@@ -15,7 +15,14 @@ class FontGuess(TypedDict):
 
 _DANDAS = "\u0964\u0965"
 _BREAKS = set(whitespace + _DANDAS)
-_SENTENCE_MARKS = ".?!,;:'\"\u201c\u201d\u2018\u2019\u00ab\u00bb"
+_INTENDED_MARKS = ".?!,;:'\"\u201c\u201d\u2018\u2019\u00ab\u00bb"
+
+
+def _maps_to_odia(char: str) -> bool:
+    return any(any("\u0b00" <= out <= "\u0b7f" for out in to_unicode(char, font)) for font in SUPPORTED_FONTS)
+
+
+_SENTENCE_MARKS = "".join(char for char in _INTENDED_MARKS if not _maps_to_odia(char))
 
 
 def _is_unicode_odia(char: str) -> bool:
@@ -51,9 +58,12 @@ def detect_font(text: str) -> FontGuess:
     whitespace, as ``str.split`` sees it. A word counts for a font only when it holds a
     non-ASCII key that the font does not turn into only spaces and dandas, or into nothing, because English text
     is typed with the same ASCII keys and AkrutiOriSarala types the danda with ``ö``. A word of
-    one or two letters, as ``str.isalpha`` sees each character after ``.?!,;:`` and quotes
-    at the ends are left out, does not count, because Latin text produces
-    such words (``jó``, ``dû``, ``É``). Its
+    one or two letters, as ``str.isalpha`` sees each character after ``.?!,;:`` and ASCII
+    quotes at the ends are left out, does not count, because Latin text produces
+    such words (``jó``, ``dû``, ``É``). The typographic quotes ``“``, ``”``, ``‘``, ``’``,
+    ``«`` and ``»`` stay, because a font maps each of those keys to Odia. A text made
+    only of such short words still gets no font, even when the keys are legacy font
+    keys (``LÞ``, ``Kò Pû``). Its
     conversion, with ASCII punctuation, whitespace and dandas at the ends left out, must start
     with a letter, as ``str.isalpha`` sees it, and be a word that ``spell.is_correct`` accepts.
     The guess is the font whose result has the most words that ``spell.is_correct`` accepts.
