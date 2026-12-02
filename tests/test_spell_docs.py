@@ -83,3 +83,8 @@ def test_the_ranking_examples_in_the_docs_hold_on_live_output() -> None:
     assert spell._letter_distance(typo, far) == 2
     assert spell.suggest(typo, top_k=1) == [near]
     assert spell._frequencies()[near] < spell._frequencies()[far]
+
+
+def test_the_documented_weights_are_exactly_three_and_eighty_five_hundredths() -> None:
+    assert spell._AKSHARA_WEIGHT == 3
+    assert spell._FREQUENCY_WEIGHT == 0.85
