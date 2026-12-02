@@ -1,9 +1,10 @@
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
 
-from openodia import cli
+from openodia import cli, pii
 
 TEXT = "ମୋ ଫୋନ ୯୮୭୬୫୪୩୨୧୦ ଓ a@b.com"
 PHONE = {"type": "PHONE", "text": "୯୮୭୬୫୪୩୨୧୦", "start": 7, "end": 17, "confidence": 0.9}
@@ -79,3 +80,51 @@ def test_stdin_offsets_keep_the_carriage_return_that_file_input_drops(
     [entity] = json.loads(run(["-", "--json"], capsys))["entities"]
     assert (entity["start"], entity["end"]) == (3, 10)
     assert "x\r\na@b.com\r\n"[entity["start"] : entity["end"]] == "a@b.com"
+
+
+MONEY_ROW = "MONEY\t0\t6\tRs 500\n"
+
+
+def test_default_output_does_not_look_for_money(capsys: pytest.CaptureFixture[str]) -> None:
+    assert run(["Rs 500"], capsys) == ""
+    assert json.loads(run(["Rs 500", "--json"], capsys)) == {"entities": []}
+    assert run(["Rs 500", "--mask"], capsys) == "Rs 500\n"
+    assert run(["ମୁଁ ୫୦୦ ଟଙ୍କା ଦେଲି", "--mask"], capsys) == "ମୁଁ ୫୦୦ ଟଙ୍କା ଦେଲି\n"
+
+
+def test_default_masking_of_a_phone_number_after_rs_is_unchanged(capsys: pytest.CaptureFixture[str]) -> None:
+    assert run(["Rs 9876543210", "--mask"], capsys) == "Rs <PHONE>\n"
+    assert run(["Rs 9876543210"], capsys) == "PHONE\t3\t13\t9876543210\n"
+
+
+def test_type_money_finds_the_amount(capsys: pytest.CaptureFixture[str]) -> None:
+    assert run(["Rs 500", "--type", "MONEY"], capsys) == MONEY_ROW
+    assert run(["Rs 9876543210", "--type", "MONEY", "--mask"], capsys) == "<MONEY>\n"
+    assert run(["Rs 500 ଓ 9876543210", "--type", "MONEY", "--type", "PHONE", "--mask"], capsys) == "<MONEY> ଓ <PHONE>\n"
+
+
+def test_default_output_is_every_type_but_money(capsys: pytest.CaptureFixture[str]) -> None:
+    text = "Rs 500 ଓ 9876543210 ଓ a@b.com ଓ 15-01-2024 ଟଙ୍କା"
+    others = [name for name in pii.PII_TYPES if name != "MONEY"]
+    expected = [asdict(entity) for entity in pii.detect(text, types=others)]
+    assert json.loads(run([text, "--json"], capsys)) == {"entities": expected}
+    assert {entity["type"] for entity in expected} == {"PHONE", "EMAIL", "DATE"}
+
+
+def test_default_output_looks_for_every_type_but_money(capsys: pytest.CaptureFixture[str]) -> None:
+    text = "9876543210 a@b.com www.x.in 234567890124 ABCPE1234F PIN 751001 15-01-2024 Rs 500"
+    found = json.loads(run([text, "--json"], capsys))["entities"]
+    assert [entity["type"] for entity in found] == ["PHONE", "EMAIL", "URL", "AADHAAR", "PAN", "PINCODE", "DATE"]
+
+
+def test_mask_applies_min_confidence_with_and_without_money(capsys: pytest.CaptureFixture[str]) -> None:
+    assert run(["234567890125", "--mask"], capsys) == "<AADHAAR>\n"
+    assert run(["234567890125", "--mask", "--min-confidence", "0.9"], capsys) == "234567890125\n"
+    assert run(["Rs 500", "--type", "MONEY", "--mask", "--min-confidence", "0.95"], capsys) == "Rs 500\n"
+    assert run(["Rs 500", "--type", "MONEY", "--min-confidence", "0.95"], capsys) == ""
+
+
+def test_the_pii_help_says_that_money_needs_type_money(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    assert "money with --type MONEY" in " ".join(capsys.readouterr().out.split())

@@ -1,7 +1,8 @@
-"""Detect and mask Indian PII in Odia text: phone, email, URL, Aadhaar, PAN, PIN code and date.
+"""Detect and mask Indian PII in Odia text: phone, email, URL, Aadhaar, PAN, PIN code, date and money amount.
 
 Rule-based and offline: patterns, the Verhoeff checksum for Aadhaar and a calendar check for dates.
-Person names, street addresses and amounts are not detected, so masking is not anonymisation.
+Person names, street addresses and amounts without ₹, Rs or ଟଙ୍କା are not detected, so masking
+is not anonymisation.
 
 Examples:
     >>> from openodia import pii
