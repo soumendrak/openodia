@@ -489,7 +489,7 @@ sentences("Hello. World!", keep_terminators=False)
 ### :material-spellcheck: Odia spell checker
 
 - `openodia.spell` checks a word, suggests dictionary corrections, and rewrites text. It is offline and adds no dependency. It needs a release newer than 0.2.0: `openodia spell` exits 2 on 0.2.0, and `import openodia.spell` fails on 0.2.0.
-- A suggestion is a dictionary word within akshara edit distance 2, closest first. Among words at the same akshara distance, each letter closer counts as much as appearing about 3.8 times as often in the offline dictionary. Letters are NFC code points, so a vowel sign such as `ୌ` is one letter. `correct_text` keeps whitespace, punctuation, digits and non-Odia text, and leaves a word unchanged when nothing is within distance 2.
+- A suggestion is a dictionary word within akshara edit distance 2, closest first. Among words at the same akshara distance, each letter closer counts as much as appearing about 3.2 times as often in the offline dictionary. Replacing an akshara by one that differs in more than one part (`ତା` by `ମି`) or that has a different number of consonants (`ସ` by `ସ୍ୱ`, `ସ୍ୱ` by `ଟ୍`) counts as much as appearing about 34 times less often than a one-part change (`ତା` by `ତି`). Letters are NFC code points, so a vowel sign such as `ୌ` is one letter. `correct_text` keeps whitespace, punctuation, digits and non-Odia text, and leaves a word unchanged when nothing is within distance 2.
 
 ```python
 from openodia import spell
