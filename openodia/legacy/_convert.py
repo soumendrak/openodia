@@ -4,7 +4,7 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-SUPPORTED_FONTS = ("ORTTSarala",)
+SUPPORTED_FONTS = ("ORTTSarala", "AkrutiOriSarala")
 
 _FONTS_DIR = Path(__file__).resolve().parent / "fonts"
 _CONSONANT_CODES = (*range(0x0B15, 0x0B29), *range(0x0B2A, 0x0B31), 0x0B32, 0x0B33, *range(0x0B35, 0x0B3A))
