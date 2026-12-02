@@ -2730,13 +2730,122 @@ keeps working unchanged.</p>
 </ol>
 </details>
 <h3 id="legacy-fonts"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 8h3v12h1v1h-4v-1h1v-3h-4l-1.5 3H14v1h-4v-1h1zm1 1-3.5 7H18zM5 3h5c1.11 0 2 .89 2 2v11H9v-5H6v5H3V5c0-1.11.89-2 2-2m1 2v4h3V5z"/></svg></span> Legacy fonts<a class="headerlink" href="#legacy-fonts" title="Permanent link">&para;</a></h3>
-<p><code>openodia.legacy</code> needs a release newer than 0.2.0: <code>import openodia.legacy</code> fails on 0.2.0. <code>legacy.decode</code> reads the bytes of text typed in an 8-bit Odia font as keystroke characters: cp1252 for each defined byte, while 0x81, 0x8D, 0x8F, 0x90 and 0x9D, which that codec leaves undefined, stay as those code points. <code>legacy.to_unicode(text, font="ORTTSarala")</code> converts those keystrokes to NFC Unicode Odia, so ଡ଼ is consonant plus nukta. <code>SUPPORTED_FONTS</code> is <code>("ORTTSarala",)</code>.</p>
+<p><code>openodia.legacy</code> needs a release newer than 0.2.0: <code>import openodia.legacy</code> fails on 0.2.0. <code>legacy.decode</code> reads the bytes of text typed in an 8-bit Odia font as keystroke characters: cp1252 for each defined byte, while 0x81, 0x8D, 0x8F, 0x90 and 0x9D, which that codec leaves undefined, stay as those code points. <code>legacy.to_unicode(text, font="ORTTSarala")</code> converts those keystrokes to NFC Unicode Odia, so ଡ଼ is consonant plus nukta. <code>font="AkrutiOriSarala"</code> converts AkrutiOriSarala keystrokes the same way. <code>SUPPORTED_FONTS</code> is <code>("ORTTSarala", "AkrutiOriSarala")</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">openodia</span><span class="w"> </span><span class="kn">import</span> <span class="n">legacy</span>
 
 <span class="n">legacy</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;JX</span><span class="se">\xcf\x85</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># &#39;JXÏ…&#39;</span>
 <span class="n">legacy</span><span class="o">.</span><span class="n">to_unicode</span><span class="p">(</span><span class="n">legacy</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;JX</span><span class="se">\xcf\xde</span><span class="s2">A&quot;</span><span class="p">),</span> <span class="n">font</span><span class="o">=</span><span class="s2">&quot;ORTTSarala&quot;</span><span class="p">)</span>  <span class="c1"># &#39;ଓଡ଼ିଆ&#39;</span>
+<span class="n">legacy</span><span class="o">.</span><span class="n">to_unicode</span><span class="p">(</span><span class="s2">&quot;IWÿò@û&quot;</span><span class="p">,</span> <span class="n">font</span><span class="o">=</span><span class="s2">&quot;AkrutiOriSarala&quot;</span><span class="p">)</span>  <span class="c1"># &#39;ଓଡ଼ିଆ&#39;</span>
 </code></pre></div>
 <p>After the glyph table, <code>to_unicode</code> rebuilds each syllable in Unicode order: reph, base consonant, subjoined forms in the order typed, vowel sign, then nasal or visarga. A reph, vowel sign, nasal or visarga typed before a subjoined form gives the same output as typed after it (<code>ÒLÕÔÍ</code> and <code>ÒLÔÍÕ</code> both give <code>କ୍ୟ୍ରେଂ</code>). A reph typed in a syllable with no base consonant stays where it was typed. The left matra <code>Ò</code>, typed before the consonant, joins its right half <code>ß</code>, <code>×</code> or <code>Ð</code> into ୈ, ୌ or ୋ wherever that half is typed in the syllable (<code>ÒLàÔß</code> and <code>ÒLÔßà</code> both give <code>ର୍କ୍ୟୈ</code>). Only the first right half joins it, and a later one stays as typed (<code>ÒLÐß</code> gives <code>କୋß</code>). A second <code>Ò</code> in the same syllable gives େ after the joined sign (<code>ÒLÒÐ</code> gives <code>କୋେ</code>). A second reph in the same syllable is dropped (<code>Làà</code> gives <code>ର୍କ</code>). Nasals and visarga keep the order typed (<code>LÓÕ</code> gives <code>କଃଂ</code>). A nukta, <code>Ï</code> or a Unicode <code>଼</code>, goes right after the consonant typed last before it in the same syllable, ahead of any halant or zero-width joiner, also when a vowel sign, nasal, visarga or reph is typed in between (<code>XÐÏ</code> and <code>XÏÐ</code> both give <code>ଡ଼ା</code>). In a syllable with no consonant, a nukta goes ahead of the vowel signs. <code>ú</code> typed after କ, ସ or ପ puts a half ta before that consonant (<code>DLúf</code> gives <code>ଉତ୍କଳ</code>). A run of numeric separators all convert (<code>1Ð2Ð3</code> gives <code>୧|୨|୩</code>). The ORTTSarala glyph table and the <code>ú</code> half-ta rule come from the OdiaWikimedia ORTT-Sarala converter, <a href="https://github.com/OdiaWikimedia/Converter">https://github.com/OdiaWikimedia/Converter</a>.</p>
+<p>For AkrutiOriSarala the syllable rules above apply with its own keys. The left matra is <code>ù</code>, and its right halves <code>÷</code>, <code>û</code> and <code>ø</code> give ୈ, ୋ and ୌ (<code>ùKû</code> gives <code>କୋ</code>). The reph is <code>ð</code> (<code>Kûð</code> gives <code>ର୍କା</code>). A Unicode <code>଼</code> follows the nukta rule (<code>Wû଼</code> gives <code>ଡ଼ା</code>). <code>Wÿ</code> and <code>Xÿ</code> give ଡ଼ and ଢ଼. The <code>ú</code> half-ta rule and the numeric separator rule are for ORTTSarala only (<code>Kú</code> gives <code>କୀ</code> and <code>1û2</code> gives <code>୧ା୨</code>). The AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter, with one change: <code>Gø</code> gives <code>ଐ</code>, where that converter puts a space before <code>ଐ</code>. As in that converter, the table has <code>ô</code> only after <code>[</code>, <code>]</code>, <code>L</code>, <code>c</code> and <code>_</code> (<code>[ô</code> gives <code>ଥି</code>, <code>cô</code> gives <code>ତ୍ମ</code> and <code>_ô</code> gives <code>ତ୍ପ</code>), and <code>to_unicode</code> leaves any other <code>ô</code> as typed (<code>Kô</code> gives <code>କô</code>). The text of the Akruti 2006 fonts catalog, <a href="https://www.akruti.com/downloads/font-catalogs/Oriya/Akruti%20Regular%20Oriya%20%282006%29%20Font%20Catalog.pdf">https://www.akruti.com/downloads/font-catalogs/Oriya/Akruti%20Regular%20Oriya%20%282006%29%20Font%20Catalog.pdf</a>, has <code>ô</code> only after <code>[</code>, in <code>RûYò[ôfû</code> (<code>RûYò[ôfû</code> gives <code>ଜାଣିଥିଲା</code>). Some other keys have two readings, one in this table and one in the SIL map of AkrutiOriSarala-99; the docs list them, and this table follows the converter.</p>
+<p>Keys with two readings in AkrutiOriSarala. The first reading is what <code>to_unicode</code> gives. It follows the OdiaWikimedia converter. The second reading is from the SIL TECkit map of AkrutiOriSarala-99 (<code>Ori2Uni_AkrutiOriSarala99.map</code>). No glyph-level evidence settles these keys, so the table keeps the first reading. A key marked "unchanged" is not in the table, so <code>to_unicode</code> leaves it as typed.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th><code>to_unicode</code> gives</th>
+<th>SIL map gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>}</code></td>
+<td>କ୍ର</td>
+<td>ତ୍କ</td>
+</tr>
+<tr>
+<td><code>Ô</code></td>
+<td>୍ଚ</td>
+<td>୍ଜ</td>
+</tr>
+<tr>
+<td><code>Õ</code></td>
+<td>୍ଜ</td>
+<td>୍ଝ</td>
+</tr>
+<tr>
+<td><code>á</code></td>
+<td>୍ମୃ</td>
+<td>ମ୍ତ</td>
+</tr>
+<tr>
+<td><code>œ</code></td>
+<td>ତ୍ସ୍ନ</td>
+<td>ସ୍ତ୍ନ</td>
+</tr>
+<tr>
+<td><code>¼</code></td>
+<td>ଶ୍ଛ</td>
+<td>ଶ୍ଥ</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>ଗ୍ଧ</td>
+<td>ଗ୍ଚ</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>ଞ୍ଚ</td>
+<td>the ASCII character <code>*</code></td>
+</tr>
+<tr>
+<td><code>&lt;</code></td>
+<td>ଣ୍ଟ</td>
+<td>an ASCII character (the map names byte 0x3C <code>left_square_bracket</code>)</td>
+</tr>
+<tr>
+<td><code>ö</code></td>
+<td><code>।</code> (a space, then ।)</td>
+<td>।, with no space</td>
+</tr>
+<tr>
+<td><code>€</code> (byte 0x80)</td>
+<td>unchanged</td>
+<td>ଚ୍ଛ</td>
+</tr>
+<tr>
+<td><code>„</code> (byte 0x84)</td>
+<td>unchanged</td>
+<td>କ୍ଷ୍ଙ</td>
+</tr>
+<tr>
+<td><code>†</code> (byte 0x86)</td>
+<td>unchanged</td>
+<td>୍ହ</td>
+</tr>
+<tr>
+<td><code>‡</code> (byte 0x87)</td>
+<td>unchanged</td>
+<td>ଡ୍ଡ</td>
+</tr>
+<tr>
+<td><code>ˆ</code> (byte 0x88)</td>
+<td>unchanged</td>
+<td>୍କ</td>
+</tr>
+<tr>
+<td>byte 0x90</td>
+<td>unchanged</td>
+<td>୍ଞ</td>
+</tr>
+<tr>
+<td><code>˜</code> (byte 0x98)</td>
+<td>unchanged</td>
+<td>୍ତ</td>
+</tr>
+<tr>
+<td><code>·</code> (byte 0xB7)</td>
+<td>unchanged</td>
+<td>ଟ୍ଭ</td>
+</tr>
+<tr>
+<td><code>ÿ</code> (byte 0xFF)</td>
+<td>unchanged</td>
+<td>଼</td>
+</tr>
+</tbody>
+</table>
 <h2 id="known-issues"><img alt="🐛" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f41b.svg" title=":bug:" /> Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
 <ul>
 <li>There are few issues in the code an be found <a href="https://github.com/soumendrak/openodia/issues">here</a>.</li>
@@ -2788,7 +2897,7 @@ keeps working unchanged.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 04:03:42 UTC"><span class="timeago" datetime="2026-12-02T04:03:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 04:03:42 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 04:44:59 UTC"><span class="timeago" datetime="2026-12-02T04:44:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 04:44:59 UTC">2026-12-02</span>
   </span>
 
     
