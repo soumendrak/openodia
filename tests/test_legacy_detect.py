@@ -151,11 +151,30 @@ def test_short_latin_words_do_not_convert_hungarian_french_or_portuguese(text: s
         'Ez egy "jó" film.',
         "Elle a dû. partir.",
         '"É um bom dia',
+        "Ez egy jó?",
+        "jó!",
+        "jó;",
+        "Ez egy 'jó' film.",
     ],
 )
 def test_end_marks_on_short_latin_words_still_leave_the_text_unchanged(text: str) -> None:
     assert legacy.detect_font(text) == {"font": None, "confidence": 0.0}
     assert legacy.to_unicode_auto(text) == text
+
+
+def test_the_intended_marks_include_typographic_quotes_that_a_font_maps_to_odia() -> None:
+    from openodia.legacy._detect import _INTENDED_MARKS, _SENTENCE_MARKS, _maps_to_odia
+
+    typographic = "\u201c\u201d\u2018\u2019\u00ab\u00bb"
+    ascii_marks = ".?!,;:'\""
+    for char in typographic:
+        assert char in _INTENDED_MARKS
+        assert _maps_to_odia(char)
+        assert char not in _SENTENCE_MARKS
+    for char in ascii_marks:
+        assert char in _INTENDED_MARKS
+        assert char in _SENTENCE_MARKS
+    assert _INTENDED_MARKS == ascii_marks + typographic
 
 
 def test_a_word_keeps_typographic_quotes_that_a_font_maps_to_odia() -> None:
