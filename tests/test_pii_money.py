@@ -261,6 +261,7 @@ NO_MONEY = [name for name in pii.PII_TYPES if name != "MONEY"]
         ("ABCPE1234F9876543210 ଟଙ୍କା", ["PAN", "PHONE"]),
         ("ABCPE1234F751001 ଟଙ୍କା PIN 751001 ଟଙ୍କା", ["PAN", "PINCODE"]),
         ("a@b.inABCPE1234F ଟଙ୍କା", ["EMAIL"]),
+        ("9876543210 ₹5@ABCPE1234F.in", ["PHONE", "EMAIL"]),
     ],
 )
 def test_money_never_changes_the_span_or_type_of_another_match(text: str, kinds: list[str]) -> None:
@@ -282,6 +283,15 @@ def test_an_amount_found_only_in_the_text_before_normalisation_is_kept() -> None
     text = "9876543210\u0b47\u0b3eab00 ଟଙ୍କା"
     assert [(entity.type, entity.text) for entity in pii.detect(text)] == [("PHONE", "9876543210"), ("MONEY", "00 ଟଙ୍କା")]
     assert pii.mask(text) == "<PHONE>\u0b47\u0b3eab<MONEY>"
+
+
+def test_an_amount_that_starts_one_character_before_an_email_does_not_take_its_first_character() -> None:
+    found = pii.detect("9876543210 ₹5@ABCPE1234F.in")
+    assert [(entity.type, entity.text, entity.start) for entity in found] == [
+        ("PHONE", "9876543210", 0),
+        ("EMAIL", "5@ABCPE1234F.in", 12),
+    ]
+    assert pii.mask("9876543210 ₹5@ABCPE1234F.in") == "<PHONE> ₹<EMAIL>"
 
 
 def test_an_amount_that_touches_another_match_is_kept_next_to_it() -> None:
