@@ -1,4 +1,7 @@
+import json
+import os
 import signal
+import subprocess
 import sys
 import threading
 from collections.abc import Callable
@@ -22,21 +25,22 @@ def _state(store: KeyStore) -> tuple[dict[str, str], dict[str, str], dict[str, i
     return dict(store._originals), dict(store._placeholders), dict(store._next_number)
 
 
-def _codes() -> set[Any]:
-    replace = KeyStore._replace.__code__
-    nested = {const for const in replace.co_consts if hasattr(const, "co_lines")}
-    return {replace, KeyStore._issued.__code__, _pseudonymize._keep_literals_apart.__code__, *nested}
+SOURCE = _pseudonymize.__file__
 
 
-def _interrupt_at(code: Any, line: int, fired: list[int]) -> Callable[[Any, str, Any], Any]:
+def _stop_before_opcode(target: int, seen: list[int]) -> Callable[[Any, str, Any], Any]:
     def local(frame: Any, event: str, arg: Any) -> Any:
-        if event == "line" and frame.f_code is code and frame.f_lineno == line and not fired:
-            fired.append(line)
-            raise KeyboardInterrupt
+        if event == "opcode":
+            seen[0] += 1
+            if seen[0] == target:
+                raise KeyboardInterrupt
         return local
 
     def tracer(frame: Any, event: str, arg: Any) -> Any:
-        return local if frame.f_code in _codes() else None
+        if frame.f_code.co_filename != SOURCE:
+            return None
+        frame.f_trace_opcodes = True
+        return local
 
     return tracer
 
@@ -47,39 +51,53 @@ def _done(first: dict[str, str]) -> tuple[str, dict[str, str]]:
     return masked, store.as_dict()
 
 
+def _traced_call(target: int, store: KeyStore) -> tuple[int, bool]:
+    seen = [0]
+    old = sys.gettrace()
+    sys.settrace(_stop_before_opcode(target, seen))
+    try:
+        pii.pseudonymize(TEXT, store=store)
+    except KeyboardInterrupt:
+        return seen[0], True
+    finally:
+        sys.settrace(old)
+    return seen[0], False
+
+
+def _run_traced(target: int, first: dict[str, str]) -> tuple[KeyStore, int, bool]:
+    _traced_call(0, KeyStore(first))
+    store = KeyStore(first)
+    seen, stopped = _traced_call(target, store)
+    return store, seen, stopped
+
+
 @pytest.mark.parametrize("first", [{}, FIRST])
-def test_an_interrupt_on_any_line_of_a_call_adds_none_or_all_of_its_placeholders(first: dict[str, str]) -> None:
+def test_an_interrupt_before_any_opcode_of_a_call_adds_none_or_all_of_its_placeholders(first: dict[str, str]) -> None:
     masked, full = _done(first)
-    events = sorted(
-        {(code, line) for code in _codes() for _, _, line in code.co_lines() if line},
-        key=lambda event: (event[0].co_name, event[1]),
-    )
+    total = _run_traced(0, first)[1]
+    assert total > 100
     outcomes: set[str] = set()
-    for code, line in events:
-        store = KeyStore(first)
-        fired: list[int] = []
-        old = sys.gettrace()
-        sys.settrace(_interrupt_at(code, line, fired))
-        try:
-            pii.pseudonymize(TEXT, store=store)
-        except KeyboardInterrupt:
-            sys.settrace(old)
-            state = store.as_dict()
-            assert state in (first, full), (code.co_name, line)
-            outcomes.add("none" if state == first else "all")
-            again, _ = pii.pseudonymize(TEXT, store=store)
-            assert again == masked, (code.co_name, line)
-            assert store.as_dict() == full
-            assert store.restore(again) == TEXT
-        finally:
-            sys.settrace(old)
+    for target in range(1, total + 1):
+        store, _, stopped = _run_traced(target, first)
+        assert stopped, target
+        state = store.as_dict()
+        assert state in (first, full), target
+        outcomes.add("none" if state == first else "all")
+        again, _ = pii.pseudonymize(TEXT, store=store)
+        assert again == masked, target
+        assert store.as_dict() == full, target
+        assert store.restore(again) == TEXT, target
     assert outcomes == {"none", "all"}
 
 
-@pytest.mark.skipif(not hasattr(signal, "setitimer"), reason="needs signal.setitimer")
-def test_a_real_signal_during_a_call_never_leaves_a_part_of_its_placeholders() -> None:
-    if sys.gettrace() is not None:
-        pytest.skip("a signal can stop a Python tracer such as coverage while it holds its lock")
+def _tracing() -> bool:
+    monitoring = getattr(sys, "monitoring", None)
+    return sys.gettrace() is not None or (monitoring is not None and any(monitoring.get_tool(i) is not None for i in range(6)))
+
+
+def _signal_run() -> dict[str, int]:
+    if _tracing():
+        raise SystemExit("a tracer is set, so a signal could stop the tracer and not the call")
     masked, full = _done({})
     armed = [False]
 
@@ -108,8 +126,28 @@ def test_a_real_signal_during_a_call_never_leaves_a_part_of_its_placeholders() -
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous)
+    return counts
+
+
+@pytest.mark.skipif(not hasattr(signal, "setitimer"), reason="needs signal.setitimer")
+def test_a_real_signal_during_a_call_never_leaves_a_part_of_its_placeholders() -> None:
+    clean = {key: value for key, value in os.environ.items() if not key.startswith(("COV_CORE", "COVERAGE"))}
+    done = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve()), "signal"],
+        env=clean,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    counts = json.loads(done.stdout)
     assert counts["none"] > 0
     assert sum(counts.values()) == 3000
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["signal"]:
+    sys.stdout.write(json.dumps(_signal_run()))
 
 
 @pytest.mark.parametrize("stop", [KeyboardInterrupt, SystemExit])
