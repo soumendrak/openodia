@@ -96,11 +96,11 @@ def test_akruti_output_is_nfc_with_the_nukta_as_its_own_mark() -> None:
 def test_reference_outputs_from_the_odiawikimedia_converter_are_kept() -> None:
     data = json.loads(REFERENCE.read_text(encoding="utf-8"))
     rows = data["rows"]
-    assert len(rows) == 709
+    assert len(rows) == 711
     assert len({row["typed"] for row in rows}) == len(rows)
     for row in rows:
         assert akruti(row["typed"]) == row["reference"], row
-    assert sum("ô" in row["typed"] for row in rows) == 15
+    assert sum("ô" in row["typed"] for row in rows) == 17
 
 
 @pytest.mark.parametrize(
@@ -110,7 +110,7 @@ def test_reference_outputs_from_the_odiawikimedia_converter_are_kept() -> None:
 def test_the_o_key_gives_what_the_odiawikimedia_converter_gives(typed: str, expected: str) -> None:
     rows = {row["typed"]: row["reference"] for row in json.loads(REFERENCE.read_text(encoding="utf-8"))["rows"]}
     assert akruti(typed) == expected
-    assert rows.get(typed, expected) == expected
+    assert rows[typed] == expected
 
 
 def test_the_catalog_text_has_the_o_key_only_in_the_sample_word() -> None:
