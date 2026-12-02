@@ -78,6 +78,8 @@ def test_an_interrupt_on_any_line_of_a_call_adds_none_or_all_of_its_placeholders
 
 @pytest.mark.skipif(not hasattr(signal, "setitimer"), reason="needs signal.setitimer")
 def test_a_real_signal_during_a_call_never_leaves_a_part_of_its_placeholders() -> None:
+    if sys.gettrace() is not None:
+        pytest.skip("a signal can stop a Python tracer such as coverage while it holds its lock")
     masked, full = _done({})
     armed = [False]
 
