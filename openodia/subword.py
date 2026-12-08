@@ -1,0 +1,99 @@
+"""Count text with the BrahmicTokenizer-131K subword vocabulary.
+
+This module needs a release newer than 0.2.0: ``import openodia.subword`` fails on 0.2.0.
+It needs the ``tokenizers`` package: ``pip install "openodia[subword]"``.
+
+The vocabulary is a byte-level BPE tokenizer with 131,072 tokens. Its authors released
+it under the Apache License 2.0. The first call downloads ``tokenizer.json`` (about
+8 MB) from Hugging Face at a pinned revision, checks its SHA-256 and keeps it in
+``$XDG_CACHE_HOME/openodia/subword``. When ``XDG_CACHE_HOME`` is not set or is not an
+absolute path, the folder is ``~/.cache/openodia/subword``. A file with another SHA-256
+raises ``ValueError``.
+
+Token counts match only models that use this tokenizer. For GPT or Claude models they
+are estimates.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+from functools import cache
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from tokenizers import Tokenizer
+
+_REVISION = "93df154cbc9dbf038a222c010d9b43906a8a72c3"
+_URL = f"https://huggingface.co/theschoolofai/BrahmicTokenizer-131K/resolve/{_REVISION}/tokenizer.json"
+_SHA256 = "01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff"
+_INSTALL = 'pip install "openodia[subword]"'
+
+__all__ = ["count_tokens", "encode"]
+
+
+def _cache_file() -> Path:
+    configured = Path(os.environ.get("XDG_CACHE_HOME", ""))
+    root = configured if configured.is_absolute() else Path.home() / ".cache"
+    return root / "openodia" / "subword" / _REVISION / "tokenizer.json"
+
+
+def _verified(data: bytes, source: str) -> bytes:
+    actual = hashlib.sha256(data).hexdigest()
+    if actual != _SHA256:
+        raise ValueError(f"{source} has SHA-256 {actual}; expected {_SHA256}")
+    return data
+
+
+def _download(path: Path) -> None:
+    from urllib.request import urlopen
+
+    with urlopen(_URL) as response:
+        data = response.read()
+    _verified(data, _URL)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
+def _model_path() -> Path:
+    path = _cache_file()
+    if not path.exists():
+        _download(path)
+    return path
+
+
+@cache
+def _load(tokenizer_class: type[Tokenizer], path: Path) -> Tokenizer:
+    data = _verified(path.read_bytes(), str(path))
+    return tokenizer_class.from_str(data.decode("utf-8"))
+
+
+def _tokenizer() -> Tokenizer:
+    try:
+        from tokenizers import Tokenizer
+    except ImportError as error:
+        raise ImportError(f"openodia.subword needs the tokenizers package. Install it with: {_INSTALL}") from error
+    return _load(Tokenizer, _model_path())
+
+
+def encode(text: str) -> list[int]:
+    """Return the token ids of ``text``.
+
+    Raises:
+        ImportError: the ``tokenizers`` package is not installed.
+        OSError: the vocabulary file cannot be read or downloaded.
+        ValueError: the vocabulary file has the wrong SHA-256.
+    """
+    return _tokenizer().encode(text).ids
+
+
+def count_tokens(text: str) -> int:
+    """Return how many tokens ``text`` has.
+
+    Raises:
+        ImportError: the ``tokenizers`` package is not installed.
+        OSError: the vocabulary file cannot be read or downloaded.
+        ValueError: the vocabulary file has the wrong SHA-256.
+    """
+    return len(encode(text))
