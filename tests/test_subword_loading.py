@@ -16,6 +16,9 @@ from .subword_support import byte_model_json, forget_loaded_models
 pytest.importorskip("tokenizers")
 
 REVISION = "93df154cbc9dbf038a222c010d9b43906a8a72c3"
+POSIX_SPACES = pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows does not keep a leading or trailing space in a path"
+)
 INSTALL = 'pip install "openodia[subword]"'
 
 
@@ -51,6 +54,7 @@ def server(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[ModelSer
     state.url = f"http://127.0.0.1:{httpd.server_address[1]}/tokenizer.json"
     monkeypatch.setattr(subword, "_URL", state.url)
     monkeypatch.setattr(subword, "_SHA256", hashlib.sha256(state.body).hexdigest())
+    monkeypatch.delenv(subword.FILE_ENV, raising=False)
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     forget_loaded_models()
     yield state
@@ -67,6 +71,7 @@ def cached_file(tmp_path: Path) -> Path:
 def test_the_model_is_pinned_to_one_revision_and_hash() -> None:
     assert subword._URL == f"https://huggingface.co/theschoolofai/BrahmicTokenizer-131K/resolve/{REVISION}/tokenizer.json"
     assert subword._SHA256 == "01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff"
+    assert subword.FILE_ENV == "OPENODIA_SUBWORD_FILE"
 
 
 def test_first_use_downloads_and_keeps_the_file(server: ModelServer, tmp_path: Path) -> None:
@@ -130,6 +135,52 @@ def test_a_relative_xdg_cache_home_is_ignored(server: ModelServer, monkeypatch: 
     assert list(work.iterdir()) == []
 
 
+def test_a_tilde_in_xdg_cache_home_is_not_expanded_and_the_value_is_ignored(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    monkeypatch.setenv("XDG_CACHE_HOME", "~/c")
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    subword.count_tokens("ab")
+    assert (tmp_path / "home" / ".cache" / "openodia" / "subword" / REVISION / "tokenizer.json").read_bytes() == server.body
+    assert not (tmp_path / "home" / "c").exists()
+    assert list(work.iterdir()) == []
+
+
+@pytest.mark.parametrize("value", ["~/x", "$HOME/x", "${HOME}/x", " /abs/x"])
+def test_a_relative_xdg_cache_home_value_is_ignored_as_written(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str
+) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    text = value.replace("/abs/x", str(tmp_path / "abs" / "x"))
+    monkeypatch.setenv("XDG_CACHE_HOME", text)
+    subword.count_tokens("ab")
+    assert (tmp_path / "home" / ".cache" / "openodia" / "subword" / REVISION / "tokenizer.json").read_bytes() == server.body
+    assert not (tmp_path / "home" / "x").exists()
+    assert not (tmp_path / "abs").exists()
+    assert list(work.iterdir()) == []
+
+
+@POSIX_SPACES
+def test_a_trailing_space_in_an_absolute_xdg_cache_home_is_part_of_the_folder_name(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    spaced = tmp_path / "abs "
+    monkeypatch.setenv("XDG_CACHE_HOME", str(spaced))
+    subword.count_tokens("ab")
+    assert (spaced / "openodia" / "subword" / REVISION / "tokenizer.json").read_bytes() == server.body
+    assert not (tmp_path / "abs").exists()
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="only Windows reads a rooted path without a drive as relative")
 @pytest.mark.parametrize("value", ["/cache", "/:/"])
 def test_a_rooted_xdg_cache_home_without_a_drive_is_ignored_on_windows(
@@ -148,6 +199,28 @@ def test_an_absolute_xdg_cache_home_is_used(server: ModelServer, monkeypatch: py
     subword.count_tokens("ab")
     assert cached_file(tmp_path).read_bytes() == server.body
     assert not (tmp_path / "home").exists()
+
+
+def test_the_tokenizer_is_built_from_the_bytes_that_were_hashed(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    local = tmp_path / "local.json"
+    local.write_bytes(server.body)
+    monkeypatch.setenv(subword.FILE_ENV, str(local))
+    swapped = byte_model_json(merges=True)
+    expected = subword.encode("abcd ab")
+    forget_loaded_models()
+    real = Path.read_bytes
+
+    def read_then_swap(self: Path) -> bytes:
+        data = real(self)
+        if self == local:
+            local.write_text(swapped, encoding="utf-8")
+        return data
+
+    monkeypatch.setattr(Path, "read_bytes", read_then_swap)
+    assert subword.encode("abcd ab") == expected
+    assert local.read_text(encoding="utf-8") == swapped
 
 
 def test_the_hash_error_names_the_source_and_both_hashes(server: ModelServer) -> None:
@@ -172,6 +245,150 @@ def test_a_folder_at_the_cache_path_is_an_error_and_starts_no_download(server: M
     with pytest.raises(OSError):
         subword.count_tokens("ab")
     assert server.hits == 0
+
+
+def test_the_variable_points_to_a_local_file(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    local = tmp_path / "local.json"
+    local.write_bytes(server.body)
+    monkeypatch.setenv(subword.FILE_ENV, str(local))
+    assert subword.count_tokens("ab") == 2
+    assert server.hits == 0
+    assert not (tmp_path / "cache").exists()
+
+
+def test_a_tilde_in_the_variable_is_not_expanded(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    (tmp_path / "home").mkdir()
+    (tmp_path / "home" / "m.json").write_bytes(server.body)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    monkeypatch.setenv(subword.FILE_ENV, "~/m.json")
+    with pytest.raises(FileNotFoundError, match="m.json"):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "~/x",
+        "$HOME/x",
+        "${HOME}/x",
+        pytest.param(" /abs/x", marks=POSIX_SPACES),
+        pytest.param("/abs/x ", marks=POSIX_SPACES),
+    ],
+)
+def test_a_file_variable_value_is_used_as_written(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str
+) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / "x").write_bytes(server.body)
+    (tmp_path / "abs").mkdir()
+    (tmp_path / "abs" / "x").write_bytes(server.body)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    text = value.replace("/abs/x", str(tmp_path / "abs" / "x"))
+    monkeypatch.setenv(subword.FILE_ENV, text)
+    with pytest.raises(FileNotFoundError):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX symbolic link and POSIX handling of ..")
+def test_a_dotdot_in_the_file_variable_is_not_normalized(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "real" / "sub").mkdir(parents=True)
+    (tmp_path / "link").symlink_to(tmp_path / "real" / "sub")
+    (tmp_path / "m.json").write_bytes(server.body)
+    monkeypatch.setenv(subword.FILE_ENV, f"{tmp_path / 'link'}/../m.json")
+    with pytest.raises(FileNotFoundError):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
+def test_the_variable_beats_a_kept_file(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    cached_file(tmp_path).parent.mkdir(parents=True)
+    cached_file(tmp_path).write_bytes(b"damaged")
+    local = tmp_path / "local.json"
+    local.write_bytes(server.body)
+    monkeypatch.setenv(subword.FILE_ENV, str(local))
+    assert subword.count_tokens("ab") == 2
+
+
+def test_a_local_file_with_another_hash_is_refused(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    local = tmp_path / "local.json"
+    local.write_bytes(server.body + b" ")
+    monkeypatch.setenv(subword.FILE_ENV, str(local))
+    with pytest.raises(ValueError, match=re.escape(f"{local} has SHA-256 ")):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
+@pytest.mark.parametrize("side", ["before", "after"])
+def test_a_verified_local_file_is_parsed_as_written_without_a_strip(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, side: str
+) -> None:
+    nbsp = "\u00a0".encode()
+    data = nbsp + server.body if side == "before" else server.body + nbsp
+    local = tmp_path / "local.json"
+    local.write_bytes(data)
+    monkeypatch.setenv(subword.FILE_ENV, str(local))
+    monkeypatch.setattr(subword, "_SHA256", hashlib.sha256(data).hexdigest())
+    with pytest.raises(Exception, match="expected value|trailing characters"):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
+def test_a_verified_local_file_with_a_leading_bom_is_parsed_as_written(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    data = b"\xef\xbb\xbf" + server.body
+    local = tmp_path / "local.json"
+    local.write_bytes(data)
+    monkeypatch.setenv(subword.FILE_ENV, str(local))
+    monkeypatch.setattr(subword, "_SHA256", hashlib.sha256(data).hexdigest())
+    with pytest.raises(Exception, match="expected value"):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
+def test_a_missing_local_file_is_an_error_and_starts_no_download(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv(subword.FILE_ENV, str(tmp_path / "none.json"))
+    with pytest.raises(FileNotFoundError, match="none.json"):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
+def test_an_empty_variable_is_the_same_as_no_variable(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv(subword.FILE_ENV, "")
+    assert subword.count_tokens("ab") == 2
+    assert server.hits == 1
+
+
+def test_the_file_is_read_once_for_the_hash_and_the_tokenizer(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    local = tmp_path / "local.json"
+    local.write_bytes(server.body)
+    monkeypatch.setenv(subword.FILE_ENV, str(local))
+    reads: list[Path] = []
+    real = Path.read_bytes
+
+    def counting(self: Path) -> bytes:
+        reads.append(self)
+        return real(self)
+
+    monkeypatch.setattr(Path, "read_bytes", counting)
+    subword.count_tokens("ab")
+    subword.count_tokens("cd")
+    assert reads == [local]
 
 
 @pytest.mark.parametrize(
