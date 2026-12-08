@@ -59,6 +59,15 @@ def test_every_page_that_names_the_cache_gives_the_xdg_rule() -> None:
     assert "When ``XDG_CACHE_HOME`` is not set or is not an absolute path" in docstring
 
 
+def test_the_chunk_docstring_names_the_virama_rule_of_the_code() -> None:
+    docstring = " ".join((subword.chunk.__doc__ or "").split())
+    assert (
+        "between a virama (any character with combining class 9, in any script) and a letter of Unicode category Lo"
+        in docstring
+    )
+    assert "A cut after a virama is allowed before a space, a digit or a Latin letter" in docstring
+
+
 def test_the_subword_section_is_a_feature_and_not_a_known_issue() -> None:
     headings = [line for line in read("docs/index.md").splitlines() if line.startswith("#")]
     subword_at = headings.index("### :material-set-split: Subword tokens")

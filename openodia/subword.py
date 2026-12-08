@@ -215,11 +215,13 @@ def chunk(text: str, max_tokens: int, *, overlap: int = 0) -> list[str]:
 
     Chunks are cut between tokens of the encoding of the whole text, never inside an
     akshara. No chunk after the first starts with a combining mark, ZWJ or ZWNJ. No cut
-    falls after a ZWJ, or between a virama and the letter after it. A chunk can hold
-    more than ``max_tokens`` tokens only when no such cut falls within ``max_tokens``
-    tokens of its start. Neighbouring chunks share up to ``overlap`` tokens. With
-    ``overlap=0``, joining the chunks gives back the NFC form of ``text``. Token counts
-    come from the encoding of the whole text. A chunk is not encoded again.
+    falls after a ZWJ, or between a virama (any character with combining class 9, in any
+    script) and a letter of Unicode category Lo. A cut after a virama is allowed before a
+    space, a digit or a Latin letter. A chunk can hold more than ``max_tokens`` tokens
+    only when no such cut falls within ``max_tokens`` tokens of its start. Neighbouring
+    chunks share up to ``overlap`` tokens. With ``overlap=0``, joining the chunks gives
+    back the NFC form of ``text``. Token counts come from the encoding of the whole text.
+    A chunk is not encoded again.
 
     Raises:
         TypeError: ``max_tokens`` or ``overlap`` is not an int, or ``text`` is not a str,

@@ -80,6 +80,32 @@ def test_a_chunk_never_cuts_a_conjunct(byte_model: Path) -> None:
     assert subword.chunk("ବିଦ୍ୟୁତ୍ ଆଲୁଅ", 3) == ["ବି", "ଦ୍ୟୁ", "ତ୍", " ", "ଆ", "ଲୁ", "ଅ"]
 
 
+def test_a_virama_blocks_a_cut_only_before_a_letter_of_category_lo(byte_model: Path) -> None:
+    assert subword.chunk("କ୍a", 1) == ["କ୍", "a"]
+    assert subword.chunk("କ୍1", 1) == ["କ୍", "1"]
+    assert subword.chunk("କ୍ ", 1) == ["କ୍", " "]
+    assert subword.chunk("କ୍ଅ", 1) == ["କ୍ଅ"]
+    assert subword.chunk("କ୍ଷ", 1) == ["କ୍ଷ"]
+
+
+def test_a_virama_of_any_script_blocks_a_cut_before_an_odia_letter(byte_model: Path) -> None:
+    viramas = [chr(code) for code in range(0x110000) if unicodedata.combining(chr(code)) == 9]
+    assert {"\u094d", "\u09cd", "\u0b4d"} <= set(viramas)
+    for virama in viramas:
+        text = "ଓ" + virama + "ଅ"
+        assert subword.chunk(text, 1) == [nfc(text)], hex(ord(virama))
+
+
+@pytest.mark.parametrize("character", ["\u200b", "\u2060", "\ufeff", "\u00ad"])
+def test_a_format_character_outside_the_joiners_allows_a_cut(byte_model: Path, character: str) -> None:
+    assert subword.chunk(f"a{character}b", 1) == ["a", character, "b"]
+
+
+def test_zwj_blocks_a_cut_on_both_sides_and_zwnj_only_before_it(byte_model: Path) -> None:
+    assert subword.chunk("a\u200db", 1) == ["a\u200db"]
+    assert subword.chunk("a\u200cb", 1) == ["a\u200c", "b"]
+
+
 def test_no_pair_of_odia_code_points_is_cut_inside_an_akshara(byte_model: Path) -> None:
     letters = [*ODIA_BLOCK, *ZERO_WIDTH_JOINERS, "a", " "]
     for first in letters:
