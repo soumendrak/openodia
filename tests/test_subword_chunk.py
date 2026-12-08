@@ -106,6 +106,57 @@ def test_zwj_blocks_a_cut_on_both_sides_and_zwnj_only_before_it(byte_model: Path
     assert subword.chunk("a\u200cb", 1) == ["a\u200c", "b"]
 
 
+CATEGORY_CHARACTERS = {
+    "Lu": "A",
+    "Ll": "a",
+    "Lt": "\u01c5",
+    "Lm": "\u02b0",
+    "Lo": "\u0b05",
+    "Mn": "\u0300",
+    "Mc": "\u0903",
+    "Me": "\u0488",
+    "Nd": "1",
+    "Nl": "\u2160",
+    "No": "\u00b2",
+    "Pc": "_",
+    "Pd": "-",
+    "Ps": "(",
+    "Pe": ")",
+    "Pi": "\u00ab",
+    "Pf": "\u00bb",
+    "Po": "\u0964",
+    "Sm": "+",
+    "Sc": "$",
+    "Sk": "^",
+    "So": "\u00a9",
+    "Zs": " ",
+    "Zl": "\u2028",
+    "Zp": "\u2029",
+    "Cc": "\x01",
+    "Cf": "\u2060",
+    "Co": "\ue000",
+    "Cn": "\u0378",
+}
+MARKS = ("Mn", "Mc", "Me")
+
+
+@pytest.mark.parametrize(("category", "character"), list(CATEGORY_CHARACTERS.items()))
+def test_a_cut_after_a_virama_is_blocked_only_before_lo_or_a_mark(byte_model: Path, category: str, character: str) -> None:
+    assert unicodedata.category(character) == category
+    text = "\u0b15\u0b4d" + character
+    assert nfc(text) == text
+    chunks = subword.chunk(text, 1)
+    if category == "Lo" or category in MARKS:
+        assert chunks == [text]
+    else:
+        assert chunks == ["\u0b15\u0b4d", character]
+
+
+def test_the_category_table_names_every_category_except_the_surrogates() -> None:
+    assigned = {unicodedata.category(chr(code)) for code in range(0x110000)}
+    assert assigned - set(CATEGORY_CHARACTERS) == {"Cs"}
+
+
 def test_no_pair_of_odia_code_points_is_cut_inside_an_akshara(byte_model: Path) -> None:
     letters = [*ODIA_BLOCK, *ZERO_WIDTH_JOINERS, "a", " "]
     for first in letters:
