@@ -8,8 +8,9 @@ it under the Apache License 2.0. The first call downloads ``tokenizer.json`` (ab
 8 MB) from Hugging Face at a pinned revision, checks its SHA-256 and keeps it in
 ``$XDG_CACHE_HOME/openodia/subword``. When ``XDG_CACHE_HOME`` is not set or is not an
 absolute path, the folder is ``~/.cache/openodia/subword``. Set ``OPENODIA_SUBWORD_FILE``
-to a local copy of the same file to work offline. The module does not expand ``~`` in
-``XDG_CACHE_HOME`` or in ``OPENODIA_SUBWORD_FILE``. A file with another SHA-256 raises
+to a local copy of the same file to work offline. The module uses the value of
+``XDG_CACHE_HOME`` and of ``OPENODIA_SUBWORD_FILE`` as written. It does not strip spaces,
+and it does not expand ``~``, ``$HOME`` or ``${HOME}``. A file with another SHA-256 raises
 ``ValueError``.
 
 Every function first converts its text to NFC, so ଡ଼ written as U+0B5C or as

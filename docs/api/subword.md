@@ -10,7 +10,7 @@ The module counts, splits and chunks text with the BrahmicTokenizer-131K vocabul
 - The download is pinned to revision `93df154cbc9dbf038a222c010d9b43906a8a72c3`. Its SHA-256 must be `01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff`. A file with another SHA-256 raises `ValueError`.
 - The file is kept in `$XDG_CACHE_HOME/openodia/subword/<revision>/tokenizer.json`. When `XDG_CACHE_HOME` is not set or is not an absolute path, the file is `~/.cache/openodia/subword/<revision>/tokenizer.json`. A value such as `~/c` is not absolute, so the module ignores it.
 - The wheel does not contain the file.
-- To work offline, set `OPENODIA_SUBWORD_FILE` to a local copy of the same file. The module then does not download anything. It checks the SHA-256 of that file too. The module uses the value as written and does not expand `~`: `~/m.json` raises `FileNotFoundError`.
+- To work offline, set `OPENODIA_SUBWORD_FILE` to a local copy of the same file. The module then does not download anything. It checks the SHA-256 of that file too. The module uses the value as written. It does not strip spaces, and it does not expand `~`, `$HOME` or `${HOME}`: `~/m.json` and `$HOME/m.json` raise `FileNotFoundError`.
 
 ## Normalization
 

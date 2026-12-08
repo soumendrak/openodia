@@ -60,11 +60,14 @@ def test_every_page_that_names_the_cache_gives_the_xdg_rule() -> None:
 
 
 def test_every_page_that_names_the_cache_says_that_a_tilde_is_not_expanded() -> None:
+    rule = "uses the value of `XDG_CACHE_HOME` and of `OPENODIA_SUBWORD_FILE` as written. It does not strip spaces, and it does not expand `~`, `$HOME` or `${HOME}`."
     for page in ("CHANGELOG.md", "docs/index.md"):
-        assert "does not expand `~` in `XDG_CACHE_HOME` or in `OPENODIA_SUBWORD_FILE`" in read(page), page
-    assert "does not expand `~`" in read("docs/api/subword.md")
+        assert rule in " ".join(read(page).split()), page
+    assert "does not strip spaces, and it does not expand `~`, `$HOME` or `${HOME}`" in " ".join(
+        read("docs/api/subword.md").split()
+    )
     docstring = " ".join((subword.__doc__ or "").split())
-    assert "does not expand ``~`` in ``XDG_CACHE_HOME`` or in ``OPENODIA_SUBWORD_FILE``" in docstring
+    assert rule.replace("`", "``") in docstring
 
 
 def test_the_chunk_docstring_names_the_virama_rule_of_the_code() -> None:

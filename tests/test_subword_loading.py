@@ -152,6 +152,50 @@ def test_a_tilde_in_xdg_cache_home_is_not_expanded_and_the_value_is_ignored(
     assert list(work.iterdir()) == []
 
 
+@pytest.mark.parametrize("value", ["~/x", "$HOME/x", "${HOME}/x", " /abs/x"])
+def test_a_relative_xdg_cache_home_value_is_ignored_as_written(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str
+) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    text = value.replace("/abs/x", str(tmp_path / "abs" / "x"))
+    monkeypatch.setenv("XDG_CACHE_HOME", text)
+    subword.count_tokens("ab")
+    assert (tmp_path / "home" / ".cache" / "openodia" / "subword" / REVISION / "tokenizer.json").read_bytes() == server.body
+    assert not (tmp_path / "home" / "x").exists()
+    assert not (tmp_path / "abs").exists()
+    assert list(work.iterdir()) == []
+
+
+def test_a_trailing_space_in_an_absolute_xdg_cache_home_is_part_of_the_folder_name(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    spaced = tmp_path / "abs "
+    monkeypatch.setenv("XDG_CACHE_HOME", str(spaced))
+    subword.count_tokens("ab")
+    assert (spaced / "openodia" / "subword" / REVISION / "tokenizer.json").read_bytes() == server.body
+    assert not (tmp_path / "abs").exists()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX symbolic link and POSIX handling of ..")
+def test_a_dotdot_in_xdg_cache_home_is_not_normalized(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    (tmp_path / "real" / "sub").mkdir(parents=True)
+    (tmp_path / "link").symlink_to(tmp_path / "real" / "sub")
+    monkeypatch.setenv("XDG_CACHE_HOME", f"{tmp_path / 'link'}/../cache")
+    with pytest.raises(FileNotFoundError):
+        subword.count_tokens("ab")
+    assert not (tmp_path / "cache").exists()
+
+
 def test_an_absolute_xdg_cache_home_is_used(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
@@ -259,7 +303,30 @@ def test_the_download_has_a_time_limit(server: ModelServer, monkeypatch: pytest.
     subword.count_tokens("ab")
     assert len(seen) == 1
     assert isinstance(seen[0], int | float)
-    assert 0 < seen[0] <= 120
+    assert seen[0] == 60
+
+
+def test_the_temporary_file_of_a_download_has_the_part_suffix(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen: list[str] = []
+    real = tempfile.mkstemp
+
+    def spy(*args: Any, **kwargs: Any) -> Any:
+        result = real(*args, **kwargs)
+        seen.append(Path(result[1]).suffix)
+        return result
+
+    monkeypatch.setattr(tempfile, "mkstemp", spy)
+    assert subword.count_tokens("ab") == 2
+    assert seen == [".part"]
+
+
+def test_a_folder_at_the_cache_path_is_an_error_and_starts_no_download(server: ModelServer, tmp_path: Path) -> None:
+    cached_file(tmp_path).mkdir(parents=True)
+    with pytest.raises(IsADirectoryError):
+        subword.count_tokens("ab")
+    assert server.hits == 0
 
 
 def test_a_failed_write_leaves_no_file(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -288,6 +355,37 @@ def test_a_tilde_in_the_variable_is_not_expanded(server: ModelServer, monkeypatc
     monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
     monkeypatch.setenv(subword.FILE_ENV, "~/m.json")
     with pytest.raises(FileNotFoundError, match="m.json"):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
+@pytest.mark.parametrize("value", ["~/x", "$HOME/x", "${HOME}/x", " /abs/x", "/abs/x "])
+def test_a_file_variable_value_is_used_as_written(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str
+) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / "x").write_bytes(server.body)
+    (tmp_path / "abs").mkdir()
+    (tmp_path / "abs" / "x").write_bytes(server.body)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    text = value.replace("/abs/x", str(tmp_path / "abs" / "x"))
+    monkeypatch.setenv(subword.FILE_ENV, text)
+    with pytest.raises(FileNotFoundError):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX symbolic link and POSIX handling of ..")
+def test_a_dotdot_in_the_file_variable_is_not_normalized(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "real" / "sub").mkdir(parents=True)
+    (tmp_path / "link").symlink_to(tmp_path / "real" / "sub")
+    (tmp_path / "m.json").write_bytes(server.body)
+    monkeypatch.setenv(subword.FILE_ENV, f"{tmp_path / 'link'}/../m.json")
+    with pytest.raises(FileNotFoundError):
         subword.count_tokens("ab")
     assert server.hits == 0
 
