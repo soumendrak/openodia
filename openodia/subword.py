@@ -1,4 +1,4 @@
-"""Count text with the BrahmicTokenizer-131K subword vocabulary.
+"""Count and split text with the BrahmicTokenizer-131K subword vocabulary.
 
 This module needs a release newer than 0.2.0: ``import openodia.subword`` fails on 0.2.0.
 It needs the ``tokenizers`` package: ``pip install "openodia[subword]"``.
@@ -13,6 +13,10 @@ to a local copy of the same file to work offline. The module uses the value of
 and it does not expand ``~``, ``$HOME`` or ``${HOME}``. A file with another SHA-256 raises
 ``ValueError``.
 
+Every function first converts its text to NFC, so ଡ଼ written as U+0B5C or as
+U+0B21 U+0B3C gives the same tokens, and ``decode(encode(text))`` gives the NFC form
+of ``text``. A literal ``<|end_of_text|>`` in the text is plain text, not a special token.
+
 Token counts match only models that use this tokenizer. For GPT or Claude models they
 are estimates.
 """
@@ -21,12 +25,14 @@ from __future__ import annotations
 
 import hashlib
 import os
+import unicodedata
+from collections.abc import Iterable
 from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, overload
 
 if TYPE_CHECKING:
-    from tokenizers import Tokenizer
+    from tokenizers import Encoding, Tokenizer
 
 FILE_ENV = "OPENODIA_SUBWORD_FILE"
 _REVISION = "93df154cbc9dbf038a222c010d9b43906a8a72c3"
@@ -35,7 +41,7 @@ _SHA256 = "01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff"
 _TIMEOUT_SECONDS = 60
 _INSTALL = 'pip install "openodia[subword]"'
 
-__all__ = ["FILE_ENV", "count_tokens", "encode"]
+__all__ = ["FILE_ENV", "count_tokens", "decode", "encode", "tokenize"]
 
 
 def _cache_file() -> Path:
@@ -87,7 +93,9 @@ def _model_path() -> Path:
 @cache
 def _load(tokenizer_class: type[Tokenizer], path: Path) -> Tokenizer:
     data = _verified(path.read_bytes(), str(path))
-    return tokenizer_class.from_str(data.decode("utf-8"))
+    tokenizer = tokenizer_class.from_str(data.decode("utf-8"))
+    tokenizer.encode_special_tokens = True
+    return tokenizer
 
 
 def _tokenizer() -> Tokenizer:
@@ -98,23 +106,80 @@ def _tokenizer() -> Tokenizer:
     return _load(Tokenizer, _model_path())
 
 
+def _encode(text: str) -> tuple[str, Encoding]:
+    normalized = unicodedata.normalize("NFC", text)
+    return normalized, _tokenizer().encode(normalized, add_special_tokens=False)
+
+
 def encode(text: str) -> list[int]:
-    """Return the token ids of ``text``.
+    """Return the token ids of the NFC form of ``text``.
 
     Raises:
+        TypeError: ``text`` is not a str, or holds a lone surrogate.
         ImportError: the ``tokenizers`` package is not installed.
         OSError: the vocabulary file cannot be read or downloaded.
         ValueError: the vocabulary file has the wrong SHA-256.
     """
-    return _tokenizer().encode(text).ids
+    return _encode(text)[1].ids
 
 
-def count_tokens(text: str) -> int:
-    """Return how many tokens ``text`` has.
+def tokenize(text: str) -> list[str]:
+    """Return the text of each token of the NFC form of ``text``, one str per token.
+
+    A token that holds only part of a character shows as ``\\ufffd``. Use ``encode``
+    and ``decode`` when you need exact text.
 
     Raises:
+        TypeError: ``text`` is not a str, or holds a lone surrogate.
         ImportError: the ``tokenizers`` package is not installed.
         OSError: the vocabulary file cannot be read or downloaded.
         ValueError: the vocabulary file has the wrong SHA-256.
     """
-    return len(encode(text))
+    return _tokenizer().decode_batch([[token] for token in encode(text)])
+
+
+def decode(ids: Iterable[int]) -> str:
+    """Return the text of the token ids, with the text of any special token id kept.
+
+    Raises:
+        TypeError: ``ids`` is not iterable, or an id is not an int.
+        ValueError: an id is below 0 or not below the vocabulary size, or the vocabulary
+            file has the wrong SHA-256.
+        ImportError: the ``tokenizers`` package is not installed.
+        OSError: the vocabulary file cannot be read or downloaded.
+    """
+    tokenizer = _tokenizer()
+    size = tokenizer.get_vocab_size()
+    values = list(ids)
+    for value in values:
+        if not 0 <= value < size:
+            raise ValueError(f"token ids must be from 0 to {size - 1}; got {value}")
+    return tokenizer.decode(values, skip_special_tokens=False)
+
+
+@overload
+def count_tokens(text: str | list[str], *, per_word: Literal[False] = False) -> int: ...
+@overload
+def count_tokens(text: str | list[str], *, per_word: Literal[True]) -> float: ...
+@overload
+def count_tokens(text: str | list[str], *, per_word: bool) -> int | float: ...
+def count_tokens(text: str | list[str], *, per_word: bool = False) -> int | float:
+    """Return how many tokens ``text`` has, or the tokens for each word with ``per_word=True``.
+
+    A list gives the sum of its items, each counted alone. A word is a run of characters
+    between whitespace, as ``str.split`` reads it, so ``ପାଏ।`` is one word. With
+    ``per_word=True`` the result is the token count divided by the word count, or
+    ``0.0`` when there is no word.
+
+    Raises:
+        TypeError: an item is not a str, or holds a lone surrogate.
+        ImportError: the ``tokenizers`` package is not installed.
+        OSError: the vocabulary file cannot be read or downloaded.
+        ValueError: the vocabulary file has the wrong SHA-256.
+    """
+    items = [text] if isinstance(text, str) else list(text)
+    tokens = sum(len(encode(item)) for item in items)
+    if not per_word:
+        return tokens
+    words = sum(len(item.split()) for item in items)
+    return tokens / words if words else 0.0
