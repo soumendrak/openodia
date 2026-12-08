@@ -1,3 +1,4 @@
+import errno
 import hashlib
 import http.server
 import os
@@ -278,6 +279,26 @@ def test_an_absolute_xdg_cache_home_is_used(server: ModelServer, monkeypatch: py
     subword.count_tokens("ab")
     assert cached_file(tmp_path).read_bytes() == server.body
     assert not (tmp_path / "home").exists()
+
+
+def test_the_download_works_when_the_temp_folder_is_on_another_file_system(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    real = os.replace
+
+    def same_file_system_only(source: Any, target: Any) -> None:
+        if Path(source).parent != Path(target).parent:
+            raise OSError(errno.EXDEV, "Invalid cross-device link", str(source))
+        real(source, target)
+
+    other = tmp_path / "other-file-system"
+    other.mkdir()
+    monkeypatch.setattr(os, "replace", same_file_system_only)
+    monkeypatch.setenv("TMPDIR", str(other))
+    monkeypatch.setattr(tempfile, "tempdir", str(other))
+    assert subword.count_tokens("ab") == 2
+    assert cached_file(tmp_path).read_bytes() == server.body
+    assert list(other.iterdir()) == []
 
 
 def test_the_tokenizer_is_built_from_the_bytes_that_were_hashed(
