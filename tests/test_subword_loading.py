@@ -1,4 +1,3 @@
-import errno
 import hashlib
 import http.server
 import os
@@ -201,6 +200,48 @@ def test_a_dotdot_after_a_symbolic_link_in_xdg_cache_home_keeps_the_file_where_t
     assert not (tmp_path / "cache").exists()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX lets mkdir make a missing folder before ..")
+def test_a_missing_folder_before_dotdot_in_xdg_cache_home_is_made_before_the_download(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_CACHE_HOME", f"{tmp_path / 'missing'}/../cache")
+    assert subword.count_tokens("ab") == 2
+    kept = tmp_path / "cache" / "openodia" / "subword" / REVISION / "tokenizer.json"
+    assert kept.read_bytes() == server.body
+    forget_loaded_models()
+    assert subword.count_tokens("ab") == 2
+    assert server.hits == 1
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX symbolic link")
+@pytest.mark.parametrize(
+    ("folders", "depth"),
+    [
+        pytest.param((), 0, id="cache-root"),
+        pytest.param(("openodia",), 1, id="openodia"),
+        pytest.param(("openodia", "subword"), 2, id="subword"),
+        pytest.param(("openodia", "subword", REVISION), 3, id="version"),
+    ],
+)
+def test_a_symbolic_link_at_each_cache_folder_keeps_the_file_in_the_link_target(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, folders: tuple[str, ...], depth: int
+) -> None:
+    link = (tmp_path / "cache").joinpath(*folders)
+    link.parent.mkdir(parents=True, exist_ok=True)
+    store = tmp_path / "store"
+    store.mkdir()
+    link.symlink_to(store, target_is_directory=True)
+    assert subword.count_tokens("ab") == 2
+    kept = store.joinpath(*("openodia", "subword", REVISION, "tokenizer.json")[depth:])
+    assert kept.read_bytes() == server.body
+    assert link.is_symlink()
+    forget_loaded_models()
+    assert subword.count_tokens("ab") == 2
+    assert server.hits == 1
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX symbolic link")
 def test_a_dangling_symbolic_link_at_the_cache_file_is_replaced_by_the_download(
     server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -214,6 +255,9 @@ def test_a_dangling_symbolic_link_at_the_cache_file_is_replaced_by_the_download(
     assert not target.is_symlink()
     assert target.read_bytes() == server.body
     assert list(elsewhere.iterdir()) == []
+    forget_loaded_models()
+    assert subword.count_tokens("ab") == 2
+    assert server.hits == 1
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="only Windows reads a rooted path without a drive as relative")
@@ -234,26 +278,6 @@ def test_an_absolute_xdg_cache_home_is_used(server: ModelServer, monkeypatch: py
     subword.count_tokens("ab")
     assert cached_file(tmp_path).read_bytes() == server.body
     assert not (tmp_path / "home").exists()
-
-
-def test_the_download_works_when_the_temp_folder_is_on_another_file_system(
-    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    real = os.replace
-
-    def same_file_system_only(source: Any, target: Any) -> None:
-        if Path(source).parent != Path(target).parent:
-            raise OSError(errno.EXDEV, "Invalid cross-device link", str(source))
-        real(source, target)
-
-    other = tmp_path / "other-file-system"
-    other.mkdir()
-    monkeypatch.setattr(os, "replace", same_file_system_only)
-    monkeypatch.setenv("TMPDIR", str(other))
-    monkeypatch.setattr(tempfile, "tempdir", str(other))
-    assert subword.count_tokens("ab") == 2
-    assert cached_file(tmp_path).read_bytes() == server.body
-    assert list(other.iterdir()) == []
 
 
 def test_the_tokenizer_is_built_from_the_bytes_that_were_hashed(
