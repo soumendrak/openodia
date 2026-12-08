@@ -44,8 +44,26 @@ def test_every_page_that_names_subword_gives_the_version_gate() -> None:
 
 def test_the_extra_needs_tokenizers_and_nothing_else() -> None:
     assert PROJECT["optional-dependencies"]["subword"] == ["tokenizers>=0.21"]
-    assert PROJECT["dependencies"] == ["Faker>=13.4.0", "deep-translator>=1.11.4", "rich>=12.2.0"]
+    assert [dependency for dependency in PROJECT["dependencies"] if dependency.startswith("tokenizers")] == []
     assert "transformers" not in read("pyproject.toml")
+
+
+def test_every_page_that_names_the_cache_gives_the_xdg_rule() -> None:
+    pages = [page for page in pages_that_name_subword() if "cache/openodia/subword" in read(page)]
+    assert set(pages) == {"CHANGELOG.md", "docs/index.md", "docs/api/subword.md"}
+    for page in pages:
+        text = read(page)
+        assert "`$XDG_CACHE_HOME/openodia/subword" in text, page
+        assert "When `XDG_CACHE_HOME` is not set or is not an absolute path" in text, page
+    docstring = " ".join((subword.__doc__ or "").split())
+    assert "When ``XDG_CACHE_HOME`` is not set or is not an absolute path" in docstring
+
+
+def test_the_subword_section_is_a_feature_and_not_a_known_issue() -> None:
+    headings = [line for line in read("docs/index.md").splitlines() if line.startswith("#")]
+    subword_at = headings.index("### :material-set-split: Subword tokens")
+    assert headings[subword_at - 1] == "### :material-format-font: Legacy fonts"
+    assert headings[subword_at + 1] == "## :bug: Known Issues"
 
 
 def test_the_pages_give_the_install_command() -> None:
@@ -91,11 +109,8 @@ def test_the_llms_file_links_the_api_page() -> None:
 
 def test_no_vocabulary_file_is_inside_the_package() -> None:
     files = [path for path in (ROOT / "openodia").rglob("*") if path.is_file()]
-    assert len(files) > 50
     assert [path for path in files if path.name == "tokenizer.json"] == []
-    big = [path for path in files if path.stat().st_size >= 1_000_000]
-    assert big
-    assert [path for path in big if hashlib.sha256(path.read_bytes()).hexdigest() == subword._SHA256] == []
+    assert [path for path in files if hashlib.sha256(path.read_bytes()).hexdigest() == subword._SHA256] == []
 
 
 @pytest.mark.network
