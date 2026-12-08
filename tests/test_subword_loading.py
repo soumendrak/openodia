@@ -21,6 +21,9 @@ from .subword_support import byte_model_json, forget_loaded_models
 pytest.importorskip("tokenizers")
 
 REVISION = "93df154cbc9dbf038a222c010d9b43906a8a72c3"
+POSIX_SPACES = pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows does not keep a leading or trailing space in a path"
+)
 INSTALL = 'pip install "openodia[subword]"'
 
 
@@ -170,6 +173,7 @@ def test_a_relative_xdg_cache_home_value_is_ignored_as_written(
     assert list(work.iterdir()) == []
 
 
+@POSIX_SPACES
 def test_a_trailing_space_in_an_absolute_xdg_cache_home_is_part_of_the_folder_name(
     server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -324,7 +328,7 @@ def test_the_temporary_file_of_a_download_has_the_part_suffix(
 
 def test_a_folder_at_the_cache_path_is_an_error_and_starts_no_download(server: ModelServer, tmp_path: Path) -> None:
     cached_file(tmp_path).mkdir(parents=True)
-    with pytest.raises(IsADirectoryError):
+    with pytest.raises(OSError):
         subword.count_tokens("ab")
     assert server.hits == 0
 
@@ -359,7 +363,16 @@ def test_a_tilde_in_the_variable_is_not_expanded(server: ModelServer, monkeypatc
     assert server.hits == 0
 
 
-@pytest.mark.parametrize("value", ["~/x", "$HOME/x", "${HOME}/x", " /abs/x", "/abs/x "])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "~/x",
+        "$HOME/x",
+        "${HOME}/x",
+        pytest.param(" /abs/x", marks=POSIX_SPACES),
+        pytest.param("/abs/x ", marks=POSIX_SPACES),
+    ],
+)
 def test_a_file_variable_value_is_used_as_written(
     server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str
 ) -> None:
