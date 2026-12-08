@@ -943,7 +943,7 @@ Keys with two readings in AkrutiOriSarala. The first reading is what `to_unicode
 
 - `openodia.subword` needs a release newer than 0.2.0: `import openodia.subword` fails on 0.2.0. It counts, splits and chunks text with the BrahmicTokenizer-131K vocabulary (Apache License 2.0).
 - It needs the `tokenizers` package. Install it with `pip install "openodia[subword]"`. `import openodia` does not load `tokenizers`.
-- The first call downloads `tokenizer.json` (about 8 MB) at a pinned revision, checks its SHA-256 and keeps it in `$XDG_CACHE_HOME/openodia/subword`. When `XDG_CACHE_HOME` is not set or is not an absolute path, the folder is `~/.cache/openodia/subword`. Set `OPENODIA_SUBWORD_FILE` to a local copy to work offline.
+- The first call downloads `tokenizer.json` (about 8 MB) at a pinned revision, checks its SHA-256 and keeps it in `$XDG_CACHE_HOME/openodia/subword`. When `XDG_CACHE_HOME` is not set or is not an absolute path, the folder is `~/.cache/openodia/subword`. Set `OPENODIA_SUBWORD_FILE` to a local copy to work offline. The module does not expand `~` in `XDG_CACHE_HOME` or in `OPENODIA_SUBWORD_FILE`.
 - Every function converts text to NFC first, so ଡ଼ as `U+0B5C` and as `U+0B21 U+0B3C` gives the same tokens.
 - A count is exact only for a model that uses this tokenizer. A count for a GPT or Claude model is an estimate.
 

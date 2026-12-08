@@ -59,6 +59,14 @@ def test_every_page_that_names_the_cache_gives_the_xdg_rule() -> None:
     assert "When ``XDG_CACHE_HOME`` is not set or is not an absolute path" in docstring
 
 
+def test_every_page_that_names_the_cache_says_that_a_tilde_is_not_expanded() -> None:
+    for page in ("CHANGELOG.md", "docs/index.md"):
+        assert "does not expand `~` in `XDG_CACHE_HOME` or in `OPENODIA_SUBWORD_FILE`" in read(page), page
+    assert "does not expand `~`" in read("docs/api/subword.md")
+    docstring = " ".join((subword.__doc__ or "").split())
+    assert "does not expand ``~`` in ``XDG_CACHE_HOME`` or in ``OPENODIA_SUBWORD_FILE``" in docstring
+
+
 def test_the_chunk_docstring_names_the_virama_rule_of_the_code() -> None:
     docstring = " ".join((subword.chunk.__doc__ or "").split())
     assert (

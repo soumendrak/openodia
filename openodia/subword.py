@@ -7,8 +7,10 @@ The vocabulary is a byte-level BPE tokenizer with 131,072 tokens. Its authors re
 it under the Apache License 2.0. The first call downloads ``tokenizer.json`` (about
 8 MB) from Hugging Face at a pinned revision, checks its SHA-256 and keeps it in
 ``$XDG_CACHE_HOME/openodia/subword``. When ``XDG_CACHE_HOME`` is not set or is not an
-absolute path, the folder is ``~/.cache/openodia/subword``. Set ``OPENODIA_SUBWORD_FILE`` to a local copy of the same file to work
-offline. A file with another SHA-256 raises ``ValueError``.
+absolute path, the folder is ``~/.cache/openodia/subword``. Set ``OPENODIA_SUBWORD_FILE``
+to a local copy of the same file to work offline. The module does not expand ``~`` in
+``XDG_CACHE_HOME`` or in ``OPENODIA_SUBWORD_FILE``. A file with another SHA-256 raises
+``ValueError``.
 
 Every function first converts its text to NFC, so ଡ଼ written as U+0B5C or as
 U+0B21 U+0B3C gives the same tokens, and ``decode(encode(text))`` gives the NFC form

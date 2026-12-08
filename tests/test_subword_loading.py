@@ -137,6 +137,21 @@ def test_a_relative_xdg_cache_home_is_ignored(server: ModelServer, monkeypatch: 
     assert list(work.iterdir()) == []
 
 
+def test_a_tilde_in_xdg_cache_home_is_not_expanded_and_the_value_is_ignored(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    monkeypatch.setenv("XDG_CACHE_HOME", "~/c")
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    subword.count_tokens("ab")
+    assert (tmp_path / "home" / ".cache" / "openodia" / "subword" / REVISION / "tokenizer.json").read_bytes() == server.body
+    assert not (tmp_path / "home" / "c").exists()
+    assert list(work.iterdir()) == []
+
+
 def test_an_absolute_xdg_cache_home_is_used(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
@@ -264,6 +279,17 @@ def test_the_variable_points_to_a_local_file(server: ModelServer, monkeypatch: p
     assert subword.count_tokens("ab") == 2
     assert server.hits == 0
     assert not (tmp_path / "cache").exists()
+
+
+def test_a_tilde_in_the_variable_is_not_expanded(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    (tmp_path / "home").mkdir()
+    (tmp_path / "home" / "m.json").write_bytes(server.body)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    monkeypatch.setenv(subword.FILE_ENV, "~/m.json")
+    with pytest.raises(FileNotFoundError, match="m.json"):
+        subword.count_tokens("ab")
+    assert server.hits == 0
 
 
 def test_the_variable_beats_a_kept_file(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
