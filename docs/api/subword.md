@@ -8,7 +8,7 @@ The module counts, splits and chunks text with the BrahmicTokenizer-131K vocabul
 
 - The first call downloads `tokenizer.json` (about 8 MB) from [theschoolofai/BrahmicTokenizer-131K](https://huggingface.co/theschoolofai/BrahmicTokenizer-131K) on Hugging Face.
 - The download is pinned to revision `93df154cbc9dbf038a222c010d9b43906a8a72c3`. Its SHA-256 must be `01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff`. A file with another SHA-256 raises `ValueError`.
-- The file is kept in `$XDG_CACHE_HOME/openodia/subword/<revision>/tokenizer.json`. If `XDG_CACHE_HOME` is not set, the folder is `~/.cache/openodia/subword/<revision>/tokenizer.json`.
+- The file is kept in `$XDG_CACHE_HOME/openodia/subword/<revision>/tokenizer.json`. When `XDG_CACHE_HOME` is not set or is not an absolute path, the file is `~/.cache/openodia/subword/<revision>/tokenizer.json`.
 - The wheel does not contain the file.
 - To work offline, set `OPENODIA_SUBWORD_FILE` to a local copy of the same file. The module then does not download anything. It checks the SHA-256 of that file too.
 

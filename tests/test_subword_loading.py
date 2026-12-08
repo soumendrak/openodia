@@ -1,9 +1,12 @@
+import errno
 import hashlib
 import http.server
 import os
 import re
 import sys
+import tempfile
 import threading
+import urllib.error
 import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
@@ -122,6 +125,68 @@ def test_a_download_with_another_hash_is_refused_and_not_kept(server: ModelServe
     assert server.hits == 2
 
 
+def test_a_relative_xdg_cache_home_is_ignored(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    monkeypatch.setenv("XDG_CACHE_HOME", "relative")
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    subword.count_tokens("ab")
+    assert (tmp_path / "home" / ".cache" / "openodia" / "subword" / REVISION / "tokenizer.json").read_bytes() == server.body
+    assert list(work.iterdir()) == []
+
+
+def test_an_absolute_xdg_cache_home_is_used(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    subword.count_tokens("ab")
+    assert cached_file(tmp_path).read_bytes() == server.body
+    assert not (tmp_path / "home").exists()
+
+
+def test_the_download_works_when_the_temp_folder_is_on_another_file_system(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    real = os.replace
+
+    def same_file_system_only(source: Any, target: Any) -> None:
+        if Path(source).parent != Path(target).parent:
+            raise OSError(errno.EXDEV, "Invalid cross-device link", str(source))
+        real(source, target)
+
+    other = tmp_path / "other-file-system"
+    other.mkdir()
+    monkeypatch.setattr(os, "replace", same_file_system_only)
+    monkeypatch.setenv("TMPDIR", str(other))
+    monkeypatch.setattr(tempfile, "tempdir", str(other))
+    assert subword.count_tokens("ab") == 2
+    assert cached_file(tmp_path).read_bytes() == server.body
+    assert list(other.iterdir()) == []
+
+
+def test_the_tokenizer_is_built_from_the_bytes_that_were_hashed(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    local = tmp_path / "local.json"
+    local.write_bytes(server.body)
+    monkeypatch.setenv(subword.FILE_ENV, str(local))
+    swapped = byte_model_json(merges=True)
+    expected = subword.encode("abcd ab")
+    forget_loaded_models()
+    real = Path.read_bytes
+
+    def read_then_swap(self: Path) -> bytes:
+        data = real(self)
+        if self == local:
+            local.write_text(swapped, encoding="utf-8")
+        return data
+
+    monkeypatch.setattr(Path, "read_bytes", read_then_swap)
+    assert subword.encode("abcd ab") == expected
+    assert local.read_text(encoding="utf-8") == swapped
+
+
 def test_the_hash_error_names_the_source_and_both_hashes(server: ModelServer) -> None:
     server.body += b" "
     actual = hashlib.sha256(server.body).hexdigest()
@@ -149,6 +214,8 @@ def test_a_missing_page_is_an_os_error_that_names_the_url_and_the_variable(serve
         + re.escape(f". Set {subword.FILE_ENV} to a local copy of tokenizer.json.")
     )
     assert re.fullmatch(pattern, str(error.value))
+    assert isinstance(error.value.__cause__, urllib.error.HTTPError)
+    assert error.value.__cause__.code == 404
     assert not (tmp_path / "cache").exists()
 
 

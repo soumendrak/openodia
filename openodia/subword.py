@@ -6,8 +6,8 @@ It needs the ``tokenizers`` package: ``pip install "openodia[subword]"``.
 The vocabulary is a byte-level BPE tokenizer with 131,072 tokens. Its authors released
 it under the Apache License 2.0. The first call downloads ``tokenizer.json`` (about
 8 MB) from Hugging Face at a pinned revision, checks its SHA-256 and keeps it in
-``$XDG_CACHE_HOME/openodia/subword`` (``~/.cache/openodia/subword`` when that variable
-is not set). Set ``OPENODIA_SUBWORD_FILE`` to a local copy of the same file to work
+``$XDG_CACHE_HOME/openodia/subword``. When ``XDG_CACHE_HOME`` is not set or is not an
+absolute path, the folder is ``~/.cache/openodia/subword``. Set ``OPENODIA_SUBWORD_FILE`` to a local copy of the same file to work
 offline. A file with another SHA-256 raises ``ValueError``.
 
 Every function first converts its text to NFC, so ଡ଼ written as U+0B5C or as
@@ -57,8 +57,9 @@ __all__ = ["FILE_ENV", "chunk", "count_tokens", "decode", "encode", "tokenize"]
 
 
 def _cache_file() -> Path:
-    root = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
-    return Path(root) / "openodia" / "subword" / _REVISION / "tokenizer.json"
+    configured = Path(os.environ.get("XDG_CACHE_HOME", ""))
+    root = configured if configured.is_absolute() else Path.home() / ".cache"
+    return root / "openodia" / "subword" / _REVISION / "tokenizer.json"
 
 
 def _verified(data: bytes, source: str) -> bytes:
