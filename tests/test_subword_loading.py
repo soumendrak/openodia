@@ -200,6 +200,18 @@ def test_a_dotdot_in_xdg_cache_home_is_not_normalized(
     assert not (tmp_path / "cache").exists()
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows reads a rooted path without a drive as relative")
+@pytest.mark.parametrize("value", ["/cache", "/:/"])
+def test_a_rooted_xdg_cache_home_without_a_drive_is_ignored_on_windows(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_CACHE_HOME", value)
+    subword.count_tokens("ab")
+    assert (tmp_path / "home" / ".cache" / "openodia" / "subword" / REVISION / "tokenizer.json").read_bytes() == server.body
+
+
 def test_an_absolute_xdg_cache_home_is_used(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
@@ -434,6 +446,19 @@ def test_a_verified_local_file_is_parsed_as_written_without_a_strip(
     monkeypatch.setenv(subword.FILE_ENV, str(local))
     monkeypatch.setattr(subword, "_SHA256", hashlib.sha256(data).hexdigest())
     with pytest.raises(Exception, match="expected value|trailing characters"):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
+def test_a_verified_local_file_with_a_leading_bom_is_parsed_as_written(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    data = b"\xef\xbb\xbf" + server.body
+    local = tmp_path / "local.json"
+    local.write_bytes(data)
+    monkeypatch.setenv(subword.FILE_ENV, str(local))
+    monkeypatch.setattr(subword, "_SHA256", hashlib.sha256(data).hexdigest())
+    with pytest.raises(Exception, match="expected value"):
         subword.count_tokens("ab")
     assert server.hits == 0
 
