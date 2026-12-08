@@ -423,6 +423,21 @@ def test_a_local_file_with_another_hash_is_refused(
     assert server.hits == 0
 
 
+@pytest.mark.parametrize("side", ["before", "after"])
+def test_a_verified_local_file_is_parsed_as_written_without_a_strip(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, side: str
+) -> None:
+    nbsp = "\u00a0".encode()
+    data = nbsp + server.body if side == "before" else server.body + nbsp
+    local = tmp_path / "local.json"
+    local.write_bytes(data)
+    monkeypatch.setenv(subword.FILE_ENV, str(local))
+    monkeypatch.setattr(subword, "_SHA256", hashlib.sha256(data).hexdigest())
+    with pytest.raises(Exception, match="expected value|trailing characters"):
+        subword.count_tokens("ab")
+    assert server.hits == 0
+
+
 def test_a_missing_local_file_is_an_error_and_starts_no_download(
     server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
