@@ -96,6 +96,16 @@ legacy.detect_font("IWÿò@û")  # {'font': 'AkrutiOriSarala', 'confidence': 1.0
 legacy.to_unicode_auto("JXÏÞA")  # 'ଓଡ଼ିଆ'
 ```
 
+### Subword tokens
+
+`openodia.subword` needs a release newer than 0.2.0: `import openodia.subword` fails on 0.2.0. Install the extra with `pip install "openodia[subword]"`. It counts, splits and chunks text with the BrahmicTokenizer-131K vocabulary (Apache License 2.0). A count is exact only for a model that uses this tokenizer.
+
+```python
+from openodia import subword
+
+subword.count_tokens("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।")  # 15
+```
+
 ### Use from an AI agent
 
 Every subcommand takes `--json` and prints one UTF-8 JSON document on stdout. Errors go to stderr with a nonzero exit code.
