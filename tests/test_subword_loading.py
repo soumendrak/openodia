@@ -187,7 +187,7 @@ def test_a_trailing_space_in_an_absolute_xdg_cache_home_is_part_of_the_folder_na
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX symbolic link and POSIX handling of ..")
-def test_a_dotdot_in_xdg_cache_home_is_not_normalized(
+def test_a_dotdot_after_a_symbolic_link_in_xdg_cache_home_keeps_the_file_where_the_kernel_resolves_it(
     server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
@@ -195,9 +195,25 @@ def test_a_dotdot_in_xdg_cache_home_is_not_normalized(
     (tmp_path / "real" / "sub").mkdir(parents=True)
     (tmp_path / "link").symlink_to(tmp_path / "real" / "sub")
     monkeypatch.setenv("XDG_CACHE_HOME", f"{tmp_path / 'link'}/../cache")
-    with pytest.raises(FileNotFoundError):
-        subword.count_tokens("ab")
+    assert subword.count_tokens("ab") == 2
+    kept = tmp_path / "real" / "cache" / "openodia" / "subword" / REVISION / "tokenizer.json"
+    assert kept.read_bytes() == server.body
     assert not (tmp_path / "cache").exists()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX symbolic link")
+def test_a_dangling_symbolic_link_at_the_cache_file_is_replaced_by_the_download(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    target = cached_file(tmp_path)
+    target.parent.mkdir(parents=True)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    target.symlink_to(elsewhere / "missing.json")
+    assert subword.count_tokens("ab") == 2
+    assert not target.is_symlink()
+    assert target.read_bytes() == server.body
+    assert list(elsewhere.iterdir()) == []
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="only Windows reads a rooted path without a drive as relative")

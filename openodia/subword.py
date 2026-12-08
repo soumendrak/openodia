@@ -84,12 +84,13 @@ def _download(path: Path) -> None:
         raise OSError(f"cannot download {_URL}: {error}. Set {FILE_ENV} to a local copy of tokenizer.json.") from error
     _verified(data, _URL)
     path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, name = tempfile.mkstemp(dir=path.parent, suffix=".part")
+    folder = Path(os.path.realpath(path.parent))
+    descriptor, name = tempfile.mkstemp(dir=folder, suffix=".part")
     partial = Path(name)
     try:
         with os.fdopen(descriptor, "wb") as handle:
             handle.write(data)
-        os.replace(partial, path)
+        os.replace(partial, folder / path.name)
     finally:
         partial.unlink(missing_ok=True)
 
