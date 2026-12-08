@@ -7,7 +7,7 @@ import pytest
 
 from openodia import subword
 
-from .subword_support import SPECIAL, gold_lines
+from .subword_support import SPECIAL, cut_inside_an_akshara, gold_lines
 
 pytest.importorskip("tokenizers")
 
@@ -82,9 +82,23 @@ def test_the_vocabulary_has_131072_ids(real_model: Path) -> None:
 
 def test_chunks_of_the_sentence(real_model: Path) -> None:
     assert subword.chunk(SENTENCE, 8) == ["ମୁଁ ଓଡ଼ିଆ ଭାଷା", "କୁ ଭଲ ପାଏ।"]
-    assert subword.chunk(SENTENCE, 8, overlap=2) == ["ମୁଁ ଓଡ଼ିଆ ଭାଷା", "ଷାକୁ ଭଲ ପାଏ", "ାଏ।"]
+    assert subword.chunk(SENTENCE, 8, overlap=2) == ["ମୁଁ ଓଡ଼ିଆ ଭାଷା", "ଷାକୁ ଭଲ ପାଏ", "ଏ।"]
     assert subword.chunk(SENTENCE, 15) == [SENTENCE]
-    assert subword.chunk(SENTENCE, 1) == SENTENCE_PIECES
+    assert subword.chunk(SENTENCE, 1) == ["ମୁଁ", " ଓ", "ଡ଼ି", "ଆ", " ଭା", "ଷା", "କୁ", " ଭ", "ଲ", " ପା", "ଏ", "।"]
+
+
+def test_a_vowel_sign_stays_with_its_consonant(real_model: Path) -> None:
+    assert subword.chunk("ରାମ ଗଲା।ସୀତା ଆସିଲା।", 8) == ["ରାମ ଗଲା।ସୀତା ଆ", "ସିଲା।"]
+
+
+def test_no_gold_line_is_cut_inside_an_akshara(real_model: Path) -> None:
+    lines = gold_lines()
+    assert len(lines) == 72
+    for line in lines:
+        for size in range(1, 9):
+            chunks = subword.chunk(line, size)
+            assert "".join(chunks) == line
+            assert cut_inside_an_akshara(chunks) == [], (line, size)
 
 
 def test_chunks_of_every_gold_line_join_back(real_model: Path) -> None:
@@ -95,9 +109,7 @@ def test_chunks_of_every_gold_line_join_back(real_model: Path) -> None:
 
 
 def test_chunk_size_counts_tokens_of_the_whole_text(real_model: Path) -> None:
-    for size in (1, 2, 3, 7):
-        chunks = subword.chunk(SENTENCE, size)
-        assert len(chunks) == -(-15 // size)
+    assert [len(subword.chunk(SENTENCE, size)) for size in (1, 2, 3, 7)] == [12, 8, 6, 3]
 
 
 def test_a_rare_character_stays_whole_in_a_chunk(real_model: Path) -> None:
@@ -116,5 +128,5 @@ def test_a_letter_split_between_two_tokens(real_model: Path) -> None:
     text = "ବାଃ! ବହୁତ"
     assert subword.tokenize(text) == ["ବା", "ଃ", "!", " \ufffd", "\ufffd\ufffd", "ହ", "ୁ", "ତ"]
     assert subword.count_tokens(text) == 8
-    assert subword.chunk(text, 1) == ["ବା", "ଃ", "!", " ବ", "ହ", "ୁ", "ତ"]
+    assert subword.chunk(text, 1) == ["ବାଃ", "!", " ବ", "ହୁ", "ତ"]
     assert subword.decode(subword.encode(text)) == text

@@ -8,7 +8,15 @@ import pytest
 
 from openodia import subword
 
-from .subword_support import ascii_texts, random_texts
+from .subword_support import (
+    ODIA_BLOCK,
+    ZERO_WIDTH_JOINERS,
+    ascii_texts,
+    cut_inside_an_akshara,
+    has_an_allowed_cut,
+    random_texts,
+    splits_an_akshara,
+)
 
 pytest.importorskip("tokenizers")
 
@@ -55,7 +63,41 @@ def test_overlap_keeps_a_whole_character(byte_model: Path) -> None:
 def test_chunks_cut_the_nfc_form(byte_model: Path) -> None:
     assert subword.chunk("e\u0301a", 2) == ["\u00e9", "a"]
     assert subword.chunk("\u0b5c", 6) == ["\u0b21\u0b3c"]
-    assert subword.chunk("\u0b5c", 3) == ["\u0b21", "\u0b3c"]
+    assert subword.chunk("\u0b5c", 3) == ["\u0b21\u0b3c"]
+
+
+def test_a_chunk_never_starts_with_a_sign_or_a_joiner(byte_model: Path) -> None:
+    assert subword.chunk("ରାମ ଗଲା।ସୀତା ଆସିଲା।", 1) == ["ରା", "ମ", " ", "ଗ", "ଲା", "।", "ସୀ", "ତା", " ", "ଆ", "ସି", "ଲା", "।"]
+    assert subword.chunk("କିି", 1) == ["କିି"]
+    assert subword.chunk("କ\u200dା", 1) == ["କ\u200dା"]
+    assert subword.chunk("କ\u200cା", 1) == ["କ\u200cା"]
+
+
+def test_a_chunk_never_cuts_a_conjunct(byte_model: Path) -> None:
+    assert subword.chunk("କ୍ଷମା", 1) == ["କ୍ଷ", "ମା"]
+    assert subword.chunk("କ୍\u200dଷ", 1) == ["କ୍\u200dଷ"]
+    assert subword.chunk("କ୍\u200cଷ", 1) == ["କ୍\u200c", "ଷ"]
+    assert subword.chunk("ବିଦ୍ୟୁତ୍ ଆଲୁଅ", 3) == ["ବି", "ଦ୍ୟୁ", "ତ୍", " ", "ଆ", "ଲୁ", "ଅ"]
+
+
+def test_no_pair_of_odia_code_points_is_cut_inside_an_akshara(byte_model: Path) -> None:
+    letters = [*ODIA_BLOCK, *ZERO_WIDTH_JOINERS, "a", " "]
+    for first in letters:
+        for second in letters:
+            for size in (1, 3):
+                text = first + second
+                chunks = subword.chunk(text, size)
+                assert "".join(chunks) == nfc(text)
+                assert cut_inside_an_akshara(chunks) == [], text
+
+
+def test_no_random_text_is_cut_inside_an_akshara(any_model: Path) -> None:
+    for text in random_texts():
+        for size in (1, 2, 3, 5):
+            assert cut_inside_an_akshara(subword.chunk(text, size)) == [], text
+        for size, overlap in ((2, 1), (4, 2), (9, 3)):
+            pieces = subword.chunk(text, size, overlap=overlap)
+            assert [piece for piece in pieces[1:] if splits_an_akshara(" ", piece)] == [], text
 
 
 def test_a_literal_special_token_is_chunked_as_text(byte_model: Path) -> None:
@@ -84,11 +126,11 @@ def test_chunks_with_overlap_start_and_end_the_text(any_model: Path) -> None:
                 assert all(piece in normalized for piece in chunks)
 
 
-def test_a_chunk_has_at_most_max_tokens_unless_one_character_needs_more(byte_model: Path) -> None:
+def test_a_chunk_has_at_most_max_tokens_unless_it_has_no_allowed_cut(byte_model: Path) -> None:
     for text in random_texts():
         for size in (1, 2, 3, 4, 7):
             for piece in subword.chunk(text, size):
-                assert subword.count_tokens(piece) <= size or len(piece) == 1
+                assert subword.count_tokens(piece) <= size or not has_an_allowed_cut(piece)
 
 
 def test_ascii_chunk_count_and_overlap_follow_the_window_arithmetic(byte_model: Path) -> None:

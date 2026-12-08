@@ -3,6 +3,7 @@ import hashlib
 import re
 import tomllib
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -105,3 +106,43 @@ def test_the_page_examples_print_what_the_page_shows(real_model: Path, page: str
     assert len(shown) == {"docs/index.md": 5, "README.md": 1}[page]
     for match in shown:
         assert eval(match["code"], {"subword": subword}) == ast.literal_eval(match["value"])
+
+
+@pytest.mark.parametrize(
+    ("name", "call"),
+    [
+        ("encode", lambda: subword.encode("ab")),
+        ("tokenize", lambda: subword.tokenize("ab")),
+        ("decode", lambda: subword.decode([1])),
+        ("count_tokens", lambda: subword.count_tokens("ab")),
+        ("chunk", lambda: subword.chunk("ab", 1)),
+    ],
+)
+def test_each_docstring_lists_the_hash_error_that_the_function_raises(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, name: str, call: Any
+) -> None:
+    pytest.importorskip("tokenizers")
+    from .subword_support import forget_loaded_models
+
+    damaged = tmp_path / "tokenizer.json"
+    damaged.write_bytes(b"damaged")
+    monkeypatch.setenv(subword.FILE_ENV, str(damaged))
+    forget_loaded_models()
+    with pytest.raises(ValueError, match="has SHA-256"):
+        call()
+    assert "the vocabulary file has the wrong SHA-256" in " ".join((getattr(subword, name).__doc__ or "").split())
+
+
+def test_the_chunk_docstring_lists_the_surrogate_error(byte_model: Path) -> None:
+    with pytest.raises(TypeError):
+        subword.chunk("a\ud800", 2)
+    assert "holds a lone surrogate" in " ".join((subword.chunk.__doc__ or "").split())
+
+
+def test_the_decode_docstring_lists_the_type_errors(byte_model: Path) -> None:
+    bad: Any = None
+    with pytest.raises(TypeError):
+        subword.decode(bad)
+    with pytest.raises(TypeError):
+        subword.decode(["x"])
+    assert "``ids`` is not iterable, or an id is not an int" in " ".join((subword.decode.__doc__ or "").split())
