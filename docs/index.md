@@ -82,6 +82,7 @@ The tools are available in Odia language. [Getting started](getting-started.md) 
 - [x] [Odia spell checker](#odia-spell-checker)
 - [x] [PII detection and masking](#pii-detection-and-masking)
 - [x] [Legacy font conversion](#legacy-fonts)
+- [x] [Subword tokens](#subword-tokens)
 
 
 ### :material-broom: Unicode normalization
@@ -942,6 +943,26 @@ Keys with two readings in AkrutiOriSarala. The first reading is what `to_unicode
 
 - There are few issues in the code an be found [here](https://github.com/soumendrak/openodia/issues).
 - Contributions are highly welcomed. :pray_tone2:
+
+### :material-set-split: Subword tokens
+
+- `openodia.subword` needs a release newer than 0.2.0: `import openodia.subword` fails on 0.2.0. It counts, splits and chunks text with the BrahmicTokenizer-131K vocabulary (Apache License 2.0).
+- It needs the `tokenizers` package. Install it with `pip install "openodia[subword]"`. `import openodia` does not load `tokenizers`.
+- The first call downloads `tokenizer.json` (about 8 MB) at a pinned revision, checks its SHA-256 and keeps it in `~/.cache/openodia/subword`. Set `OPENODIA_SUBWORD_FILE` to a local copy to work offline.
+- Every function converts text to NFC first, so ଡ଼ as `U+0B5C` and as `U+0B21 U+0B3C` gives the same tokens.
+- A count is exact only for a model that uses this tokenizer. A count for a GPT or Claude model is an estimate.
+
+```python
+from openodia import subword
+
+subword.count_tokens("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।")  # 15
+subword.tokenize("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।")[:3]  # ['ମୁଁ', ' ଓ', 'ଡ଼ି']
+subword.decode(subword.encode("ଓଡ଼ିଆ"))  # 'ଓଡ଼ିଆ'
+subword.chunk("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।", 8)  # ['ମୁଁ ଓଡ଼ିଆ ଭାଷା', 'କୁ ଭଲ ପାଏ।']
+subword.count_tokens(["ଓଡ଼ିଆ ଭାଷା", "ମୁଁ ଭଲ ପାଏ"], per_word=True)  # 2.2
+```
+
+See the [Subword tokens API](api/subword.md) for the model file, the license and the paper.
 
 ## Roadmap
 

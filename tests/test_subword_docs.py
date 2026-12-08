@@ -1,0 +1,107 @@
+import ast
+import hashlib
+import re
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from openodia import subword
+
+ROOT = Path(__file__).resolve().parent.parent
+PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+PAGES = ["AGENTS.md", "README.md", "CHANGELOG.md", "docs/llms.txt", "docs/index.md", "docs/api/subword.md"]
+NOTE = "`import openodia.subword` fails on 0.2.0"
+GATE = "`openodia.subword` needs a release newer than 0.2.0"
+INSTALL = 'pip install "openodia[subword]"'
+CARD_QUOTE = (
+    "Apache License 2.0. This work is a derivative of OpenAI's o200k_base tokenizer, released through the "
+    "MIT-licensed [tiktoken](https://github.com/openai/tiktoken) repository; Apache 2.0 is compatible with "
+    "incorporating MIT-licensed material."
+)
+EXAMPLE = re.compile(r"^(?P<code>.+?)  # (?P<value>.+)$")
+
+
+def read(path: str) -> str:
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def pages_that_name_subword() -> list[str]:
+    pages = ["AGENTS.md", "README.md", "CHANGELOG.md", "skills/openodia/SKILL.md"]
+    pages += [path.relative_to(ROOT).as_posix() for path in (ROOT / "docs").rglob("*.md")] + ["docs/llms.txt"]
+    return [page for page in pages if "openodia.subword" in read(page) or "import subword" in read(page)]
+
+
+def test_every_page_that_names_subword_gives_the_version_gate() -> None:
+    named = pages_that_name_subword()
+    assert set(PAGES) <= set(named)
+    for page in named:
+        text = read(page)
+        assert GATE in text, page
+        assert NOTE in text, page
+
+
+def test_the_extra_needs_tokenizers_and_nothing_else() -> None:
+    assert PROJECT["optional-dependencies"]["subword"] == ["tokenizers>=0.21"]
+    assert PROJECT["dependencies"] == ["Faker>=13.4.0", "deep-translator>=1.11.4", "rich>=12.2.0"]
+    assert "transformers" not in read("pyproject.toml")
+
+
+def test_the_pages_give_the_install_command() -> None:
+    for page in ("README.md", "docs/index.md", "docs/api/subword.md", "AGENTS.md", "docs/llms.txt"):
+        assert INSTALL in read(page), page
+    assert INSTALL in (subword.__doc__ or "")
+
+
+def test_the_api_page_pins_the_model_file() -> None:
+    text = read("docs/api/subword.md")
+    assert f"revision `{subword._REVISION}`" in text
+    assert f"SHA-256 must be `{subword._SHA256}`" in text
+    assert "https://huggingface.co/theschoolofai/BrahmicTokenizer-131K" in text
+    assert "https://arxiv.org/abs/2605.29379" in text
+    assert "OPENODIA_SUBWORD_FILE" in text
+    assert "The wheel does not contain the file." in text
+
+
+def test_the_api_page_quotes_the_model_card_license() -> None:
+    quote = "> " + CARD_QUOTE
+    assert quote in read("docs/api/subword.md")
+    assert "Apache License 2.0" in read("docs/api/subword.md")
+    assert "Apache License 2.0" in read("README.md")
+    assert "Apache License 2.0" in read("docs/llms.txt").replace("(Apache 2.0)", "Apache License 2.0")
+
+
+def test_the_pages_say_counts_match_only_this_tokenizer() -> None:
+    api = read("docs/api/subword.md")
+    assert (
+        "A token count is exact only for a model that uses this tokenizer. A count for a GPT or Claude model is an estimate."
+        in api
+    )
+    assert "A count for a GPT or Claude model is an estimate." in read("docs/index.md")
+    assert "exact only for a model that uses this tokenizer" in read("README.md")
+    assert "exact only for a model that uses this tokenizer" in read("AGENTS.md")
+    assert "Counts match only models that use this tokenizer" in read("docs/llms.txt")
+    assert "Token counts match only models that use this tokenizer" in (subword.__doc__ or "").replace("\n", " ")
+
+
+def test_the_llms_file_links_the_api_page() -> None:
+    assert "https://openodia.soumendrak.com/api/subword/" in read("docs/llms.txt")
+
+
+def test_no_vocabulary_file_is_inside_the_package() -> None:
+    files = [path for path in (ROOT / "openodia").rglob("*") if path.is_file()]
+    assert len(files) > 50
+    assert [path for path in files if path.name == "tokenizer.json"] == []
+    big = [path for path in files if path.stat().st_size >= 1_000_000]
+    assert big
+    assert [path for path in big if hashlib.sha256(path.read_bytes()).hexdigest() == subword._SHA256] == []
+
+
+@pytest.mark.network
+@pytest.mark.parametrize("page", ["docs/index.md", "README.md"])
+def test_the_page_examples_print_what_the_page_shows(real_model: Path, page: str) -> None:
+    block = next(re.finditer(r"```python\n(from openodia import subword\n.*?)```", read(page), re.DOTALL)).group(1)
+    shown = [match for line in block.splitlines() if (match := EXAMPLE.match(line))]
+    assert len(shown) == {"docs/index.md": 5, "README.md": 1}[page]
+    for match in shown:
+        assert eval(match["code"], {"subword": subword}) == ast.literal_eval(match["value"])

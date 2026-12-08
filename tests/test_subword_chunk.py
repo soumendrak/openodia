@@ -1,0 +1,155 @@
+import math
+import re
+import unicodedata
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from openodia import subword
+
+from .subword_support import ascii_texts, random_texts
+
+pytest.importorskip("tokenizers")
+
+
+def nfc(text: str) -> str:
+    return unicodedata.normalize("NFC", text)
+
+
+def test_chunks_of_ascii_text(byte_model: Path) -> None:
+    assert subword.chunk("abcdef", 2) == ["ab", "cd", "ef"]
+    assert subword.chunk("abcdef", 4) == ["abcd", "ef"]
+    assert subword.chunk("abcdef", 5) == ["abcde", "f"]
+    assert subword.chunk("abcdef", 6) == ["abcdef"]
+    assert subword.chunk("abcdef", 100) == ["abcdef"]
+    assert subword.chunk("abcdef", 1) == list("abcdef")
+
+
+def test_empty_text_has_no_chunk(byte_model: Path) -> None:
+    assert subword.chunk("", 3) == []
+
+
+def test_overlap_repeats_tokens_in_the_next_chunk(byte_model: Path) -> None:
+    assert subword.chunk("abcdef", 2, overlap=1) == ["ab", "bc", "cd", "de", "ef"]
+    assert subword.chunk("abcdef", 4, overlap=2) == ["abcd", "cdef"]
+    assert subword.chunk("abcdefg", 4, overlap=2) == ["abcd", "cdef", "efg"]
+    assert subword.chunk("abcdef", 3, overlap=2) == ["abc", "bcd", "cde", "def"]
+    assert subword.chunk("abcdef", 3, overlap=0) == subword.chunk("abcdef", 3)
+
+
+def test_a_chunk_never_cuts_a_character(byte_model: Path) -> None:
+    assert subword.chunk("ଓଡ", 2) == ["ଓ", "ଡ"]
+    assert subword.chunk("ଓଡ", 3) == ["ଓ", "ଡ"]
+    assert subword.chunk("ଓଡ", 5) == ["ଓ", "ଡ"]
+    assert subword.chunk("ଓଡ", 6) == ["ଓଡ"]
+    assert subword.chunk("aଓb", 3) == ["a", "ଓ", "b"]
+    assert subword.chunk("aଓb", 4) == ["aଓ", "b"]
+
+
+def test_overlap_keeps_a_whole_character(byte_model: Path) -> None:
+    assert subword.chunk("ଓଡ", 4, overlap=3) == ["ଓ", "ଡ"]
+    assert subword.chunk("aଓbc", 4, overlap=3) == ["aଓ", "ଓb", "bc"]
+
+
+def test_chunks_cut_the_nfc_form(byte_model: Path) -> None:
+    assert subword.chunk("e\u0301a", 2) == ["\u00e9", "a"]
+    assert subword.chunk("\u0b5c", 6) == ["\u0b21\u0b3c"]
+    assert subword.chunk("\u0b5c", 3) == ["\u0b21", "\u0b3c"]
+
+
+def test_a_literal_special_token_is_chunked_as_text(byte_model: Path) -> None:
+    assert subword.chunk("<|end_of_text|>", 5) == ["<|end", "_of_t", "ext|>"]
+
+
+def test_chunks_join_to_the_nfc_text_for_every_model(any_model: Path) -> None:
+    texts = random_texts()
+    assert len(texts) == 300
+    for text in texts:
+        for size in (1, 2, 3, 5, 9):
+            chunks = subword.chunk(text, size)
+            assert "".join(chunks) == nfc(text)
+            assert all(chunks)
+
+
+def test_chunks_with_overlap_start_and_end_the_text(any_model: Path) -> None:
+    for text in random_texts():
+        normalized = nfc(text)
+        for size, overlap in ((2, 1), (4, 2), (5, 4), (9, 3)):
+            chunks = subword.chunk(text, size, overlap=overlap)
+            assert bool(chunks) == bool(normalized)
+            if chunks:
+                assert normalized.startswith(chunks[0])
+                assert normalized.endswith(chunks[-1])
+                assert all(piece in normalized for piece in chunks)
+
+
+def test_a_chunk_has_at_most_max_tokens_unless_one_character_needs_more(byte_model: Path) -> None:
+    for text in random_texts():
+        for size in (1, 2, 3, 4, 7):
+            for piece in subword.chunk(text, size):
+                assert subword.count_tokens(piece) <= size or len(piece) == 1
+
+
+def test_ascii_chunk_count_and_overlap_follow_the_window_arithmetic(byte_model: Path) -> None:
+    texts = ascii_texts()
+    assert len(texts) == 120
+    for text in texts:
+        for size in (2, 3, 5, 8):
+            for overlap in range(size):
+                chunks = subword.chunk(text, size, overlap=overlap)
+                tokens = len(text)
+                expected = 1 if tokens <= size else math.ceil((tokens - size) / (size - overlap)) + 1
+                assert len(chunks) == expected
+                assert all(len(piece) <= size for piece in chunks)
+                assert all(len(piece) == size for piece in chunks[:-1])
+                for before, after in zip(chunks, chunks[1:], strict=False):
+                    assert before[len(before) - overlap :] == after[:overlap]
+
+
+@pytest.mark.parametrize(
+    ("max_tokens", "overlap", "message"),
+    [
+        (0, 0, "max_tokens must be at least 1; got 0"),
+        (-3, 0, "max_tokens must be at least 1; got -3"),
+        (3, 3, "overlap must be from 0 to 2; got 3"),
+        (3, 9, "overlap must be from 0 to 2; got 9"),
+        (3, -1, "overlap must be from 0 to 2; got -1"),
+        (1, 1, "overlap must be from 0 to 0; got 1"),
+        (0, 5, "max_tokens must be at least 1; got 0"),
+    ],
+)
+def test_bad_sizes_are_refused_before_the_model_is_read(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, max_tokens: int, overlap: int, message: str
+) -> None:
+    monkeypatch.setenv(subword.FILE_ENV, str(tmp_path / "missing.json"))
+    with pytest.raises(ValueError, match=re.escape(message) + "$"):
+        subword.chunk("ab", max_tokens, overlap=overlap)
+
+
+@pytest.mark.parametrize("bad", [2.0, "3", None, True, False])
+def test_sizes_must_be_ints(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, bad: Any) -> None:
+    monkeypatch.setenv(subword.FILE_ENV, str(tmp_path / "missing.json"))
+    with pytest.raises(TypeError, match=re.escape(f"max_tokens must be an int; got {bad!r}")):
+        subword.chunk("ab", bad)
+    with pytest.raises(TypeError, match=re.escape(f"overlap must be an int; got {bad!r}")):
+        subword.chunk("ab", 3, overlap=bad)
+
+
+def test_the_size_is_checked_before_the_overlap(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv(subword.FILE_ENV, str(tmp_path / "missing.json"))
+    bad: Any = "x"
+    with pytest.raises(TypeError, match="max_tokens must be an int"):
+        subword.chunk("ab", bad, overlap=bad)
+
+
+def test_overlap_is_keyword_only(byte_model: Path) -> None:
+    chunk: Any = subword.chunk
+    with pytest.raises(TypeError):
+        chunk("abc", 2, 1)
+
+
+def test_the_boundary_sizes_work(byte_model: Path) -> None:
+    assert subword.chunk("ab", 1) == ["a", "b"]
+    assert subword.chunk("ab", 2, overlap=1) == ["ab"]
+    assert subword.chunk("abc", 2, overlap=1) == ["ab", "bc"]
