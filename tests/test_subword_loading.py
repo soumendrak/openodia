@@ -568,8 +568,9 @@ def test_the_file_is_read_once_for_the_hash_and_the_tokenizer(
         lambda: subword.decode([1]),
         lambda: subword.count_tokens("ab"),
         lambda: subword.count_tokens(["ab"], per_word=True),
+        lambda: subword.chunk("ab", 1),
     ],
-    ids=["encode", "tokenize", "decode", "count_tokens", "count_tokens_per_word"],
+    ids=["encode", "tokenize", "decode", "count_tokens", "count_tokens_per_word", "chunk"],
 )
 def test_without_the_tokenizers_package_the_error_names_the_install_command(
     server: ModelServer, monkeypatch: pytest.MonkeyPatch, call: Any
