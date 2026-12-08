@@ -19,6 +19,17 @@ of ``text``. A literal ``<|end_of_text|>`` in the text is plain text, not a spec
 
 Token counts match only models that use this tokenizer. For GPT or Claude models they
 are estimates.
+
+Examples:
+    >>> from openodia import subword
+    >>> subword.count_tokens("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।")
+    15
+    >>> subword.tokenize("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।")[:3]
+    ['ମୁଁ', ' ଓ', 'ଡ଼ି']
+    >>> subword.decode(subword.encode("ଓଡ଼ିଆ"))
+    'ଓଡ଼ିଆ'
+    >>> subword.chunk("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।", 8)
+    ['ମୁଁ ଓଡ଼ିଆ ଭାଷା', 'କୁ ଭଲ ପାଏ।']
 """
 
 from __future__ import annotations
