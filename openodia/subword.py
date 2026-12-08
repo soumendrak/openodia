@@ -1,4 +1,4 @@
-"""Count and split text with the BrahmicTokenizer-131K subword vocabulary.
+"""Count, split and chunk text with the BrahmicTokenizer-131K subword vocabulary.
 
 This module needs a release newer than 0.2.0: ``import openodia.subword`` fails on 0.2.0.
 It needs the ``tokenizers`` package: ``pip install "openodia[subword]"``.
@@ -26,6 +26,7 @@ from __future__ import annotations
 import hashlib
 import os
 import unicodedata
+from bisect import bisect_left, bisect_right
 from collections.abc import Iterable
 from functools import cache
 from pathlib import Path
@@ -40,8 +41,11 @@ _URL = f"https://huggingface.co/theschoolofai/BrahmicTokenizer-131K/resolve/{_RE
 _SHA256 = "01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff"
 _TIMEOUT_SECONDS = 60
 _INSTALL = 'pip install "openodia[subword]"'
+_ZWJ = "\u200d"
+_JOINERS = "\u200c\u200d"
+_VIRAMA_CLASS = 9
 
-__all__ = ["FILE_ENV", "count_tokens", "decode", "encode", "tokenize"]
+__all__ = ["FILE_ENV", "chunk", "count_tokens", "decode", "encode", "tokenize"]
 
 
 def _cache_file() -> Path:
@@ -183,3 +187,60 @@ def count_tokens(text: str | list[str], *, per_word: bool = False) -> int | floa
         return tokens
     words = sum(len(item.split()) for item in items)
     return tokens / words if words else 0.0
+
+
+def _starts_an_akshara(text: str, index: int) -> bool:
+    previous, current = text[index - 1], text[index]
+    if unicodedata.category(current).startswith("M") or current in _JOINERS:
+        return False
+    return previous != _ZWJ and not (
+        unicodedata.combining(previous) == _VIRAMA_CLASS and unicodedata.category(current) == "Lo"
+    )
+
+
+def _whole_number(name: str, value: int) -> None:
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise TypeError(f"{name} must be an int; got {value!r}")
+
+
+def chunk(text: str, max_tokens: int, *, overlap: int = 0) -> list[str]:
+    """Split the NFC form of ``text`` into chunks of at most ``max_tokens`` tokens.
+
+    Chunks are cut between tokens of the encoding of the whole text, never inside an
+    akshara. No chunk after the first starts with a combining mark, ZWJ or ZWNJ. No cut
+    falls after a ZWJ, or between a virama (any character with combining class 9, in any
+    script) and a letter of Unicode category Lo. A cut after a virama is allowed before a
+    space, a digit or a Latin letter. A chunk can hold more than ``max_tokens`` tokens
+    only when no such cut falls within ``max_tokens`` tokens of its start. Neighbouring
+    chunks share up to ``overlap`` tokens. With ``overlap=0``, joining the chunks gives
+    back the NFC form of ``text``. Token counts come from the encoding of the whole text.
+    A chunk is not encoded again.
+
+    Raises:
+        TypeError: ``max_tokens`` or ``overlap`` is not an int, or ``text`` is not a str,
+            or ``text`` holds a lone surrogate.
+        ValueError: ``max_tokens`` is below 1, or ``overlap`` is below 0 or not below
+            ``max_tokens``, or the vocabulary file has the wrong SHA-256.
+        ImportError: the ``tokenizers`` package is not installed.
+        OSError: the vocabulary file cannot be read or downloaded.
+    """
+    _whole_number("max_tokens", max_tokens)
+    _whole_number("overlap", overlap)
+    if max_tokens < 1:
+        raise ValueError(f"max_tokens must be at least 1; got {max_tokens}")
+    if not 0 <= overlap < max_tokens:
+        raise ValueError(f"overlap must be from 0 to {max_tokens - 1}; got {overlap}")
+    normalized, encoding = _encode(text)
+    spans = encoding.offsets
+    cuts = [
+        *(i for i in range(1, len(spans)) if spans[i - 1][1] <= spans[i][0] and _starts_an_akshara(normalized, spans[i][0])),
+        len(spans),
+    ]
+    chunks: list[str] = []
+    start = 0
+    while start < len(spans):
+        after_start = bisect_right(cuts, start)
+        end = cuts[max(bisect_right(cuts, start + max_tokens) - 1, after_start)]
+        chunks.append(normalized[spans[start][0] : spans[end - 1][1]])
+        start = cuts[max(bisect_left(cuts, end - overlap), after_start)] if end < len(spans) else end
+    return chunks
