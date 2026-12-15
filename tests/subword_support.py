@@ -1,14 +1,29 @@
 import hashlib
+import json
+import random
 from pathlib import Path
 
 import pytest
 
 from openodia import subword
 
+FIXTURES = Path(__file__).parent / "fixtures"
 TRAINING_TEXT = (
     "ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ। ଓଡ଼ିଶା ଭାରତର ଏକ ରାଜ୍ୟ। ଏହାର ରାଜଧାନୀ ଭୁବନେଶ୍ୱର। Odia is a classical language of India. ab abc abcd cd cde def "
 ) * 40
 SPECIAL = "<|end_of_text|>"
+
+
+def gold_lines() -> list[str]:
+    cases = json.loads((FIXTURES / "gold_sentences.json").read_text(encoding="utf-8"))
+    return [line for case in cases for line in case["text"].splitlines() if line.strip()]
+
+
+def random_texts(count: int = 300) -> list[str]:
+    generator = random.Random(20261208)
+    pieces = list("abc XYZ12\n\t,.<>|") + [chr(code) for code in range(0x0B01, 0x0B77)]
+    pieces += ["é", "\u0301", "😀", "🫠", "𠀀", SPECIAL, "\r\n", "\u0b21\u0b3c", "\u0b5c"]
+    return ["".join(generator.choice(pieces) for _ in range(generator.randint(0, 30))) for _ in range(count)]
 
 
 def byte_model_json(*, merges: bool, wrapped: bool = False) -> str:
