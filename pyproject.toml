@@ -32,6 +32,9 @@ dependencies = [
 cache = [
     "diskcache>=5.0.0",
 ]
+subword = [
+    "tokenizers>=0.21",
+]
 docs = [
     "mkdocs>=1.2.2",
     "mkdocs-git-revision-date-localized-plugin>=0.10.0",
