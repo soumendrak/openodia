@@ -1,3 +1,8 @@
+import hashlib
+from pathlib import Path
+
+import pytest
+
 from openodia import subword
 
 TRAINING_TEXT = (
@@ -24,6 +29,16 @@ def byte_model_json(*, merges: bool, wrapped: bool = False) -> str:
             single=f"{SPECIAL} $A {SPECIAL}", special_tokens=[(SPECIAL, special_id)]
         )
     return tokenizer.to_str()
+
+
+def install_model(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, text: str) -> Path:
+    path = tmp_path / "model" / "tokenizer.json"
+    path.parent.mkdir()
+    data = text.encode("utf-8")
+    path.write_bytes(data)
+    monkeypatch.setenv(subword.FILE_ENV, str(path))
+    monkeypatch.setattr(subword, "_SHA256", hashlib.sha256(data).hexdigest())
+    return path
 
 
 def forget_loaded_models() -> None:

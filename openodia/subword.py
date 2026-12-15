@@ -7,8 +7,11 @@ The vocabulary is a byte-level BPE tokenizer with 131,072 tokens. Its authors re
 it under the Apache License 2.0. The first call downloads ``tokenizer.json`` (about
 8 MB) from Hugging Face at a pinned revision, checks its SHA-256 and keeps it in
 ``$XDG_CACHE_HOME/openodia/subword``. When ``XDG_CACHE_HOME`` is not set or is not an
-absolute path, the folder is ``~/.cache/openodia/subword``. A file with another SHA-256
-raises ``ValueError``.
+absolute path, the folder is ``~/.cache/openodia/subword``. Set ``OPENODIA_SUBWORD_FILE``
+to a local copy of the same file to work offline. The module uses the value of
+``XDG_CACHE_HOME`` and of ``OPENODIA_SUBWORD_FILE`` as written. It does not strip spaces,
+and it does not expand ``~``, ``$HOME`` or ``${HOME}``. A file with another SHA-256 raises
+``ValueError``.
 
 Token counts match only models that use this tokenizer. For GPT or Claude models they
 are estimates.
@@ -25,12 +28,13 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from tokenizers import Tokenizer
 
+FILE_ENV = "OPENODIA_SUBWORD_FILE"
 _REVISION = "93df154cbc9dbf038a222c010d9b43906a8a72c3"
 _URL = f"https://huggingface.co/theschoolofai/BrahmicTokenizer-131K/resolve/{_REVISION}/tokenizer.json"
 _SHA256 = "01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff"
 _INSTALL = 'pip install "openodia[subword]"'
 
-__all__ = ["count_tokens", "encode"]
+__all__ = ["FILE_ENV", "count_tokens", "encode"]
 
 
 def _cache_file() -> Path:
@@ -57,6 +61,9 @@ def _download(path: Path) -> None:
 
 
 def _model_path() -> Path:
+    override = os.environ.get(FILE_ENV)
+    if override:
+        return Path(override)
     path = _cache_file()
     if not path.exists():
         _download(path)
