@@ -1278,6 +1278,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/subword/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subword tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1520,6 +1548,7 @@
 <p>Released and unreleased changes. The text below is <code>CHANGELOG.md</code> from the repository. The newest section is Unreleased.</p>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>Add <code>openodia.subword</code> and the extra <code>openodia[subword]</code> (<code>tokenizers&gt;=0.21</code>): <code>tokenize</code>, <code>encode</code>, <code>decode</code>, <code>count_tokens</code> (with <code>per_word=True</code> for tokens per whitespace-separated word) and <code>chunk</code> (<code>max_tokens</code>, <code>overlap</code>) with the BrahmicTokenizer-131K vocabulary (Apache License 2.0, <a href="https://arxiv.org/abs/2605.29379">paper</a>). <code>tokenizer.json</code> is downloaded on first use at a pinned revision, checked against a pinned SHA-256 and kept in <code>$XDG_CACHE_HOME/openodia/subword</code>. When <code>XDG_CACHE_HOME</code> is not set or is not an absolute path, the folder is <code>~/.cache/openodia/subword</code>. Set <code>OPENODIA_SUBWORD_FILE</code> to use a local copy offline. The module uses the value of <code>XDG_CACHE_HOME</code> and of <code>OPENODIA_SUBWORD_FILE</code> as written. It does not strip spaces, and it does not expand <code>~</code>, <code>$HOME</code> or <code>${HOME}</code>. Every function converts text to NFC, so ଡ଼ as <code>U+0B5C</code> and as <code>U+0B21 U+0B3C</code> gives the same tokens, and a literal <code>&lt;|end_of_text|&gt;</code> is plain text. <code>import openodia</code> does not load <code>tokenizers</code>. <code>openodia.subword</code> needs a release newer than 0.2.0: <code>import openodia.subword</code> fails on 0.2.0.</li>
 <li><code>roman.type_odia</code> types Roman Odia into Odia script offline (<code>namaskara</code> gives <code>ନମସ୍କାର</code>). Whitespace and punctuation stay put. <code>candidates=True</code> returns up to eight full strings, best first, ranked by how often each glossary word occurs. Letters with no Hunterian spelling (<code>c</code>, <code>f</code>, <code>q</code>, <code>x</code>, <code>z</code>) are read as Odia consonants, and a glossary token that is not a well-formed syllable is not offered. This is typing, separate from <code>openodia.phonetic</code> matching. <code>roman.type_odia</code> needs a release newer than 0.2.0: it raises <code>AttributeError</code> on 0.2.0.</li>
 <li>Add <code>openodia.spell</code> (<code>is_correct</code>, <code>suggest</code>, <code>correct_text</code>) and <code>openodia spell</code> to check an Odia word, suggest dictionary corrections, and correct text in place. Suggestions use akshara edit distance up to 2 against the offline dictionary, ranked by akshara distance, then, at the same akshara distance, by letter distance weighed against how often the word appears there (each letter closer counts as much as appearing about 3.2 times as often, and an akshara replaced by one that differs in more than one part, or that has a different number of consonants (<code>ସ</code> by <code>ସ୍ୱ</code>), counts as much as appearing about 34 times less often than a one-part change), so <code>spell.suggest</code>, <code>spell.correct_text</code> and <code>openodia spell</code> output pick <code>ବିଚ୍ଛେଦ</code> for <code>ବୀଚ୍ଛେଦ</code> and <code>ସ୍ୱିଗଲିଙ୍ଗ୍</code> for <code>ଶ୍ୱିଗଲିଙ୍ଗ୍</code>; <code>spell.is_correct</code> and <code>openodia spell --check</code> are unchanged by this ranking. Whitespace, punctuation, digits and non-Odia text stay as written, and a word with no candidate within distance 2 is left as written. It needs a release newer than 0.2.0: <code>openodia spell</code> exits 2 on 0.2.0, and <code>import openodia.spell</code> fails on 0.2.0.</li>
 <li><code>pii.detect</code> and <code>pii.mask</code>: Text that is not in NFC is also searched in its NFC form, and each match is mapped back to offsets in the text you passed, so a PAN followed by a decomposed accented letter is found. In text that is not in NFC, a match found in the NFC form whose last letter carries 32 or more combining marks also covers those marks.</li>
@@ -1594,7 +1623,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 15, 2026 22:10:18 UTC"><span class="timeago" datetime="2026-12-15T22:10:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 15, 2026 22:10:18 UTC">2026-12-15</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 15, 2026 22:10:45 UTC"><span class="timeago" datetime="2026-12-15T22:10:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 15, 2026 22:10:45 UTC">2026-12-15</span>
   </span>
 
     
