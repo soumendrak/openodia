@@ -1,8 +1,13 @@
+import errno
 import hashlib
 import http.server
+import os
 import re
 import sys
+import tempfile
 import threading
+import urllib.error
+import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -181,6 +186,81 @@ def test_a_trailing_space_in_an_absolute_xdg_cache_home_is_part_of_the_folder_na
     assert not (tmp_path / "abs").exists()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX symbolic link and POSIX handling of ..")
+def test_a_dotdot_after_a_symbolic_link_in_xdg_cache_home_keeps_the_file_where_the_kernel_resolves_it(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    (tmp_path / "real" / "sub").mkdir(parents=True)
+    (tmp_path / "link").symlink_to(tmp_path / "real" / "sub")
+    monkeypatch.setenv("XDG_CACHE_HOME", f"{tmp_path / 'link'}/../cache")
+    assert subword.count_tokens("ab") == 2
+    kept = tmp_path / "real" / "cache" / "openodia" / "subword" / REVISION / "tokenizer.json"
+    assert kept.read_bytes() == server.body
+    assert not (tmp_path / "cache").exists()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX lets mkdir make a missing folder before ..")
+def test_a_missing_folder_before_dotdot_in_xdg_cache_home_is_made_before_the_download(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_CACHE_HOME", f"{tmp_path / 'missing'}/../cache")
+    assert subword.count_tokens("ab") == 2
+    kept = tmp_path / "cache" / "openodia" / "subword" / REVISION / "tokenizer.json"
+    assert kept.read_bytes() == server.body
+    forget_loaded_models()
+    assert subword.count_tokens("ab") == 2
+    assert server.hits == 1
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX symbolic link")
+@pytest.mark.parametrize(
+    ("folders", "depth"),
+    [
+        pytest.param((), 0, id="cache-root"),
+        pytest.param(("openodia",), 1, id="openodia"),
+        pytest.param(("openodia", "subword"), 2, id="subword"),
+        pytest.param(("openodia", "subword", REVISION), 3, id="version"),
+    ],
+)
+def test_a_symbolic_link_at_each_cache_folder_keeps_the_file_in_the_link_target(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, folders: tuple[str, ...], depth: int
+) -> None:
+    link = (tmp_path / "cache").joinpath(*folders)
+    link.parent.mkdir(parents=True, exist_ok=True)
+    store = tmp_path / "store"
+    store.mkdir()
+    link.symlink_to(store, target_is_directory=True)
+    assert subword.count_tokens("ab") == 2
+    kept = store.joinpath(*("openodia", "subword", REVISION, "tokenizer.json")[depth:])
+    assert kept.read_bytes() == server.body
+    assert link.is_symlink()
+    forget_loaded_models()
+    assert subword.count_tokens("ab") == 2
+    assert server.hits == 1
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX symbolic link")
+def test_a_dangling_symbolic_link_at_the_cache_file_is_replaced_by_the_download(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    target = cached_file(tmp_path)
+    target.parent.mkdir(parents=True)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    target.symlink_to(elsewhere / "missing.json")
+    assert subword.count_tokens("ab") == 2
+    assert not target.is_symlink()
+    assert target.read_bytes() == server.body
+    assert list(elsewhere.iterdir()) == []
+    forget_loaded_models()
+    assert subword.count_tokens("ab") == 2
+    assert server.hits == 1
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="only Windows reads a rooted path without a drive as relative")
 @pytest.mark.parametrize("value", ["/cache", "/:/"])
 def test_a_rooted_xdg_cache_home_without_a_drive_is_ignored_on_windows(
@@ -199,6 +279,26 @@ def test_an_absolute_xdg_cache_home_is_used(server: ModelServer, monkeypatch: py
     subword.count_tokens("ab")
     assert cached_file(tmp_path).read_bytes() == server.body
     assert not (tmp_path / "home").exists()
+
+
+def test_the_download_works_when_the_temp_folder_is_on_another_file_system(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    real = os.replace
+
+    def same_file_system_only(source: Any, target: Any) -> None:
+        if Path(source).parent != Path(target).parent:
+            raise OSError(errno.EXDEV, "Invalid cross-device link", str(source))
+        real(source, target)
+
+    other = tmp_path / "other-file-system"
+    other.mkdir()
+    monkeypatch.setattr(os, "replace", same_file_system_only)
+    monkeypatch.setenv("TMPDIR", str(other))
+    monkeypatch.setattr(tempfile, "tempdir", str(other))
+    assert subword.count_tokens("ab") == 2
+    assert cached_file(tmp_path).read_bytes() == server.body
+    assert list(other.iterdir()) == []
 
 
 def test_the_tokenizer_is_built_from_the_bytes_that_were_hashed(
@@ -240,11 +340,80 @@ def test_a_kept_file_with_another_hash_is_refused_and_not_replaced(server: Model
     assert cached_file(tmp_path).read_bytes() == b"damaged"
 
 
+def test_a_missing_page_is_an_os_error_that_names_the_url_and_the_variable(server: ModelServer, tmp_path: Path) -> None:
+    server.mode = "missing"
+    with pytest.raises(OSError) as error:
+        subword.count_tokens("ab")
+    pattern = (
+        re.escape(f"cannot download {server.url}: ")
+        + r"HTTP Error 404: [A-Za-z ]+"
+        + re.escape(f". Set {subword.FILE_ENV} to a local copy of tokenizer.json.")
+    )
+    assert re.fullmatch(pattern, str(error.value))
+    assert isinstance(error.value.__cause__, urllib.error.HTTPError)
+    assert error.value.__cause__.code == 404
+    assert not (tmp_path / "cache").exists()
+
+
+def test_a_cut_download_is_an_os_error_and_is_not_kept(server: ModelServer, tmp_path: Path) -> None:
+    server.mode = "short"
+    with pytest.raises(OSError, match="cannot download"):
+        subword.count_tokens("ab")
+    assert not (tmp_path / "cache").exists()
+
+
+def test_an_unreachable_server_is_an_os_error(server: ModelServer, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(subword, "_URL", "http://127.0.0.1:9/tokenizer.json")
+    with pytest.raises(OSError, match="cannot download http://127.0.0.1:9/tokenizer.json"):
+        subword.count_tokens("ab")
+
+
+def test_the_download_has_a_time_limit(server: ModelServer, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[Any] = []
+    real = urllib.request.urlopen
+
+    def spy(url: str, *args: Any, **kwargs: Any) -> Any:
+        seen.append(kwargs.get("timeout"))
+        return real(url, *args, **kwargs)
+
+    monkeypatch.setattr(urllib.request, "urlopen", spy)
+    subword.count_tokens("ab")
+    assert len(seen) == 1
+    assert isinstance(seen[0], int | float)
+    assert seen[0] == 60
+
+
+def test_the_temporary_file_of_a_download_has_the_part_suffix(
+    server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen: list[str] = []
+    real = tempfile.mkstemp
+
+    def spy(*args: Any, **kwargs: Any) -> Any:
+        result = real(*args, **kwargs)
+        seen.append(Path(result[1]).suffix)
+        return result
+
+    monkeypatch.setattr(tempfile, "mkstemp", spy)
+    assert subword.count_tokens("ab") == 2
+    assert seen == [".part"]
+
+
 def test_a_folder_at_the_cache_path_is_an_error_and_starts_no_download(server: ModelServer, tmp_path: Path) -> None:
     cached_file(tmp_path).mkdir(parents=True)
     with pytest.raises(OSError):
         subword.count_tokens("ab")
     assert server.hits == 0
+
+
+def test_a_failed_write_leaves_no_file(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def refuse(source: Any, target: Any) -> None:
+        raise PermissionError("no write")
+
+    monkeypatch.setattr(os, "replace", refuse)
+    with pytest.raises(PermissionError):
+        subword.count_tokens("ab")
+    assert list((tmp_path / "cache").rglob("*.*")) == []
 
 
 def test_the_variable_points_to_a_local_file(server: ModelServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

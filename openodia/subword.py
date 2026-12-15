@@ -32,6 +32,7 @@ FILE_ENV = "OPENODIA_SUBWORD_FILE"
 _REVISION = "93df154cbc9dbf038a222c010d9b43906a8a72c3"
 _URL = f"https://huggingface.co/theschoolofai/BrahmicTokenizer-131K/resolve/{_REVISION}/tokenizer.json"
 _SHA256 = "01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff"
+_TIMEOUT_SECONDS = 60
 _INSTALL = 'pip install "openodia[subword]"'
 
 __all__ = ["FILE_ENV", "count_tokens", "encode"]
@@ -51,13 +52,26 @@ def _verified(data: bytes, source: str) -> bytes:
 
 
 def _download(path: Path) -> None:
+    import tempfile
+    from http.client import HTTPException
     from urllib.request import urlopen
 
-    with urlopen(_URL) as response:
-        data = response.read()
+    try:
+        with urlopen(_URL, timeout=_TIMEOUT_SECONDS) as response:
+            data = response.read()
+    except (OSError, HTTPException) as error:
+        raise OSError(f"cannot download {_URL}: {error}. Set {FILE_ENV} to a local copy of tokenizer.json.") from error
     _verified(data, _URL)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    folder = Path(os.path.realpath(path.parent))
+    descriptor, name = tempfile.mkstemp(dir=folder, suffix=".part")
+    partial = Path(name)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(data)
+        os.replace(partial, folder / path.name)
+    finally:
+        partial.unlink(missing_ok=True)
 
 
 def _model_path() -> Path:
