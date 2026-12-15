@@ -23,6 +23,7 @@ from . import phonetic
 from . import spell
 from . import syllable
 from . import sandhi
+from . import subword
 from .segment import sentences
 from .stats import FreqDist, collocations, cooccurrence, ngrams
 from .stopwords import Stopwords
@@ -52,6 +53,7 @@ __all__ = [
     "spell",
     "STOPWORDS",
     "Stopwords",
+    "subword",
     "syllable",
     "translate_batch",
     "ud",

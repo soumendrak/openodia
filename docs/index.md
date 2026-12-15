@@ -82,6 +82,7 @@ The tools are available in Odia language. [Getting started](getting-started.md) 
 - [x] [Odia spell checker](#odia-spell-checker)
 - [x] [PII detection and masking](#pii-detection-and-masking)
 - [x] [Legacy font conversion](#legacy-fonts)
+- [x] [Subword tokens](#subword-tokens)
 
 
 ### :material-broom: Unicode normalization
@@ -937,6 +938,26 @@ Keys with two readings in AkrutiOriSarala. The first reading is what `to_unicode
 | `˜` (byte 0x98) | unchanged | ୍ତ |
 | `·` (byte 0xB7) | unchanged | ଟ୍ଭ |
 | `ÿ` (byte 0xFF) | unchanged | ଼ |
+
+### :material-set-split: Subword tokens
+
+- `openodia.subword` needs a release newer than 0.2.0: `import openodia.subword` fails on 0.2.0. It counts, splits and chunks text with the BrahmicTokenizer-131K vocabulary (Apache License 2.0).
+- It needs the `tokenizers` package. Install it with `pip install "openodia[subword]"`. `import openodia` does not load `tokenizers`.
+- The first call downloads `tokenizer.json` (about 8 MB) at a pinned revision, checks its SHA-256 and keeps it in `$XDG_CACHE_HOME/openodia/subword`. When `XDG_CACHE_HOME` is not set or is not an absolute path, the folder is `~/.cache/openodia/subword`. Set `OPENODIA_SUBWORD_FILE` to a local copy to work offline. The module uses the value of `XDG_CACHE_HOME` and of `OPENODIA_SUBWORD_FILE` as written. It does not strip spaces, and it does not expand `~`, `$HOME` or `${HOME}`.
+- Every function converts text to NFC first, so ଡ଼ as `U+0B5C` and as `U+0B21 U+0B3C` gives the same tokens.
+- A count is exact only for a model that uses this tokenizer. A count for a GPT or Claude model is an estimate.
+
+```python
+from openodia import subword
+
+subword.count_tokens("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।")  # 15
+subword.tokenize("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।")[:3]  # ['ମୁଁ', ' ଓ', 'ଡ଼ି']
+subword.decode(subword.encode("ଓଡ଼ିଆ"))  # 'ଓଡ଼ିଆ'
+subword.chunk("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।", 8)  # ['ମୁଁ ଓଡ଼ିଆ ଭାଷା', 'କୁ ଭଲ ପାଏ।']
+subword.count_tokens(["ଓଡ଼ିଆ ଭାଷା", "ମୁଁ ଭଲ ପାଏ"], per_word=True)  # 2.2
+```
+
+See the [Subword tokens API](api/subword.md) for the model file, the license and the paper.
 
 ## :bug: Known Issues
 
