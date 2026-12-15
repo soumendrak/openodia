@@ -71,4 +71,5 @@ def test_a_letter_split_between_two_tokens(real_model: Path) -> None:
     text = "ବାଃ! ବହୁତ"
     assert subword.tokenize(text) == ["ବା", "ଃ", "!", " \ufffd", "\ufffd\ufffd", "ହ", "ୁ", "ତ"]
     assert subword.count_tokens(text) == 8
+    assert subword.chunk(text, 1) == ["ବାଃ", "!", " ବ", "ହୁ", "ତ"]
     assert subword.decode(subword.encode(text)) == text

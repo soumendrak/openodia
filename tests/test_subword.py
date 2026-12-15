@@ -106,7 +106,7 @@ def test_decode_refuses_an_id_that_is_not_an_int(byte_model: Path) -> None:
         subword.decode(bad)
 
 
-@pytest.mark.parametrize("call", [subword.encode, subword.tokenize, subword.count_tokens])
+@pytest.mark.parametrize("call", [subword.encode, subword.tokenize, subword.count_tokens, lambda t: subword.chunk(t, 2)])
 def test_text_must_be_a_str(byte_model: Path, call: Any) -> None:
     for bad in (5, None, b"ab"):
         with pytest.raises(TypeError):
@@ -163,8 +163,15 @@ def test_a_post_processor_never_adds_special_tokens(monkeypatch: pytest.MonkeyPa
     assert special_id(model) not in subword.encode("ab")
     assert subword.tokenize("ab") == ["a", "b"]
     assert subword.count_tokens("ab") == 2
+    assert subword.chunk("ab", 1) == ["a", "b"]
 
 
 def test_nfc_leaves_compatibility_characters_alone(byte_model: Path) -> None:
     text = "\ufb01 \u00b2 \u2460"
     assert subword.decode(subword.encode(text)) == text
+
+
+def test_the_public_names() -> None:
+    assert subword.__all__ == ["FILE_ENV", "chunk", "count_tokens", "decode", "encode", "tokenize"]
+    for name in subword.__all__:
+        assert hasattr(subword, name)
