@@ -626,6 +626,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#stemmer-and-lemmatizer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stemmer and lemmatizer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#sandhi-and-compounds" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1683,6 +1694,34 @@
   
   
     <li class="md-nav__item">
+      <a href="api/morph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Morphology
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="api/indic/" class="md-nav__link">
         
   
@@ -1973,6 +2012,7 @@ uv<span class="w"> </span>sync<span class="w">  </span><span class="c1"># or: pi
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <a href="#pii-detection-and-masking">PII detection and masking</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <a href="#legacy-fonts">Legacy font conversion</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <a href="#subword-tokens">Subword tokens</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <a href="#stemmer-and-lemmatizer">Stemmer and lemmatizer</a></li>
 </ul>
 <h3 id="unicode-normalization"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m19.36 2.72 1.42 1.42-5.72 5.71c1.07 1.54 1.22 3.39.32 4.59L9.06 8.12c1.2-.9 3.05-.75 4.59.32zM5.93 17.57c-2.01-2.01-3.24-4.41-3.58-6.65l4.88-2.09 7.44 7.44-2.09 4.88c-2.24-.34-4.64-1.57-6.65-3.58"/></svg></span> Unicode normalization<a class="headerlink" href="#unicode-normalization" title="Permanent link">&para;</a></h3>
 <ul>
@@ -2096,6 +2136,21 @@ similarity.</p>
 is finer-grained. <code>similarity()</code> averages them so the score behaves
 well as a sortable threshold for fuzzy-match queries.</p>
 </details>
+<h3 id="stemmer-and-lemmatizer"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 11a2 2 0 0 1 2 2v4H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zm-2 2v2h2v-2zm16 0v2h2v2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h2v2zm-8-6v4h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7zm0 8h2v-2h-2z"/></svg></span> Stemmer and lemmatizer<a class="headerlink" href="#stemmer-and-lemmatizer" title="Permanent link">&para;</a></h3>
+<p><code>stem</code> is the fast suffix stripper for search. <code>lemma</code> returns the dictionary
+form and the grammatical features of that reading. A verb stem is the root;
+the lemma form is the infinitive. <code>openodia.morph</code> needs a release newer than 0.2.0: <code>from openodia import morph</code> fails on 0.2.0.
+Pass one token. The cited ending list is
+<code>morph.suffixes()</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">openodia</span><span class="w"> </span><span class="kn">import</span> <span class="n">morph</span>
+
+<span class="n">morph</span><span class="o">.</span><span class="n">stem</span><span class="p">(</span><span class="s2">&quot;ଘରଗୁଡ଼ିକର&quot;</span><span class="p">)</span>  <span class="c1"># ଘର</span>
+<span class="n">morph</span><span class="o">.</span><span class="n">stem</span><span class="p">(</span><span class="s2">&quot;ଆସୁଥିଲେ&quot;</span><span class="p">)</span>      <span class="c1"># ଆସ</span>
+<span class="n">got</span> <span class="o">=</span> <span class="n">morph</span><span class="o">.</span><span class="n">lemma</span><span class="p">(</span><span class="s2">&quot;ଆସୁଥିଲେ&quot;</span><span class="p">)</span>
+<span class="n">got</span><span class="o">.</span><span class="n">form</span>                 <span class="c1"># ଆସିବା</span>
+<span class="n">got</span><span class="o">.</span><span class="n">pos</span>                  <span class="c1"># VERB</span>
+<span class="n">got</span><span class="o">.</span><span class="n">features</span><span class="o">.</span><span class="n">tense</span>       <span class="c1"># past</span>
+</code></pre></div>
 <h3 id="sandhi-and-compounds"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14 4 2.29 2.29-2.88 2.88 1.42 1.42 2.88-2.88L20 10V4M10 4H4v6l2.29-2.29 4.71 4.7V20h2v-8.41l-5.29-5.3"/></svg></span> Sandhi and compounds<a class="headerlink" href="#sandhi-and-compounds" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Splits a compound into the words sandhi joined, and joins those parts back.</li>
@@ -2960,7 +3015,7 @@ keeps working unchanged.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 15, 2026 22:12:44 UTC"><span class="timeago" datetime="2026-12-15T22:12:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 15, 2026 22:12:44 UTC">2026-12-15</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 16, 2026 17:56:33 UTC"><span class="timeago" datetime="2026-12-16T17:56:33+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 16, 2026 17:56:33 UTC">2026-12-16</span>
   </span>
 
     
