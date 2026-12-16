@@ -50,6 +50,25 @@ uv sync  # or: pip install -e .
 
 For usage and further documentation please visit the [Documentation](https://openodia.soumendrak.com/) page. 
 
+### Stemmer and lemmatizer
+
+`openodia.morph.stem` reduces one inflected word to a noun stem or a verb root.
+`openodia.morph.lemma` returns the citation form (the infinitive, for a verb)
+plus part of speech and grammatical features. `openodia.morph` needs a release newer than 0.2.0: `from openodia import morph` fails on 0.2.0.
+Both are offline. `stem(stem(word)) == stem(word)` holds for 84,336 of the
+84,362 distinct Odia tokens in the dictionary. The other 26 tokens are words
+that `stem` reads as verbs, and whose stem ends in letters that a second
+`stem` call reads as a suffix, for example `stem("ଅମରିବା")` is `ଅମର` and
+`stem("ଅମର")` is `ଅମ`.
+
+```python
+from openodia import morph
+
+morph.stem("ଘରଗୁଡ଼ିକର")  # "ଘର"
+morph.stem("ଆସୁଥିଲେ")      # "ଆସ"
+morph.lemma("ଆସୁଥିଲେ").form  # "ଆସିବା"
+```
+
 ### Phonetic matching
 
 These are Odia-adapted variants, not classic Soundex or Metaphone.
