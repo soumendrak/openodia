@@ -1,0 +1,2850 @@
+{
+"font": "AkrutiOriSarala",
+"reference": "https://github.com/OdiaWikimedia/Converter/blob/76664f0/Akruti-Sarala%20-%20Unicode%20Converter.htm",
+"rows": [
+{
+"typed": " ",
+"reference": " "
+},
+{
+"typed": "#",
+"reference": "୰"
+},
+{
+"typed": "$",
+"reference": "ଽ"
+},
+{
+"typed": "&",
+"reference": "ଌ"
+},
+{
+"typed": "*",
+"reference": "ଞ୍ଚ"
+},
+{
+"typed": "0",
+"reference": "୦"
+},
+{
+"typed": "1",
+"reference": "୧"
+},
+{
+"typed": "2",
+"reference": "୨"
+},
+{
+"typed": "3",
+"reference": "୩"
+},
+{
+"typed": "4",
+"reference": "୪"
+},
+{
+"typed": "5",
+"reference": "୫"
+},
+{
+"typed": "6",
+"reference": "୬"
+},
+{
+"typed": "7",
+"reference": "୭"
+},
+{
+"typed": "8",
+"reference": "୮"
+},
+{
+"typed": "9",
+"reference": "୯"
+},
+{
+"typed": "<",
+"reference": "ଣ୍ଟ"
+},
+{
+"typed": "@",
+"reference": "ଅ"
+},
+{
+"typed": "A",
+"reference": "ଇ"
+},
+{
+"typed": "B",
+"reference": "ଈ"
+},
+{
+"typed": "C",
+"reference": "ଉ"
+},
+{
+"typed": "D",
+"reference": "ଊ"
+},
+{
+"typed": "E",
+"reference": "ଋ"
+},
+{
+"typed": "F",
+"reference": "ୠ"
+},
+{
+"typed": "G",
+"reference": "ଏ"
+},
+{
+"typed": "H",
+"reference": "ଐ"
+},
+{
+"typed": "I",
+"reference": "ଓ"
+},
+{
+"typed": "J",
+"reference": "ଔ"
+},
+{
+"typed": "K",
+"reference": "କ"
+},
+{
+"typed": "L",
+"reference": "ଖ"
+},
+{
+"typed": "M",
+"reference": "ଗ"
+},
+{
+"typed": "N",
+"reference": "ଘ"
+},
+{
+"typed": "O",
+"reference": "ଙ"
+},
+{
+"typed": "P",
+"reference": "ଚ"
+},
+{
+"typed": "Q",
+"reference": "ଛ"
+},
+{
+"typed": "R",
+"reference": "ଜ"
+},
+{
+"typed": "S",
+"reference": "ଝ"
+},
+{
+"typed": "T",
+"reference": "ଞ"
+},
+{
+"typed": "U",
+"reference": "ଟ"
+},
+{
+"typed": "V",
+"reference": "ଠ"
+},
+{
+"typed": "W",
+"reference": "ଡ"
+},
+{
+"typed": "X",
+"reference": "ଢ"
+},
+{
+"typed": "Y",
+"reference": "ଣ"
+},
+{
+"typed": "Z",
+"reference": "ତ"
+},
+{
+"typed": "[",
+"reference": "ଥ"
+},
+{
+"typed": "\\",
+"reference": "ଦ"
+},
+{
+"typed": "]",
+"reference": "ଧ"
+},
+{
+"typed": "^",
+"reference": "ନ"
+},
+{
+"typed": "_",
+"reference": "ପ"
+},
+{
+"typed": "`",
+"reference": "ଫ"
+},
+{
+"typed": "a",
+"reference": "ବ"
+},
+{
+"typed": "b",
+"reference": "ଭ"
+},
+{
+"typed": "c",
+"reference": "ମ"
+},
+{
+"typed": "d",
+"reference": "ୟ"
+},
+{
+"typed": "e",
+"reference": "ର"
+},
+{
+"typed": "f",
+"reference": "ଲ"
+},
+{
+"typed": "g",
+"reference": "ଶ"
+},
+{
+"typed": "h",
+"reference": "ଷ"
+},
+{
+"typed": "i",
+"reference": "ସ"
+},
+{
+"typed": "j",
+"reference": "ହ"
+},
+{
+"typed": "k",
+"reference": "ଳ"
+},
+{
+"typed": "l",
+"reference": "କ୍ଷ"
+},
+{
+"typed": "m",
+"reference": "ଜ୍ଞ"
+},
+{
+"typed": "n",
+"reference": "ଦ୍ଭ"
+},
+{
+"typed": "o",
+"reference": "କ୍ଟ"
+},
+{
+"typed": "p",
+"reference": "କ୍ଟ୍ର"
+},
+{
+"typed": "q",
+"reference": "କ୍ତ"
+},
+{
+"typed": "r",
+"reference": "କ୍ସ"
+},
+{
+"typed": "s",
+"reference": "ଗ୍ଦ"
+},
+{
+"typed": "t",
+"reference": "ଗ୍ଧ"
+},
+{
+"typed": "u",
+"reference": "ଙ୍କ"
+},
+{
+"typed": "v",
+"reference": "ଙ୍ଖ"
+},
+{
+"typed": "w",
+"reference": "ଙ୍ଗ"
+},
+{
+"typed": "x",
+"reference": "ଙ୍ଘ"
+},
+{
+"typed": "y",
+"reference": "ଚ୍ଚ"
+},
+{
+"typed": "z",
+"reference": "ଚ୍ଛ"
+},
+{
+"typed": "{",
+"reference": "ଜ୍ଜ"
+},
+{
+"typed": "|",
+"reference": "ଜ୍ଝ"
+},
+{
+"typed": "}",
+"reference": "କ୍ର"
+},
+{
+"typed": "~",
+"reference": "ଯ"
+},
+{
+"typed": "",
+"reference": "ଞ୍ଚ"
+},
+{
+"typed": "",
+"reference": "ଣ୍ଟ"
+},
+{
+"typed": "",
+"reference": "ତ୍ତ"
+},
+{
+"typed": "",
+"reference": "ତ୍ଥ"
+},
+{
+"typed": "¡",
+"reference": "ଦ୍ଧ"
+},
+{
+"typed": "¢",
+"reference": "ଦ୍ଘ"
+},
+{
+"typed": "£",
+"reference": "୍ମ"
+},
+{
+"typed": "¤",
+"reference": "ଧ୍ୟ"
+},
+{
+"typed": "¥",
+"reference": "୍ୟ"
+},
+{
+"typed": "¦",
+"reference": "ନ୍ଦ"
+},
+{
+"typed": "§",
+"reference": "ନ୍ଧ"
+},
+{
+"typed": "¨",
+"reference": "୍‌"
+},
+{
+"typed": "©",
+"reference": "ତ୍ତ"
+},
+{
+"typed": "ª",
+"reference": "ନ୍ତ୍ର"
+},
+{
+"typed": "«",
+"reference": "ନ୍ତ"
+},
+{
+"typed": "¬",
+"reference": "ଞ୍ଜ"
+},
+{
+"typed": "®",
+"reference": "ପ୍ପ"
+},
+{
+"typed": "¯",
+"reference": "ପ୍ତ"
+},
+{
+"typed": "°",
+"reference": "ପ୍ସ"
+},
+{
+"typed": "±",
+"reference": "ବ୍ଦ"
+},
+{
+"typed": "²",
+"reference": "ବ୍ଧ"
+},
+{
+"typed": "´",
+"reference": "ମ୍ବ"
+},
+{
+"typed": "µ",
+"reference": "ମ୍ପ"
+},
+{
+"typed": "¶",
+"reference": "ମ୍ଫ"
+},
+{
+"typed": "¸",
+"reference": "ମ୍ଭ"
+},
+{
+"typed": "¹",
+"reference": "ମ୍ମ"
+},
+{
+"typed": "º",
+"reference": "ଲ୍କ"
+},
+{
+"typed": "»",
+"reference": "ଲ୍ଗ"
+},
+{
+"typed": "¼",
+"reference": "ଶ୍ଛ"
+},
+{
+"typed": "½",
+"reference": "ଶ୍ଚ"
+},
+{
+"typed": "¾",
+"reference": "ଷ୍ଣ"
+},
+{
+"typed": "¿",
+"reference": "ଷ୍ପ"
+},
+{
+"typed": "À",
+"reference": "ଷ୍ଫ"
+},
+{
+"typed": "Á",
+"reference": "ଷ୍ଟ"
+},
+{
+"typed": "Â",
+"reference": "ଷ୍ଠ"
+},
+{
+"typed": "Ã",
+"reference": "ଷ୍କ"
+},
+{
+"typed": "Ä",
+"reference": "ସ୍କ"
+},
+{
+"typed": "Å",
+"reference": "ସ୍ଖ"
+},
+{
+"typed": "Æ",
+"reference": "ସ୍ପ"
+},
+{
+"typed": "Ç",
+"reference": "ସ୍ଫ"
+},
+{
+"typed": "È",
+"reference": "ସ୍ତ୍ର"
+},
+{
+"typed": "É",
+"reference": "ସ୍ତ"
+},
+{
+"typed": "Ê",
+"reference": "ସ୍ୱ"
+},
+{
+"typed": "Ë",
+"reference": "ଳ୍କ"
+},
+{
+"typed": "Ì",
+"reference": "ଳ୍ପ"
+},
+{
+"typed": "Í",
+"reference": "ଳ୍ଫ"
+},
+{
+"typed": "Î",
+"reference": "ତ୍ଥ"
+},
+{
+"typed": "Ï",
+"reference": "ଳ୍ଳ"
+},
+{
+"typed": "Ð",
+"reference": "କ୍ଷ୍ଣ"
+},
+{
+"typed": "Ñ",
+"reference": "୍କ"
+},
+{
+"typed": "Ò",
+"reference": "୍ଖ"
+},
+{
+"typed": "Ó",
+"reference": "୍ଗ"
+},
+{
+"typed": "Ô",
+"reference": "୍ଚ"
+},
+{
+"typed": "Õ",
+"reference": "୍ଜ"
+},
+{
+"typed": "Ö",
+"reference": "୍ଟ"
+},
+{
+"typed": "×",
+"reference": "୍ଠ"
+},
+{
+"typed": "Ø",
+"reference": "୍ଡ"
+},
+{
+"typed": "Ù",
+"reference": "୍ଣ"
+},
+{
+"typed": "Ú",
+"reference": "୍ଥ"
+},
+{
+"typed": "Û",
+"reference": "୍ଧ"
+},
+{
+"typed": "Ü",
+"reference": "୍ନ"
+},
+{
+"typed": "Ý",
+"reference": "୍ପ"
+},
+{
+"typed": "Þ",
+"reference": "୍ଫ"
+},
+{
+"typed": "ß",
+"reference": "୍ୱ"
+},
+{
+"typed": "à",
+"reference": "୍ମ"
+},
+{
+"typed": "á",
+"reference": "୍ମୃ"
+},
+{
+"typed": "â",
+"reference": "୍ର"
+},
+{
+"typed": "ã",
+"reference": "୍ର"
+},
+{
+"typed": "ä",
+"reference": "୍ଲ"
+},
+{
+"typed": "å",
+"reference": "୍ଭ"
+},
+{
+"typed": "æ",
+"reference": "୍ଳ"
+},
+{
+"typed": "ç",
+"reference": "୍ୱ"
+},
+{
+"typed": "è",
+"reference": "୍ସ"
+},
+{
+"typed": "é",
+"reference": "ୃ"
+},
+{
+"typed": "ê",
+"reference": "ୁ"
+},
+{
+"typed": "ë",
+"reference": "ୁ"
+},
+{
+"typed": "ì",
+"reference": "ୂ"
+},
+{
+"typed": "í",
+"reference": "ୂ"
+},
+{
+"typed": "î",
+"reference": "୍ରୁ"
+},
+{
+"typed": "ï",
+"reference": "୍ରୂ"
+},
+{
+"typed": "ð",
+"reference": "ର୍"
+},
+{
+"typed": "ñ",
+"reference": "ଁ"
+},
+{
+"typed": "ò",
+"reference": "ି"
+},
+{
+"typed": "ó",
+"reference": "ିଁ"
+},
+{
+"typed": "ô",
+"reference": "ô"
+},
+{
+"typed": "õ",
+"reference": "ଂ"
+},
+{
+"typed": "ö",
+"reference": " ।"
+},
+{
+"typed": "÷",
+"reference": "÷"
+},
+{
+"typed": "ø",
+"reference": "ø"
+},
+{
+"typed": "ù",
+"reference": "େ"
+},
+{
+"typed": "ú",
+"reference": "ୀ"
+},
+{
+"typed": "û",
+"reference": "ା"
+},
+{
+"typed": "ü",
+"reference": "ଃ"
+},
+{
+"typed": "ý",
+"reference": "୍ୟ"
+},
+{
+"typed": "þ",
+"reference": "୍"
+},
+{
+"typed": "ÿ",
+"reference": "ÿ"
+},
+{
+"typed": "Œ",
+"reference": "ଣ୍ଠ"
+},
+{
+"typed": "œ",
+"reference": "ତ୍ସ୍ନ"
+},
+{
+"typed": "Š",
+"reference": "ଣ୍ଡ"
+},
+{
+"typed": "š",
+"reference": "ତ୍ପ"
+},
+{
+"typed": "Ÿ",
+"reference": "ଦ୍ଦ"
+},
+{
+"typed": "ƒ",
+"reference": "ଞ୍ଝ"
+},
+{
+"typed": "́",
+"reference": "́"
+},
+{
+"typed": "̄",
+"reference": "̄"
+},
+{
+"typed": "̈",
+"reference": "̈"
+},
+{
+"typed": "̧",
+"reference": "ମ୍ଭ"
+},
+{
+"typed": "μ",
+"reference": "ମ୍ପ"
+},
+{
+"typed": "…",
+"reference": "ଟ୍ଟ"
+},
+{
+"typed": "‰",
+"reference": "ଣ୍ଣ"
+},
+{
+"typed": "‹",
+"reference": "ଣ୍ଢ"
+},
+{
+"typed": "›",
+"reference": "ତ୍ସ"
+},
+{
+"typed": "™",
+"reference": "ତ୍ମ"
+},
+{
+"typed": " û",
+"reference": " ।"
+},
+{
+"typed": "÷÷÷",
+"reference": ""
+},
+{
+"typed": "Iß",
+"reference": "ୱ"
+},
+{
+"typed": "Wÿ",
+"reference": "ଡ଼"
+},
+{
+"typed": "Xÿ",
+"reference": "ଢ଼"
+},
+{
+"typed": "Pÿ",
+"reference": "ଚ"
+},
+{
+"typed": "[ô",
+"reference": "ଥି"
+},
+{
+"typed": "]ô",
+"reference": "ଧି"
+},
+{
+"typed": "Lô",
+"reference": "ଖି"
+},
+{
+"typed": "cô",
+"reference": "ତ୍ମ"
+},
+{
+"typed": "_ô",
+"reference": "ତ୍ପ"
+},
+{
+"typed": " ̧",
+"reference": "ମ୍ଭ"
+},
+{
+"typed": " ̄",
+"reference": "ପ୍ତ"
+},
+{
+"typed": " ́",
+"reference": "ମ୍ବ"
+},
+{
+"typed": " ̈",
+"reference": "୍‍"
+},
+{
+"typed": "@û",
+"reference": "ଆ"
+},
+{
+"typed": "þ~",
+"reference": "୍ୟ"
+},
+{
+"typed": "ଅû",
+"reference": "ଆ"
+},
+{
+"typed": "›wÊÉÒ",
+"reference": "ତ୍ସଙ୍ଗସ୍ୱସ୍ତ୍ଖ"
+},
+{
+"typed": "å½",
+"reference": "୍ଭଶ୍ଚ"
+},
+{
+"typed": "C¼Lsd@",
+"reference": "ଉଶ୍ଛଖଗ୍ଦୟଅ"
+},
+{
+"typed": "û|¥",
+"reference": "ାଜ୍ଝ୍ୟ"
+},
+{
+"typed": "Š§šÖA",
+"reference": "ଣ୍ଡନ୍ଧତ୍ପ୍ଟଇ"
+},
+{
+"typed": "Íµy~ª",
+"reference": "ଳ୍ଫମ୍ପଚ୍ଚଯନ୍ତ୍ର"
+},
+{
+"typed": "æ®¬È‹",
+"reference": "୍ଳଣ୍ଟପ୍ପଞ୍ଜସ୍ତ୍ରଣ୍ଢ"
+},
+{
+"typed": "àºKnü",
+"reference": "୍ମଲ୍କକଦ୍ଭଃ"
+},
+{
+"typed": "ƒ»l¬",
+"reference": "ଞ୍ଝଲ୍ଗକ୍ଷଞ୍ଜ"
+},
+{
+"typed": "ãqÓ",
+"reference": "୍ରକ୍ତ୍ଗ"
+},
+{
+"typed": "Tq",
+"reference": "ଞକ୍ତ"
+},
+{
+"typed": "}À",
+"reference": "କ୍ରଷ୍ଫ"
+},
+{
+"typed": "̄ØÏrÛ",
+"reference": "୍̄ଡଳ୍ଳକ୍ସ୍ଧ"
+},
+{
+"typed": "o2®",
+"reference": "କ୍ଟ୨ପ୍ପ"
+},
+{
+"typed": "JŠ",
+"reference": "ଔଣ୍ଡ"
+},
+{
+"typed": "ç¤",
+"reference": "ଞ୍ଚ୍ୱଧ୍ୟ"
+},
+{
+"typed": "Jçz÷®Oq",
+"reference": "ଔ୍ୱଣ୍ଟଚ୍ଛ÷ପ୍ପଙକ୍ତ"
+},
+{
+"typed": "µÁYÿ",
+"reference": "ମ୍ପଷ୍ଟଣÿ"
+},
+{
+"typed": "um©âm",
+"reference": "ଙ୍କଜ୍ଞତ୍ତ୍ରଜ୍ଞ"
+},
+{
+"typed": "¯ZBZ*Ÿ",
+"reference": "ପ୍ତତଈତଞ୍ଚଦ୍ଦ"
+},
+{
+"typed": "]μä£ê¶ï4",
+"reference": "ଧମ୍ପ୍ଲ୍ମୁମ୍ଫ୍ରୂ୪"
+},
+{
+"typed": "ó›&Þ»á",
+"reference": "ିଁତ୍ସଌ୍ଫଲ୍ଗ୍ମୃ"
+},
+{
+"typed": "[Û",
+"reference": "ଥ୍ଧ"
+},
+{
+"typed": "Wjbv",
+"reference": "ଡହଭଙ୍ଖ"
+},
+{
+"typed": "ª3TÀ¶®",
+"reference": "ନ୍ତ୍ର୩ଞଷ୍ଫମ୍ଫପ୍ପ"
+},
+{
+"typed": "M¨}NÍÃyê",
+"reference": "ଗ୍‌କ୍ରଘଳ୍ଫଷ୍କଚ୍ଚୁ"
+},
+{
+"typed": "[Ë[¼",
+"reference": "ଥଳ୍କଥଶ୍ଛ"
+},
+{
+"typed": "y|\\ºûø‹̧",
+"reference": "ଚ୍ଚଜ୍ଝଦଲ୍କାøଣ୍ଢମ୍ଭ"
+},
+{
+"typed": "ÕÜ¼Ífz",
+"reference": "୍ଜ୍ନଶ୍ଛଳ୍ଫଲଚ୍ଛ"
+},
+{
+"typed": "õOu4L",
+"reference": "ଂଙଙ୍କ୪ଖ"
+},
+{
+"typed": "ÚÐ{cOªÞ",
+"reference": "୍ଥକ୍ଷ୍ଣଜ୍ଜମଙନ୍ତ୍ର୍ଫ"
+},
+{
+"typed": "ÁÛPCMeÃ",
+"reference": "ଷ୍ଟ୍ଧଚଉଗରଷ୍କ"
+},
+{
+"typed": "V§μõÎ¢¾¢",
+"reference": "ଠନ୍ଧମ୍ପଂତ୍ଥଦ୍ଘଷ୍ଣଦ୍ଘ"
+},
+{
+"typed": "s_¯d1",
+"reference": "ଗ୍ଦପପ୍ତୟ୧"
+},
+{
+"typed": "Ä`",
+"reference": "ସ୍କଫ"
+},
+{
+"typed": "YÒL›ƒṕ",
+"reference": "ଣ୍ଖଖତ୍ସଞ୍ଝକ୍ଟ୍ର́"
+},
+{
+"typed": "ûÉ",
+"reference": "ାସ୍ତ"
+},
+{
+"typed": "âëE",
+"reference": "୍ରୁଋ"
+},
+{
+"typed": "õƒ$õ",
+"reference": "ଂଞ୍ଝଽଂଣ୍ଟ"
+},
+{
+"typed": "Û¨®",
+"reference": "୍ଧ୍‌ପ୍ପ"
+},
+{
+"typed": "¬W",
+"reference": "ଞ୍ଜଡ"
+},
+{
+"typed": "úøŸ²ÞiÉê",
+"reference": "ୀøଦ୍ଦବ୍ଧ୍ଫସସ୍ତୁ"
+},
+{
+"typed": "e0yP#¶C^",
+"reference": "ର୦ଚ୍ଚଚ୰ମ୍ଫଉନ"
+},
+{
+"typed": "à7r×xGü",
+"reference": "୍ମ୭କ୍ସ୍ଠଙ୍ଘଏଃ"
+},
+{
+"typed": "ãHÏ«»é",
+"reference": "୍ରଐଳ୍ଳନ୍ତଲ୍ଗୃ"
+},
+{
+"typed": "ÀI",
+"reference": "ଷ୍ଫଓ"
+},
+{
+"typed": "ŸeQ",
+"reference": "ଞ୍ଚଦ୍ଦରଛ"
+},
+{
+"typed": "$AXú÷",
+"reference": "ଽଇଢୀ÷"
+},
+{
+"typed": "Û¸Ï$™",
+"reference": "୍ଧମ୍ଭଳ୍ଳଽତ୍ମ"
+},
+{
+"typed": "qÄÜhxR",
+"reference": "କ୍ତସ୍କ୍ନଞ୍ଚଷଙ୍ଘଜ"
+},
+{
+"typed": "Ì¸",
+"reference": "ଳ୍ପମ୍ଭ"
+},
+{
+"typed": "EM²Á@äË",
+"reference": "ଋଗବ୍ଧଷ୍ଟଅ୍ଲଳ୍କ"
+},
+{
+"typed": "Ýøp[]",
+"reference": "୍ପøକ୍ଟ୍ରଥଧ"
+},
+{
+"typed": "«ç",
+"reference": "ନ୍ତ୍ୱ"
+},
+{
+"typed": "÷µôè̈ND",
+"reference": "÷ମ୍ପô୍ସ̈ଘଊ"
+},
+{
+"typed": "¸{*ô",
+"reference": "ମ୍ଭଜ୍ଜଞ୍ଚô"
+},
+{
+"typed": "JS",
+"reference": "ଔଝ"
+},
+{
+"typed": "̈RXl",
+"reference": "̈ଜଢକ୍ଷ"
+},
+{
+"typed": "½yç°úÇ",
+"reference": "ଶ୍ଚଚ୍ଚ୍ୱପ୍ସୀସ୍ଫ"
+},
+{
+"typed": "`øM30ýùŒ",
+"reference": "ଫøଗ୩୦୍ୟଣ୍ଠେ"
+},
+{
+"typed": "ägQi",
+"reference": "୍ଲଶଛସ"
+},
+{
+"typed": "åáa6ì¸ë",
+"reference": "୍ଭ୍ମୃବ୬ୂମ୍ଭୁ"
+},
+{
+"typed": "êćyÿº",
+"reference": "ୁମ́ଚ୍ଚÿଲ୍କ"
+},
+{
+"typed": "9Ð",
+"reference": "୯କ୍ଷ୍ଣ"
+},
+{
+"typed": "oxï",
+"reference": "କ୍ଟତ୍ତଙ୍ଘ୍ରୂ"
+},
+{
+"typed": "i<GYÒÎý",
+"reference": "ସଣ୍ଟଏଣ୍ଖତ୍ଥ୍ୟ"
+},
+{
+"typed": "ýt¾ònI",
+"reference": "୍ୟଗ୍ଧଷ୍ଣିଦ୍ଭଓ"
+},
+{
+"typed": "b¶ÉêëÀñ",
+"reference": "ଭମ୍ଫସ୍ତୁୁଷ୍ଫଁ"
+},
+{
+"typed": "zòÌåk",
+"reference": "ଚ୍ଛିଳ୍ପ୍ଭଳ"
+},
+{
+"typed": "R²fÔõf¨",
+"reference": "ଜବ୍ଧଲ୍ଚଂଲ୍‌"
+},
+{
+"typed": "ãÆf",
+"reference": "୍ରସ୍ପଣ୍ଟଲ"
+},
+{
+"typed": "¤¯",
+"reference": "ଧ୍ୟପ୍ତ"
+},
+{
+"typed": "»xTT",
+"reference": "ଲ୍ଗଙ୍ଘଣ୍ଟଞଞତ୍ତ"
+},
+{
+"typed": "ÈÇä0t",
+"reference": "ସ୍ତ୍ରସ୍ଫ୍ଲ୦ଗ୍ଧ"
+},
+{
+"typed": "Ïk‹ÔÉ",
+"reference": "ଳ୍ଳଳଣ୍ଢ୍ଚସ୍ତ"
+},
+{
+"typed": "ó̧̄â°_P",
+"reference": "ିଁ̄ମ୍ଭ୍ରପ୍ସପଚ"
+},
+{
+"typed": "ö",
+"reference": "ତ୍ଥ ।"
+},
+{
+"typed": "lyù4Šò",
+"reference": "କ୍ଷଚ୍ଚେ୪ଣ୍ଡି"
+},
+{
+"typed": "Ê2xo«",
+"reference": "ସ୍ୱ୨ଙ୍ଘକ୍ଟନ୍ତ"
+},
+{
+"typed": "AÑ¦dŸ4k",
+"reference": "ଇ୍କନ୍ଦୟଦ୍ଦ୪ଳ"
+},
+{
+"typed": "¡KØ¼EYÄx",
+"reference": "ଦ୍ଧକ୍ଡଶ୍ଛଋଣସ୍କଙ୍ଘ"
+},
+{
+"typed": "uÕÎßM P",
+"reference": "ଙ୍କ୍ଜତ୍ଥ୍ୱଗ ଚ"
+},
+{
+"typed": "<uOú1À",
+"reference": "ଣ୍ଟଙ୍କଙୀ୧ଷ୍ଫ"
+},
+{
+"typed": "G´dã",
+"reference": "ଏମ୍ବୟ୍ର"
+},
+{
+"typed": "VÅÖA²Ì",
+"reference": "ଣ୍ଟଠସ୍ଖ୍ଟଇବ୍ଧଳ୍ପ"
+},
+{
+"typed": "Šæ1Âú´",
+"reference": "ଣ୍ଡ୍ଳ୧ଷ୍ଠୀମ୍ବ"
+},
+{
+"typed": "‹°¬",
+"reference": "ଣ୍ଢପ୍ସତ୍ଥଞ୍ଜ"
+},
+{
+"typed": "´¸yÑ",
+"reference": "ତ୍ଥମ୍ବମ୍ଭଚ୍ଚ୍କ"
+},
+{
+"typed": "ñÿ3zéWμ",
+"reference": "ଁÿ୩ଚ୍ଛୃଡମ୍ପ"
+},
+{
+"typed": "H±Êì",
+"reference": "ଐବ୍ଦସ୍ୱୂ"
+},
+{
+"typed": "¾X«`¶Ófé",
+"reference": "ଷ୍ଣଢନ୍ତଫମ୍ଫ୍ଗଲୃ"
+},
+{
+"typed": "µMà®Ù¦ ",
+"reference": "ମ୍ପଗ୍ମପ୍ପ୍ଣନ୍ଦ "
+},
+{
+"typed": "}º÷òñB¾",
+"reference": "କ୍ରଲ୍କ÷ିଁଈଷ୍ଣ"
+},
+{
+"typed": "¶§",
+"reference": "ମ୍ଫନ୍ଧ"
+},
+{
+"typed": "¿òR",
+"reference": "ଷ୍ପିଜ"
+},
+{
+"typed": "μ}¼aoÊþú",
+"reference": "ମ୍ପକ୍ରଶ୍ଛବକ୍ଟସ୍ୱ୍ୀ"
+},
+{
+"typed": "¿ÿ`",
+"reference": "ଷ୍ପÿଫ"
+},
+{
+"typed": "6§1KÀŒ÷",
+"reference": "୬ନ୍ଧ୧କଷ୍ଫଣ୍ଠ÷"
+},
+{
+"typed": "LÅªÚn£",
+"reference": "ଖସ୍ଖନ୍ତ୍ର୍ଥଦ୍ଭ୍ମ"
+},
+{
+"typed": "Òμ",
+"reference": "୍ଖମ୍ପ"
+},
+{
+"typed": "§Ad`UQ",
+"reference": "ନ୍ଧଇୟଫଟଛ"
+},
+{
+"typed": "ŠãO[B",
+"reference": "ଣ୍ଡ୍ରଙଥଈ"
+},
+{
+"typed": "*|QüoÊŸ",
+"reference": "ଞ୍ଚଜ୍ଝଛଃକ୍ଟସ୍ୱଦ୍ଦ"
+},
+{
+"typed": "âäU",
+"reference": "୍ର୍ଲଟ"
+},
+{
+"typed": "ÿ§úê1ƒ",
+"reference": "ÿନ୍ଧୀୁ୧ଞ୍ଝ"
+},
+{
+"typed": "jME{GR",
+"reference": "ହଗଋଜ୍ଜଏଜ"
+},
+{
+"typed": "ü{~oå7̈",
+"reference": "ଃଜ୍ଜଯକ୍ଟ୍ଭ୭̈"
+},
+{
+"typed": "ÖTZÇ",
+"reference": "୍ଟଞତସ୍ଫ"
+},
+{
+"typed": "yZUn²¶}",
+"reference": "ଚ୍ଚତଟଦ୍ଭବ୍ଧମ୍ଫକ୍ର"
+},
+{
+"typed": "Œuhh̄Œ",
+"reference": "ଣ୍ଠଙ୍କଷଷ̄ଣ୍ଠ"
+},
+{
+"typed": "Ö‹μªtL",
+"reference": "୍ଟତ୍ତଣ୍ଢମ୍ପନ୍ତ୍ରଗ୍ଧଖ"
+},
+{
+"typed": "féYñ¾Lm¢",
+"reference": "ଲୃଣଁଷ୍ଣଖଜ୍ଞଦ୍ଘ"
+},
+{
+"typed": "[Ÿk",
+"reference": "ଥଦ୍ଦଳ"
+},
+{
+"typed": "Ã¸\\ò÷¢7´",
+"reference": "ଷ୍କମ୍ଭଦି÷ଦ୍ଘ୭ମ୍ବ"
+},
+{
+"typed": "nÎy¥ÏÒZ½",
+"reference": "ଦ୍ଭତ୍ଥଚ୍ଚ୍ୟଳ୍ଳ୍ଖତଶ୍ଚ"
+},
+{
+"typed": "VμøÊÖ",
+"reference": "ଠମ୍ପøସ୍ୱ୍ଟ"
+},
+{
+"typed": "÷qR",
+"reference": "÷କ୍ତଜ"
+},
+{
+"typed": " úÆ",
+"reference": " ୀସ୍ପ"
+},
+{
+"typed": "3r&",
+"reference": "୩କ୍ସଌ"
+},
+{
+"typed": "ABËõÌ‹qK",
+"reference": "ଇଈଳ୍କଂଳ୍ପଣ୍ଢକ୍ତକ"
+},
+{
+"typed": "ŠÙ¬Ø",
+"reference": "ଣ୍ଡ୍ଣଞ୍ଜ୍ଡ"
+},
+{
+"typed": "A¾h¥",
+"reference": "ଇଷ୍ଣଷ୍ୟ"
+},
+{
+"typed": "¨Z",
+"reference": "୍‌ତ"
+},
+{
+"typed": "́Ÿ1ÖgÁ",
+"reference": "́ଣ̈୧୍ଟଶଷ୍ଟ"
+},
+{
+"typed": "RDnø ¨",
+"reference": "ଜଊଦ୍ଭø ୍‌"
+},
+{
+"typed": "Ë›",
+"reference": "ଳ୍କତ୍ସ"
+},
+{
+"typed": "Òåƒμî0ó",
+"reference": "୍ଖ୍ଭଞ୍ଝମ୍ପ୍ରୁ୦ିଁ"
+},
+{
+"typed": "Ül",
+"reference": "୍ନକ୍ଷ"
+},
+{
+"typed": "£ÀÒ",
+"reference": "୍ମଷ୍ଫ୍ଖ"
+},
+{
+"typed": "mþ*Þ3XB",
+"reference": "ଜ୍ଞ୍ଞ୍ଚ୍ଫ୩ଢଈ"
+},
+{
+"typed": "Úè`0ô5M",
+"reference": "୍ଥ୍ସଫ୦ô୫ଗ"
+},
+{
+"typed": "¯ŠlêíBU]",
+"reference": "ପ୍ତଣ୍ଡକ୍ଷୁୂଈଟଧ"
+},
+{
+"typed": "eK‹÷öœÝ",
+"reference": "ରକଣ୍ଢ÷ ।ତ୍ସ୍ନ୍ପ"
+},
+{
+"typed": "O<Ûlhó",
+"reference": "ଙଣ୍ଟ୍ଧକ୍ଷଷିଁ"
+},
+{
+"typed": "èi8",
+"reference": "୍ସସ୮"
+},
+{
+"typed": "²lFÀ¶º¥",
+"reference": "ବ୍ଧକ୍ଷୠଷ୍ଫମ୍ଫଲ୍କ୍ୟ"
+},
+{
+"typed": "©K$‰²Üó",
+"reference": "ତ୍ତକଽଣ୍ଣବ୍ଧ୍ନିଁ"
+},
+{
+"typed": "ãÙšU",
+"reference": "୍ର୍ଣତ୍ପଟ"
+},
+{
+"typed": "óê²lvÖÑù",
+"reference": "ିୁଁବ୍ଧକ୍ଷଙ୍ଖ୍ଟ୍କେ"
+},
+{
+"typed": "Íq½pD¯M",
+"reference": "ଳ୍ଫକ୍ତଶ୍ଚକ୍ଟ୍ରଊପ୍ତଗ"
+},
+{
+"typed": "IšÑÉÛ|",
+"reference": "ଓତ୍ପ୍କସ୍ତ୍ଧତ୍ତଜ୍ଝ"
+},
+{
+"typed": "Üh",
+"reference": "୍ନଷ"
+},
+{
+"typed": "]I",
+"reference": "ଧଓ"
+},
+{
+"typed": "è½90ð",
+"reference": "୍ସଶ୍ଚ୯୦ର୍"
+},
+{
+"typed": "BZÝû÷ÃýŒ",
+"reference": "ଈତ୍ପା÷ଷ୍କ୍ୟଣ୍ଠ"
+},
+{
+"typed": "ûÀ",
+"reference": "ାଷ୍ଫ"
+},
+{
+"typed": "ËZâ©ÕÏ¯l",
+"reference": "ଳ୍କତ୍ରତ୍ତ୍ଜଳ୍ଳପ୍ତକ୍ଷ"
+},
+{
+"typed": "ÿ~s¬Ñ",
+"reference": "ÿଯଗ୍ଦଞ୍ଜ୍କ"
+},
+{
+"typed": "#QÚ^ÌÓ",
+"reference": "୰ଛ୍ଥନଳ୍ପ୍ଗ"
+},
+{
+"typed": " y£å›",
+"reference": " ଚ୍ଚ୍ମ୍ଭତ୍ସ"
+},
+{
+"typed": "æº&̧@",
+"reference": "୍ଳଲ୍କଌମ୍ଭଅ"
+},
+{
+"typed": "£Jc‰Ø",
+"reference": "୍ମଔମଣ୍ଣ୍ଡ"
+},
+{
+"typed": "O›Ó5CªŒl",
+"reference": "ଙତ୍ସ୍ଗ୫ଉନ୍ତ୍ରଣ୍ଠକ୍ଷ"
+},
+{
+"typed": "‹l<",
+"reference": "ଣ୍ଢକ୍ଷଣ୍ଟ"
+},
+{
+"typed": "ïÿeÉX3",
+"reference": "୍ରୂÿରସ୍ତଢ୩"
+},
+{
+"typed": "^ƒ",
+"reference": "ନଞ୍ଝ"
+},
+{
+"typed": "¾DÜKÇ",
+"reference": "ଷ୍ଣଊ୍ନକସ୍ଫ"
+},
+{
+"typed": "ªZ¦C5Î",
+"reference": "ନ୍ତ୍ରତନ୍ଦଉ୫ତ୍ଥ"
+},
+{
+"typed": "luV9X÷*#",
+"reference": "କ୍ଷଙ୍କଠ୯ଢ÷ଞ୍ଚ୰"
+},
+{
+"typed": "²M±vŒrG",
+"reference": "ବ୍ଧଗବ୍ଦତ୍ତଙ୍ଖଣ୍ଠକ୍ସଏ"
+},
+{
+"typed": "¤&ó4",
+"reference": "ଧ୍ୟଌିଁ୪"
+},
+{
+"typed": "¥ƒý",
+"reference": "୍ୟଞ୍ଝ୍ୟ"
+},
+{
+"typed": "n®",
+"reference": "ଦ୍ଭପ୍ପ"
+},
+{
+"typed": "Ûs",
+"reference": "୍ଧଗ୍ଦ"
+},
+{
+"typed": "_œÙñ",
+"reference": "ପତ୍ସ୍ନ୍ଣଁ"
+},
+{
+"typed": "1Ï",
+"reference": "୧ଳ୍ଳ"
+},
+{
+"typed": "uñ1™Çê¬",
+"reference": "ଙ୍କଁ୧ତ୍ମସ୍ଫୁଞ୍ଜ"
+},
+{
+"typed": "Q©@z›\\̈",
+"reference": "ଛତ୍ତଅଚ୍ଛତ୍ସଦ̈"
+},
+{
+"typed": "¼µDu÷",
+"reference": "ଶ୍ଛମ୍ପଊଙ୍କ÷"
+},
+{
+"typed": "ÄÄ®Ö¾Ü",
+"reference": "ସ୍କସ୍କପ୍ପ୍ଟଷ୍ଣ୍ନ"
+},
+{
+"typed": "¥äÎ[#",
+"reference": "୍ୟ୍ଲତ୍ଥଥ୰"
+},
+{
+"typed": "îId£Y",
+"reference": "୍ରୁଓୟ୍ମଣ"
+},
+{
+"typed": "7¥",
+"reference": "୭୍ୟ"
+},
+{
+"typed": "¯iò",
+"reference": "ପ୍ତସି"
+},
+{
+"typed": "¼Pzú",
+"reference": "ଶ୍ଛଚଚ୍ଛୀ"
+},
+{
+"typed": "÷Áã",
+"reference": "÷ଷ୍ଟ୍ର"
+},
+{
+"typed": "¾©GÕËH",
+"reference": "ଷ୍ଣତ୍ତଏ୍ଜଳ୍କଐ"
+},
+{
+"typed": "L°2å§ù",
+"reference": "ଖପ୍ସ୨୍ଭନ୍ଧେ"
+},
+{
+"typed": "QïyY",
+"reference": "ଛ୍ରୂଚ୍ଚଣ"
+},
+{
+"typed": "çî¶JÂÂ8",
+"reference": "୍ୱ୍ରୁମ୍ଫଔଷ୍ଠଷ୍ଠ୮"
+},
+{
+"typed": "Šëó",
+"reference": "ଣ୍ଡୁିଁ"
+},
+{
+"typed": "BrÕb¼ú_&",
+"reference": "ଈକ୍ସ୍ଜଭଶ୍ଛୀପଌ"
+},
+{
+"typed": "q×Â¿Wh9Ã",
+"reference": "କ୍ତ୍ଠଷ୍ଠଷ୍ପଡଷ୯ଷ୍କ"
+},
+{
+"typed": "™Ùœ",
+"reference": "ତ୍ମ୍ଣତ୍ସ୍ନ"
+},
+{
+"typed": "Ÿcx0$Õ",
+"reference": "ଦ୍ଦମଙ୍ଘ୦ଽ୍ଜ"
+},
+{
+"typed": "C©ðF",
+"reference": "ଉର୍ତ୍ତୠ"
+},
+{
+"typed": "ƒi§ÏA6",
+"reference": "ଞ୍ଝସନ୍ଧଳ୍ଳଇ୬"
+},
+{
+"typed": "Òš",
+"reference": "୍ଖତ୍ପ"
+},
+{
+"typed": "ý¬",
+"reference": "୍ୟଞ୍ଜ"
+},
+{
+"typed": "ð¥Y›|Vƒ",
+"reference": "ର୍୍ୟଣତ୍ସଜ୍ଝଠଞ୍ଝ"
+},
+{
+"typed": "b1Ö",
+"reference": "ଭ୧୍ଟ"
+},
+{
+"typed": "ÈvÈò@œ",
+"reference": "ସ୍ତ୍ରଙ୍ଖସ୍ତ୍ରିଅତ୍ସ୍ନ"
+},
+{
+"typed": "é…Wé…´",
+"reference": "ୃଟ୍ଟଡୃଟ୍ଟମ୍ବ"
+},
+{
+"typed": "L̄Á7dKÿõ",
+"reference": "ଖ̄ଷ୍ଟ୭ୟକÿଂ"
+},
+{
+"typed": "â½Õå÷°Z",
+"reference": "୍ରଶ୍ଚ୍ଜ୍ଭ÷ପ୍ସତ"
+},
+{
+"typed": "|X6m",
+"reference": "ଜ୍ଝଢ୬ଜ୍ଞ"
+},
+{
+"typed": "¡ìóŚ«ù",
+"reference": "ଦ୍ଧୂିଁଝ́ନ୍ତେ"
+},
+{
+"typed": "×¾zIÖÀ±",
+"reference": "୍ଠଷ୍ଣଚ୍ଛଓ୍ଟଷ୍ଫବ୍ଦ"
+},
+{
+"typed": "FXn‹Ÿ8º",
+"reference": "ୠଢଦ୍ଭଣ୍ଢଦ୍ଦ୮ଲ୍କ"
+},
+{
+"typed": "_Ãy",
+"reference": "ପଷ୍କଚ୍ଚ"
+},
+{
+"typed": "peºð",
+"reference": "କ୍ଟ୍ରରର୍ଲ୍କ"
+},
+{
+"typed": "°½sμå]l",
+"reference": "ପ୍ସଶ୍ଚଗ୍ଦମ୍ପ୍ଭଧକ୍ଷ"
+},
+{
+"typed": "lμVÌ»",
+"reference": "କ୍ଷମ୍ପଠଳ୍ପଲ୍ଗ"
+},
+{
+"typed": "ÞG",
+"reference": "୍ଫଏ"
+},
+{
+"typed": "ý…¤gÄS",
+"reference": "୍ୟଟ୍ଟଧ୍ୟଶସ୍କଝ"
+},
+{
+"typed": "ÞM",
+"reference": "୍ଫଗ"
+},
+{
+"typed": "YÙY",
+"reference": "ଣ୍ଣଣ"
+},
+{
+"typed": "þi",
+"reference": "୍ସ"
+},
+{
+"typed": "«â¡ª",
+"reference": "ନ୍ତ୍ରତ୍ଥଦ୍ଧନ୍ତ୍ର"
+},
+{
+"typed": "ß@",
+"reference": "୍ୱଅ"
+},
+{
+"typed": "Ö®&V",
+"reference": "୍ଟପ୍ପଌଠ"
+},
+{
+"typed": "ùª",
+"reference": "ନ୍ତ୍ରେ"
+},
+{
+"typed": "_H`P2[",
+"reference": "ପଐଫଚ୨ଥ"
+},
+{
+"typed": "…̧Ÿ¾<",
+"reference": "ଟ୍ଟମ୍ଭଦ୍ଦଷ୍ଣଣ୍ଟ"
+},
+{
+"typed": "oÞ4w",
+"reference": "କ୍ଟ୍ଫ୪ଙ୍ଗ"
+},
+{
+"typed": "¼F",
+"reference": "ଶ୍ଛୠ"
+},
+{
+"typed": "ÛßkÚõμÉK",
+"reference": "୍ଧ୍ୱଳ୍ଥଂମ୍ପସ୍ତକ"
+},
+{
+"typed": "ÿÀs",
+"reference": "ÿଷ୍ଫଗ୍ଦ"
+},
+{
+"typed": "ówàv",
+"reference": "ିଁଙ୍ଗ୍ମଙ୍ଖ"
+},
+{
+"typed": "ý¤›vEj|ù",
+"reference": "୍ୟଧ୍ୟତ୍ସଙ୍ଖଋହଜ୍ଝେ"
+},
+{
+"typed": "°μ°ôµ",
+"reference": "ପ୍ସମ୍ପପ୍ସôମ୍ପ"
+},
+{
+"typed": "¼ÜŸT",
+"reference": "ଶ୍ଛ୍ନଦ୍ଦଞ"
+},
+{
+"typed": "ZÎ»",
+"reference": "ତତ୍ଥଲ୍ଗ"
+},
+{
+"typed": "¶Ùih",
+"reference": "ମ୍ଫ୍ଣସଷ"
+},
+{
+"typed": "JŠpŠ",
+"reference": "ଔଣ୍ଡକ୍ଟ୍ରଣ୍ଡ"
+},
+{
+"typed": "ZËBZ",
+"reference": "ତଣ୍ଟଳ୍କଈତ"
+},
+{
+"typed": "̄ï̧Ð",
+"reference": "୍̄ରୂମ୍ଭକ୍ଷ୍ଣ"
+},
+{
+"typed": "@Í",
+"reference": "ଅଳ୍ଫ"
+},
+{
+"typed": "IõFÔ|¨ö",
+"reference": "ଓଂୠ୍ଚଜ୍ଝ୍‌ ।"
+},
+{
+"typed": "#[G`",
+"reference": "୰ଥଏଫ"
+},
+{
+"typed": "åétÄ¥¤",
+"reference": "୍ଭୃଗ୍ଧଇ୍̈ୟଧ୍ୟ"
+},
+{
+"typed": "ÐuóôO",
+"reference": "କ୍ଷ୍ଣଙ୍କିଁôଙ"
+},
+{
+"typed": "{Ü",
+"reference": "ଜ୍ଜ୍ନ"
+},
+{
+"typed": "ìËCOμ]…",
+"reference": "ୂଳ୍କଉଙମ୍ପଧଟ୍ଟ"
+},
+{
+"typed": "za×ÔÏIö",
+"reference": "ଚ୍ଛବ୍ଠ୍ଚଳ୍ଳଓ ।"
+},
+{
+"typed": "̈¼Å7ù",
+"reference": "̈ଶ୍ଛସ୍ଖ୭େ"
+},
+{
+"typed": "£‰Sê",
+"reference": "୍ମଣ୍ଣଝୁ"
+},
+{
+"typed": "§Î3èÂx|",
+"reference": "ନ୍ଧତ୍ଥ୩୍ସଷ୍ଠଙ୍ଘଜ୍ଝ"
+},
+{
+"typed": "Áð*²",
+"reference": "ର୍ଷ୍ଟଞ୍ଚବ୍ଧ"
+},
+{
+"typed": "D…~I",
+"reference": "ଊଟ୍ଟଯଓ"
+},
+{
+"typed": "Y¾",
+"reference": "ଣଷ୍ଣ"
+},
+{
+"typed": "7ËqºTíÊ",
+"reference": "୭ଳ୍କକ୍ତଲ୍କଞୂସ୍ୱ"
+},
+{
+"typed": "XÙœÒ",
+"reference": "ଢ୍ଣତ୍ସ୍ନ୍ଖ"
+},
+{
+"typed": "pÁs{r^V",
+"reference": "କ୍ଟ୍ରଷ୍ଟଗ୍ଦଜ୍ଜକ୍ସନଠ"
+},
+{
+"typed": "Fê«Ðèm9Î",
+"reference": "ୠୁନ୍ତକ୍ଷ୍ଣ୍ସଜ୍ଞ୯ତ୍ଥ"
+},
+{
+"typed": "¯́šÑY›@Õ",
+"reference": "ପ୍ତ́ତ୍ପ୍କଣତ୍ସଅ୍ଜ"
+},
+{
+"typed": "›G[kFäL",
+"reference": "ତ୍ସଏଥଳୠଞ୍ଚ୍ଲଖ"
+},
+{
+"typed": "A½Ù",
+"reference": "ଇଶ୍ଚ୍ଣ"
+},
+{
+"typed": "o´gw›z",
+"reference": "କ୍ଟମ୍ବଶଙ୍ଗତ୍ସଚ୍ଛ"
+},
+{
+"typed": "|k@£Ý",
+"reference": "ଜ୍ଝଳଅ୍ମ୍ପ"
+},
+{
+"typed": "âõKbµƒ",
+"reference": "୍ରଂକଭମ୍ପଞ୍ଝଣ୍ଟ"
+},
+{
+"typed": "cÑÝÖ",
+"reference": "ମ୍କ୍ପ୍ଟ"
+},
+{
+"typed": "BŠÒD¢",
+"reference": "ଈଣ୍ଡ୍ଖଞ୍ଚଊଦ୍ଘ"
+},
+{
+"typed": "ðNâ‹Ï",
+"reference": "ର୍ଘତ୍ତ୍ରଣ୍ଢଳ୍ଳ"
+},
+{
+"typed": "›±P\\ô",
+"reference": "ତ୍ସବ୍ଦଚଦô"
+},
+{
+"typed": "GÜ",
+"reference": "ଏ୍ନ"
+},
+{
+"typed": "ÕqDÎ",
+"reference": "୍ଜକ୍ତଊତ୍ଥ"
+},
+{
+"typed": "OÂú¸ÕbHš",
+"reference": "ଙଷ୍ଠୀମ୍ଭ୍ଜଭଐତ୍ପ"
+},
+{
+"typed": "8V",
+"reference": "୮ଠ"
+},
+{
+"typed": "<¤ à́¦",
+"reference": "ଣ୍ଟଧ୍ୟ ୍ମ́ନ୍ଦ"
+},
+{
+"typed": "<qÂ",
+"reference": "ଣ୍ଟକ୍ତଷ୍ଠ"
+},
+{
+"typed": "¢@Í}",
+"reference": "ଦ୍ଘଅଳ୍ଫକ୍ର"
+},
+{
+"typed": "_»Üx",
+"reference": "ପଲ୍ଗ୍ନଙ୍ଘ"
+},
+{
+"typed": "SÓÇ",
+"reference": "ଝ୍ଗସ୍ଫ"
+},
+{
+"typed": "ÅCO́",
+"reference": "ସ୍ଖଉଙଣ୍ଟ́"
+},
+{
+"typed": "CÂ",
+"reference": "ଉଷ୍ଠ"
+},
+{
+"typed": "‹¬́Ûv",
+"reference": "ଣ୍ଢଞ୍ଜ́ତ୍ତ୍ଧଙ୍ଖ"
+},
+{
+"typed": "ål",
+"reference": "୍ଭକ୍ଷ"
+},
+{
+"typed": "ÁŒ½¢",
+"reference": "ଷ୍ଟଣ୍ଠଶ୍ଚଦ୍ଘ"
+},
+{
+"typed": "ûsáûÇ\\6",
+"reference": "ାଗ୍ଦ୍ମୃାସ୍ଫଦ୬"
+},
+{
+"typed": " jm",
+"reference": "ଞ୍ଚ ହଜ୍ଞ"
+},
+{
+"typed": "_Êb¸Ñ",
+"reference": "ପସ୍ୱଭମ୍ଭଞ୍ଚ୍କ"
+},
+{
+"typed": "k¥",
+"reference": "ଳ୍ୟ"
+},
+{
+"typed": "æšcxÞó",
+"reference": "୍ଳତ୍ପମଙ୍ଘ୍ଫିଁ"
+},
+{
+"typed": "¶sê¢",
+"reference": "ମ୍ଫଗ୍ଦୁଦ୍ଘ"
+},
+{
+"typed": "Pg",
+"reference": "ଚଶ"
+},
+{
+"typed": "é±XRGá",
+"reference": "ୃବ୍ଦଢଜଏ୍ମୃ"
+},
+{
+"typed": "¢Ô‰",
+"reference": "ଦ୍ଘ୍ଚଣ୍ଣ"
+},
+{
+"typed": "Ì©¿@",
+"reference": "ଳ୍ପତ୍ତଷ୍ପଅ"
+},
+{
+"typed": "μT‰",
+"reference": "ମ୍ପଞଣ୍ଣ"
+},
+{
+"typed": "b\\À{",
+"reference": "ଭଦତ୍ଥଷ୍ଫଜ୍ଜ"
+},
+{
+"typed": "6NÝ¬A",
+"reference": "୬ଘ୍ପଞ୍ଜଇ"
+},
+{
+"typed": "RŒÕmdg",
+"reference": "ଜଣ୍ଟଣ୍ଠ୍ଜଜ୍ଞୟଶ"
+},
+{
+"typed": "ivªÄù1",
+"reference": "ସଙ୍ଖନ୍ତ୍ରସ୍କେ୧"
+},
+{
+"typed": "P46®",
+"reference": "ଚ୪୬ପ୍ପ"
+},
+{
+"typed": "9j",
+"reference": "୯ହ"
+},
+{
+"typed": "ÔR",
+"reference": "୍ଚଜ"
+},
+{
+"typed": "þYx2¥™Pª",
+"reference": "୍ଣଙ୍ଘ୨୍ୟତ୍ମଚନ୍ତ୍ର"
+},
+{
+"typed": "¸÷Êšªì",
+"reference": "ମ୍ଭ÷ସ୍ୱତ୍ପନ୍ତ୍ରୂ"
+},
+{
+"typed": "Cû¯y}",
+"reference": "ଉାପ୍ତଚ୍ଚକ୍ର"
+},
+{
+"typed": "Lüa",
+"reference": "ଖଃବ"
+},
+{
+"typed": "œÀ",
+"reference": "ତ୍ସ୍ନଣ୍ଟଷ୍ଫ"
+},
+{
+"typed": "HJó¾vX›p",
+"reference": "ଐଔିଁଷ୍ଣଙ୍ଖଢତ୍ସକ୍ଟ୍ର"
+},
+{
+"typed": "8X",
+"reference": "୮ଢ"
+},
+{
+"typed": "&Ö®",
+"reference": "ଌ୍ଟପ୍ପ"
+},
+{
+"typed": "wå",
+"reference": "ଙ୍ଗ୍ଭ"
+},
+{
+"typed": "O¬ÚYP",
+"reference": "ଙଞ୍ଜ୍ଥଣଚ"
+},
+{
+"typed": "]œVŒB",
+"reference": "ଧତ୍ସ୍ନଠଣ୍ଠଈ"
+},
+{
+"typed": "`ê",
+"reference": "ଫୁ"
+},
+{
+"typed": "ñ½TË1AÛ¥",
+"reference": "ଁଶ୍ଚଞଳ୍କ୧ଇ୍ଧ୍ୟ"
+},
+{
+"typed": "H<j™Èd£",
+"reference": "ଐଣ୍ଟହତ୍ମସ୍ତ୍ରୟ୍ମ"
+},
+{
+"typed": "çË",
+"reference": "୍ୱଳ୍କ"
+},
+{
+"typed": "ÕœXôèà©H",
+"reference": "୍ଜତ୍ସ୍ନଢô୍ସ୍ମତ୍ତଐ"
+},
+{
+"typed": "¾Ü",
+"reference": "ଷ୍ଣ୍ନ"
+},
+{
+"typed": "RN",
+"reference": "ଜଘ"
+},
+{
+"typed": "ZÜ9eHOÔÓ",
+"reference": "ତ୍ନ୯ରଐଙ୍ଚ୍ଗ"
+},
+{
+"typed": "þeàüYïÊ",
+"reference": "୍ର୍ମଃଣ୍ରୂସ୍ୱ"
+},
+{
+"typed": "wÐºL±Ce",
+"reference": "ଙ୍ଗକ୍ଷ୍ଣଲ୍କଖବ୍ଦଉରଞ୍ଚ"
+},
+{
+"typed": "|K",
+"reference": "ଜ୍ଝକ"
+},
+{
+"typed": "çμïËJºà",
+"reference": "୍ୱମ୍ପ୍ରୂଳ୍କଔଲ୍କ୍ମ"
+},
+{
+"typed": "¤8ñœ#&™",
+"reference": "ଧ୍ୟ୮ଁତ୍ସ୍ନ୰ଌତ୍ମ"
+},
+{
+"typed": "q²",
+"reference": "କ୍ତବ୍ଧ"
+},
+{
+"typed": "ÒW¶Ü",
+"reference": "୍ଖଡମ୍ଫ୍ନ"
+},
+{
+"typed": "¡¼q¤",
+"reference": "ଦ୍ଧଶ୍ଛକ୍ତଧ୍ୟ"
+},
+{
+"typed": "›¸±WQzm÷",
+"reference": "ତ୍ସମ୍ଭବ୍ଦଡଛଚ୍ଛଜ୍ଞ÷"
+},
+{
+"typed": "_òÂ¿",
+"reference": "ପିଷ୍ଠଷ୍ପ"
+},
+{
+"typed": "IÂæœ",
+"reference": "ଓଷ୍ଠ୍ଳତ୍ସ୍ନ"
+},
+{
+"typed": "¬y¯9±¹",
+"reference": "ଞ୍ଜଚ୍ଚପ୍ତଣ୍ଟ୯ବ୍ଦମ୍ମ"
+},
+{
+"typed": "úBÚoÚvp",
+"reference": "ୀଈ୍ଥକ୍ଟ୍ଥଙ୍ଖକ୍ଟ୍ର"
+},
+{
+"typed": "_µàTµRkº",
+"reference": "ପମ୍ପ୍ମଞମ୍ପଜଳଲ୍କ"
+},
+{
+"typed": "P^kå",
+"reference": "ଚତ୍ତନଳ୍ଭ"
+},
+{
+"typed": "uØ]Q",
+"reference": "ଙ୍କ୍ଡଧଛ"
+},
+{
+"typed": "£²̈¡»&Q",
+"reference": "୍ମବ୍ଧ̈ଦ୍ଧଲ୍ଗଌଛ"
+},
+{
+"typed": "Rs¼y«¿",
+"reference": "ଜଗ୍ଦଶ୍ଛଚ୍ଚତ୍ତନ୍ତଷ୍ପ"
+},
+{
+"typed": "ÁxÃ²LR",
+"reference": "ଷ୍ଟଙ୍ଘଷ୍କବ୍ଧଖଜ"
+},
+{
+"typed": "ÎY6¨Ì",
+"reference": "ତ୍ଥଣଞ୍ଚ୬୍‌ଳ୍ପ"
+},
+{
+"typed": "1]}N¸tõZ",
+"reference": "୧ଧକ୍ରଘମ୍ଭଗ୍ଧଂତ"
+},
+{
+"typed": "ÝSŒ",
+"reference": "୍ପଝଣ୍ଠ"
+},
+{
+"typed": "èùI¬I",
+"reference": "୍ସେଓଞ୍ଜଓ"
+},
+{
+"typed": "e`×§w",
+"reference": "ରଫ୍ଠନ୍ଧଙ୍ଗ"
+},
+{
+"typed": "ýÆv¬",
+"reference": "୍ୟସ୍ପଙ୍ଖଞ୍ଜ"
+},
+{
+"typed": "¶ÚÜ",
+"reference": "ମ୍ଫ୍ଥ୍ନ"
+},
+{
+"typed": "@wá‹z",
+"reference": "ଅଙ୍ଗ୍ମୃଣ୍ଢଚ୍ଛ"
+},
+{
+"typed": "Àø‹<ä‰",
+"reference": "ଷ୍ଫøଣ୍ଢଣ୍ଟ୍ଲଣ୍ଣ"
+},
+{
+"typed": "DFù¶e¤*œ",
+"reference": "ଊୠମ୍ଫେରଧ୍ୟଞ୍ଚତ୍ସ୍ନ"
+},
+{
+"typed": "[]",
+"reference": "ଥଧ"
+},
+{
+"typed": "ÅÑì",
+"reference": "ସ୍ଖ୍କୂ"
+},
+{
+"typed": "L¼Aé«ì",
+"reference": "ଖଶ୍ଛଇୃନ୍ତୂ"
+},
+{
+"typed": "œF]ADV§",
+"reference": "ତ୍ସ୍ନୠଞ୍ଚଧଇଊଠନ୍ଧ"
+},
+{
+"typed": "7Ó0Ñý›}",
+"reference": "୭୍ଗ୦୍କ୍ୟତ୍ସକ୍ର"
+},
+{
+"typed": "j¹",
+"reference": "ହମ୍ମ"
+},
+{
+"typed": "²né",
+"reference": "ବ୍ଧଦ୍ଭୃ"
+},
+{
+"typed": "9x",
+"reference": "୯ଙ୍ଘତ୍ତ"
+},
+{
+"typed": "ül®̈ý",
+"reference": "ଃକ୍ଷପ୍ପ୍̈ୟ"
+},
+{
+"typed": "ƒRuõt",
+"reference": "ଞ୍ଝଜଙ୍କଂଗ୍ଧ"
+},
+{
+"typed": "µQ}«Œ̈©",
+"reference": "ମ୍ପଛକ୍ରନ୍ତଣ୍ଠ̈ତ୍ତ"
+},
+{
+"typed": "VA",
+"reference": "ଠଇ"
+},
+{
+"typed": "jÚ́5μi6ï",
+"reference": "ହ୍ଥ́୫ମ୍ପସ୬୍ରୂ"
+},
+{
+"typed": "°fÀÌ",
+"reference": "ପ୍ସଲଷ୍ଫଳ୍ପ"
+},
+{
+"typed": "ßv[µL",
+"reference": "୍ୱଙ୍ଖଥମ୍ପଖ"
+},
+{
+"typed": "ËS|",
+"reference": "ଳ୍କଝଜ୍ଝ"
+},
+{
+"typed": "`§dDªÏÓþ",
+"reference": "ଫନ୍ଧୟଊନ୍ତ୍ରଳ୍ଳ୍ଗ୍"
+},
+{
+"typed": "Þé¬",
+"reference": "୍ଫୃଞ୍ଜ"
+},
+{
+"typed": "]f̄ÿ&IÝ",
+"reference": "ଧଲ̄ÿଌଓ୍ପ"
+},
+{
+"typed": "μ¥òú›",
+"reference": "ମ୍ପ୍ୟିୀତ୍ସ"
+},
+{
+"typed": "[P&",
+"reference": "ଥଚଌ"
+},
+{
+"typed": "øµTI½ã9",
+"reference": "øମ୍ପଞଓଶ୍ଚ୍ର୯"
+},
+{
+"typed": "2L¿",
+"reference": "୨ଖଷ୍ପ"
+},
+{
+"typed": "Ë²Je®",
+"reference": "ଳ୍କବ୍ଧଔରପ୍ପ"
+},
+{
+"typed": "J…",
+"reference": "ଔଟ୍ଟ"
+},
+{
+"typed": "ÒÚ",
+"reference": "୍ଖ୍ଥ"
+},
+{
+"typed": "̄¡",
+"reference": "̄ଦ୍ଧ"
+},
+{
+"typed": "*KÞéÂ",
+"reference": "ଞ୍ଚକ୍ଫୃଷ୍ଠ"
+},
+{
+"typed": "Ì«‰",
+"reference": "ଳ୍ପତ୍ତନ୍ତଣ୍ଣ"
+},
+{
+"typed": "22ìD",
+"reference": "୨୨ୂଊ"
+},
+{
+"typed": "̈ª\\º¦@±2",
+"reference": "̈ନ୍ତ୍ରଦଲ୍କନ୍ଦଅବ୍ଦ୨"
+},
+{
+"typed": "ñt",
+"reference": "ଁଗ୍ଧ"
+},
+{
+"typed": "hå",
+"reference": "ଷ୍ଭ"
+},
+{
+"typed": "ÿÿšæœp",
+"reference": "ÿÿଞ୍ଚତ୍ପ୍ଳତ୍ସ୍ନକ୍ଟ୍ର"
+},
+{
+"typed": "éÂc±æ5Â",
+"reference": "ୃଷ୍ଠମବ୍ଦ୍ଳ୫ଷ୍ଠ"
+},
+{
+"typed": "MÝú{Q",
+"reference": "ଗ୍ପୀଜ୍ଜଛ"
+},
+{
+"typed": "tÔgš",
+"reference": "ଗ୍ଧ୍ଚଶତ୍ପ"
+},
+{
+"typed": "9Ø›̈¬àRÑ",
+"reference": "୯୍ଡତ୍ସ̈ଞ୍ଜ୍ମଜ୍କ"
+},
+{
+"typed": "Ýq½",
+"reference": "୍ପକ୍ତଶ୍ଚ"
+},
+{
+"typed": "ËF",
+"reference": "ଳ୍କୠ"
+},
+{
+"typed": "å̧7",
+"reference": "୍ଭମ୍ଭ୭"
+},
+{
+"typed": "ùÅ9ïo[",
+"reference": "ସ୍ଖେ୯୍ରୂକ୍ଟଥ"
+},
+{
+"typed": "çuf¶ñ",
+"reference": "୍ୱଙ୍କଲମ୍ଫଁ"
+},
+{
+"typed": "Ȩ̂@Ç",
+"reference": "ସ୍ୱମ୍ଭଅଉମ୍ଭ"
+},
+{
+"typed": "©©CÈJ <¯",
+"reference": "ତ୍ତତ୍ତଉସ୍ତ୍ରଔ ଣ୍ଟପ୍ତ"
+},
+{
+"typed": "¡ŒÐμèoÝ",
+"reference": "ଦ୍ଧଣ୍ଠକ୍ଷ୍ଣମ୍ପ୍ସକ୍ଟ୍ପ"
+},
+{
+"typed": "½óËÐz",
+"reference": "ଶ୍ଚିଁଳ୍କକ୍ଷ୍ଣଚ୍ଛ"
+},
+{
+"typed": "ÝS§¼NÿW",
+"reference": "୍ପଝନ୍ଧଶ୍ଛଘÿଡ"
+},
+{
+"typed": "çŠ2Tóƒp",
+"reference": "୍ୱଣ୍ଡ୨ଞିଁଞ୍ଝକ୍ଟ୍ର"
+},
+{
+"typed": "Ôdm3ÏÁ",
+"reference": "୍ଚୟଜ୍ଞ୩ଳ୍ଳଷ୍ଟ"
+},
+{
+"typed": "¿í́ä°›J",
+"reference": "ଷ୍ପୂ୍́ଲପ୍ସତ୍ସଔ"
+},
+{
+"typed": "E½Lbû",
+"reference": "ଋଶ୍ଚଖଭା"
+},
+{
+"typed": "iÃvdØ",
+"reference": "ସଷ୍କଙ୍ଖୟ୍ଡ"
+},
+{
+"typed": "&6O^yVÃ",
+"reference": "ଌ୬ଙନଚ୍ଚଠଷ୍କ"
+},
+{
+"typed": "UmqÊVãÖ",
+"reference": "ଟଜ୍ଞକ୍ତସ୍ୱଠ୍ର୍ଟ"
+},
+{
+"typed": "¦÷g",
+"reference": "ନ୍ଦ÷ଶ"
+},
+{
+"typed": "ºlæ›šÞO«",
+"reference": "ଲ୍କକ୍ଷ୍ଳତ୍ସତ୍ପ୍ଫଙନ୍ତ"
+},
+{
+"typed": "ðB",
+"reference": "ର୍ଈ"
+},
+{
+"typed": "2*iŠÑj",
+"reference": "୨ଞ୍ଚସଣ୍ଡ୍କହ"
+},
+{
+"typed": "°™¬Ìbû`õ",
+"reference": "ପ୍ସତ୍ମଞ୍ଜଳ୍ପଭାଫଂ"
+},
+{
+"typed": "äÀ¬°ß9§5",
+"reference": "୍ଲଷ୍ଫଞ୍ଜପ୍ସ୍ୱ୯ନ୍ଧ୫"
+},
+{
+"typed": "e9",
+"reference": "ର୯"
+},
+{
+"typed": "EO",
+"reference": "ଋଙ"
+},
+{
+"typed": "àÃÖE5¯T",
+"reference": "୍ମଷ୍କ୍ଟଋ୫ପ୍ତଞ"
+},
+{
+"typed": "kgOÂb÷",
+"reference": "ଳଶଙଞ୍ଚଷ୍ଠଭ÷"
+},
+{
+"typed": "åªÒø",
+"reference": "୍ଭନ୍ତ୍ର୍ଖø"
+},
+{
+"typed": "@ŒõÌöŒ",
+"reference": "ଅଣ୍ଠଂଳ୍ପ ।ଣ୍ଠ"
+},
+{
+"typed": "ç®cs",
+"reference": "୍ୱପ୍ପମଗ୍ଦ"
+},
+{
+"typed": "õ8μµ›",
+"reference": "ଂ୮ମ୍ପମ୍ପତ୍ସ"
+},
+{
+"typed": "´Ä¦c§£Ñ¿",
+"reference": "ମ୍ବସ୍କନ୍ଦମନ୍ଧ୍ମ୍କଷ୍ପ"
+},
+{
+"typed": "çkwÜ",
+"reference": "୍ୱଳଙ୍ଗ୍ନ"
+},
+{
+"typed": "&åXO",
+"reference": "ଌ୍ଭଢଙ"
+},
+{
+"typed": "f2®{",
+"reference": "ଲ୨ପ୍ପଜ୍ଜ"
+},
+{
+"typed": "^£^<̈",
+"reference": "ନ୍ମନଣ୍ଟ̈"
+},
+{
+"typed": "ÑŠa¢",
+"reference": "ଞ୍ଚ୍କଣ୍ଡବଦ୍ଘ"
+},
+{
+"typed": "^LFòšråí",
+"reference": "ନଖୠିତ୍ପକ୍ସ୍ଭୂ"
+},
+{
+"typed": "£æð[Ê±",
+"reference": "୍ର୍ମ୍ଳଥସ୍ୱବ୍ଦଣ୍ଟ"
+},
+{
+"typed": "‹Z̧CùŠñ^",
+"reference": "ଣ୍ଢତମ୍ଭଉଣ୍ଡେଁନ"
+},
+{
+"typed": "Í}¡n7n",
+"reference": "ଳ୍ଫକ୍ରଦ୍ଧଦ୍ଭ୭ଦ୍ଭ"
+},
+{
+"typed": "ßV",
+"reference": "୍ୱଠ"
+},
+{
+"typed": "7JÜzÁ¡à",
+"reference": "୭ଔ୍ନଚ୍ଛଷ୍ଟଦ୍ଧ୍ମ"
+},
+{
+"typed": "Õ",
+"reference": "୍ଜତ୍ଥ"
+},
+{
+"typed": "ãöøäÞ́Ë",
+"reference": "୍ର ।ø୍ଲ୍ଫ́ଳ୍କ"
+},
+{
+"typed": "Yª±v",
+"reference": "ଣନ୍ତ୍ରବ୍ଦଙ୍ଖ"
+},
+{
+"typed": "`¯ŠN",
+"reference": "ଫପ୍ତଣ୍ଡଘ"
+},
+{
+"typed": "Pà ",
+"reference": "ଚ୍ମ "
+},
+{
+"typed": "Bö",
+"reference": "ଈ ।"
+},
+{
+"typed": "™x¤p´d",
+"reference": "ତ୍ମଙ୍ଘଧ୍ୟତ୍ଥକ୍ଟ୍ରମ୍ବୟ"
+},
+{
+"typed": "È×",
+"reference": "ସ୍ତ୍ର୍ଠ"
+},
+{
+"typed": "$én9À$",
+"reference": "ଽତ୍ଥୃଦ୍ଭ୯ଷ୍ଫଽ"
+},
+{
+"typed": "2{́U]°Ã",
+"reference": "୨ଜ୍ଜ́ଟଧପ୍ସଷ୍କ"
+},
+{
+"typed": "$ï½ºš",
+"reference": "ଽ୍ରୂଶ୍ଚଲ୍କତ୍ପ"
+},
+{
+"typed": "Ñ3Ÿ1Õ̧",
+"reference": "୍କ୩ଦ୍ଦ୧୍ଜମ୍ଭ"
+},
+{
+"typed": "Ïnâ`5éÏ",
+"reference": "ଳ୍ଳଦ୍ଭ୍ରଫ୫ୃଳ୍ଳ"
+},
+{
+"typed": "oveÛjß½5",
+"reference": "କ୍ଟଙ୍ଖର୍ଧହ୍ୱଶ୍ଚ୫"
+},
+{
+"typed": "¾à",
+"reference": "ଷ୍ଣ୍ମ"
+},
+{
+"typed": "ucü",
+"reference": "ଙ୍କମଃ"
+},
+{
+"typed": "œJH{×N",
+"reference": "ତ୍ସ୍ନଣ୍ଟଔଐଜ୍ଜ୍ଠଘ"
+},
+{
+"typed": "x@²Q",
+"reference": "ଙ୍ଘଅବ୍ଧଛ"
+},
+{
+"typed": "Vo4lL @",
+"reference": "ଠକ୍ଟ୪କ୍ଷଖ ଅ"
+},
+{
+"typed": "pT®j²",
+"reference": "କ୍ଟ୍ରଞପ୍ପହବ୍ଧ"
+},
+{
+"typed": "®0p²š4",
+"reference": "ପ୍ପ୦କ୍ଟ୍ରବ୍ଧତ୍ପ୪"
+},
+{
+"typed": "iGå}",
+"reference": "ସଏ୍ଭକ୍ର"
+},
+{
+"typed": "{ÓÞX$",
+"reference": "ଜ୍ଜ୍ଗ୍ଫଢଽ"
+},
+{
+"typed": "æý«",
+"reference": "୍ଳ୍ୟନ୍ତ"
+},
+{
+"typed": " îÊéW{§",
+"reference": " ୍ରୁସ୍ୱୃଡଜ୍ଜନ୍ଧ"
+},
+{
+"typed": "½ŠÅnzÞó",
+"reference": "ଶ୍ଚଣ୍ଡସ୍ଖଦ୍ଭଚ୍ଛ୍ଫିଁ"
+},
+{
+"typed": "^¬Å",
+"reference": "ନଞ୍ଜସ୍ଖ"
+},
+{
+"typed": "7@×±S¦",
+"reference": "୭ଅ୍ଠବ୍ଦଝନ୍ଦ"
+},
+{
+"typed": "Ð²&",
+"reference": "କ୍ଷ୍ଣବ୍ଧଌ"
+},
+{
+"typed": "RŒí¤ã",
+"reference": "ଜଣ୍ଠୂଧ୍ୟ୍ର"
+},
+{
+"typed": "ÀÂg<Š",
+"reference": "ଷ୍ଫଷ୍ଠତ୍ଥଶଣ୍ଟଣ୍ଡ"
+},
+{
+"typed": "d¿",
+"reference": "ୟଷ୍ପ"
+},
+{
+"typed": "µoŸZæç",
+"reference": "ମ୍ପକ୍ଟଦ୍ଦତ୍ଳ୍ୱ"
+},
+{
+"typed": "`dVkId",
+"reference": "ଫୟଠଳଓୟ"
+},
+{
+"typed": "2Úåqúô¦²",
+"reference": "୨୍ଥ୍ଭକ୍ତୀôନ୍ଦବ୍ଧ"
+},
+{
+"typed": "`Y]Œl",
+"reference": "ଫଣଧଣ୍ଠକ୍ଷ"
+},
+{
+"typed": "9μ´vçS",
+"reference": "୯ମ୍ପମ୍ବଙ୍ଖ୍ୱଝ"
+},
+{
+"typed": "æ0m<",
+"reference": "୍ଳ୦ଜ୍ଞଣ୍ଟ"
+},
+{
+"typed": "ÈfÏr",
+"reference": "ସ୍ତ୍ରଲତ୍ତଳ୍ଳକ୍ସ"
+},
+{
+"typed": "÷EKYQaüh",
+"reference": "÷ଋକଣଛବଃଷ"
+},
+{
+"typed": "&Q",
+"reference": "ଌଛ"
+},
+{
+"typed": "̈ŸÉv]K¬̄",
+"reference": "̈ଦ୍ଦସ୍ତଙ୍ଖଧକଞ୍ଜ̄"
+},
+{
+"typed": "ew",
+"reference": "ରଙ୍ଗ"
+},
+{
+"typed": "uáÁµ{M",
+"reference": "ଙ୍କ୍ମୃଷ୍ଟମ୍ପଜ୍ଜଗ"
+},
+{
+"typed": "OÿI aÜV",
+"reference": "ଙÿଓ ବ୍ନଠ"
+},
+{
+"typed": "¾ÛÀ",
+"reference": "ଷ୍ଣ୍ଧଷ୍ଫ"
+},
+{
+"typed": "èA{",
+"reference": "୍ସଇଜ୍ଜ"
+},
+{
+"typed": "‹¨ÇSùD",
+"reference": "ଣ୍ଢ୍‌ସ୍ଫଝେଊ"
+},
+{
+"typed": "0›",
+"reference": "୦ତ୍ସ"
+},
+{
+"typed": "şRª",
+"reference": "ଗ୍ଦମ୍ଭଜନ୍ତ୍ର"
+},
+{
+"typed": "eŒpÁ",
+"reference": "ରତ୍ତଣ୍ଠକ୍ଟ୍ରଷ୍ଟ"
+},
+{
+"typed": "Œ3Z7",
+"reference": "ଣ୍ଠ୩ତ୭"
+},
+{
+"typed": "©ë",
+"reference": "ତ୍ତଞ୍ଚୁ"
+},
+{
+"typed": "òšXö_",
+"reference": "ିତ୍ପଢ ।ପ"
+},
+{
+"typed": "0Eì",
+"reference": "୦ଋୂ"
+},
+{
+"typed": "tîÂ^Ð",
+"reference": "ଗ୍ଧ୍ରୁଷ୍ଠନକ୍ଷ୍ଣ"
+},
+{
+"typed": "´c",
+"reference": "ମ୍ବମ"
+},
+{
+"typed": "t¯å®è¸à",
+"reference": "ଗ୍ଧପ୍ତ୍ଭପ୍ପ୍ସମ୍ଭ୍ମ"
+},
+{
+"typed": "ç®C",
+"reference": "୍ୱପ୍ପଉ"
+},
+{
+"typed": "×Ë",
+"reference": "୍ଠଳ୍କ"
+},
+{
+"typed": "¹ýå6éR²",
+"reference": "ମ୍ମ୍ୟ୍ଭ୬ୃଜବ୍ଧ"
+},
+{
+"typed": "}Z̧̄á",
+"reference": "କ୍ରତମ୍ଭ୍̄ମୃ"
+},
+{
+"typed": "£P",
+"reference": "୍ମଚ"
+},
+{
+"typed": "×¼°lï5",
+"reference": "୍ଠଶ୍ଛପ୍ସକ୍ଷ୍ରୂ୫"
+},
+{
+"typed": "×ïÁV",
+"reference": "୍ଠ୍ରୂଷ୍ଟଠ"
+},
+{
+"typed": "`ôw_",
+"reference": "ଫôଙ୍ଗପ"
+},
+{
+"typed": "ÌybØóY",
+"reference": "ଳ୍ପଚ୍ଚଭଣ୍ଟ୍ଡିଁଣ"
+},
+{
+"typed": "pcAKxda",
+"reference": "କ୍ଟ୍ରମଇକଙ୍ଘୟବ"
+},
+{
+"typed": "¬¸",
+"reference": "ଞ୍ଚଞ୍ଜମ୍ଭ"
+},
+{
+"typed": "^¼œ",
+"reference": "ନଶ୍ଛତ୍ସ୍ନ"
+},
+{
+"typed": "`Zm¨Å£",
+"reference": "ଫତଜ୍ଞ୍‌ସ୍ଖ୍ମ"
+},
+{
+"typed": "ËÐë¾áDd",
+"reference": "ଳ୍କକ୍ଷ୍ଣୁଷ୍ଣ୍ମୃଊୟ"
+},
+{
+"typed": "¤¤ëÏ¦Aï",
+"reference": "ଧ୍ୟଧ୍ୟୁଳ୍ଳନ୍ଦଇ୍ରୂ"
+},
+{
+"typed": "ªU_",
+"reference": "ନ୍ତ୍ରଟପ"
+},
+{
+"typed": "Ýt‰Ùf",
+"reference": "୍ପଗ୍ଧଣ୍ଣ୍ଣଲଞ୍ଚ"
+},
+{
+"typed": "At",
+"reference": "ଇଗ୍ଧଞ୍ଚ"
+},
+{
+"typed": "Ñ2",
+"reference": "୍କ୨"
+},
+{
+"typed": "J$pâî",
+"reference": "ଔଽକ୍ଟ୍ର୍ର୍ରୁ"
+},
+{
+"typed": "ËŒ",
+"reference": "ତ୍ତଳ୍କଣ୍ଠ"
+},
+{
+"typed": "7E$‰",
+"reference": "୭ଋଽଣ୍ଣ"
+},
+{
+"typed": "lºμfÃÍB",
+"reference": "କ୍ଷଲ୍କମ୍ପଲଷ୍କଳ୍ଫଈ"
+},
+{
+"typed": "OK",
+"reference": "ଙକ"
+},
+{
+"typed": "ãÄ",
+"reference": "୍ରସ୍କ"
+},
+{
+"typed": "Ûx¤ÝÈÒ",
+"reference": "୍ଧଙ୍ଘଧ୍ୟ୍ପସ୍ତ୍ର୍ଖ"
+},
+{
+"typed": "Kô",
+"reference": "କô"
+},
+{
+"typed": "Kcô",
+"reference": "କତ୍ମ"
+}
+]
+}

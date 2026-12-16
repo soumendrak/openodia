@@ -82,6 +82,7 @@ The tools are available in Odia language. [Getting started](getting-started.md) 
 - [x] [Odia spell checker](#odia-spell-checker)
 - [x] [PII detection and masking](#pii-detection-and-masking)
 - [x] [Legacy font conversion](#legacy-fonts)
+- [x] [Subword tokens](#subword-tokens)
 - [x] [Stemmer and lemmatizer](#stemmer-and-lemmatizer)
 
 
@@ -388,7 +389,7 @@ openodia name --kind first --count 5
 # Extractive summary
 openodia summarize --file article.txt --threshold 3
 
-# Find or mask phone, email, URL, Aadhaar, PAN, PIN code, date
+# Find or mask phone, email, URL, Aadhaar, PAN, PIN code, date, money
 openodia pii "ମୋ ଫୋନ ୯୮୭୬୫୪୩୨୧୦" --mask
 
 # Stopword removal + corpus stats
@@ -509,7 +510,7 @@ sentences("Hello. World!", keep_terminators=False)
 ### :material-spellcheck: Odia spell checker
 
 - `openodia.spell` checks a word, suggests dictionary corrections, and rewrites text. It is offline and adds no dependency. It needs a release newer than 0.2.0: `openodia spell` exits 2 on 0.2.0, and `import openodia.spell` fails on 0.2.0.
-- A suggestion is a dictionary word within akshara edit distance 2, closest first, then the word that appears more often in the offline dictionary. `correct_text` keeps whitespace, punctuation, digits and non-Odia text, and leaves a word unchanged when nothing is within distance 2.
+- A suggestion is a dictionary word within akshara edit distance 2, closest first. Among words at the same akshara distance, each letter closer counts as much as appearing about 3.2 times as often in the offline dictionary. Replacing an akshara by one that differs in more than one part (`ତା` by `ମି`) or that has a different number of consonants (`ସ` by `ସ୍ୱ`, `ସ୍ୱ` by `ଟ୍`) counts as much as appearing about 34 times less often than a one-part change (`ତା` by `ତି`). Letters are NFC code points, so a vowel sign such as `ୌ` is one letter. `correct_text` keeps whitespace, punctuation, digits and non-Odia text, and leaves a word unchanged when nothing is within distance 2.
 
 ```python
 from openodia import spell
@@ -526,9 +527,10 @@ openodia spell --suggest --top 1 "ନମସ୍କର"
 
 ### :material-shield-account: PII detection and masking
 
-- `openodia.pii` finds and masks personal identifiers in Odia text with patterns and one checksum. It is offline and adds no dependency. It needs a release newer than 0.1.14: `openodia pii` exits 2 on 0.1.14 and `import openodia.pii` fails there. `DATE` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["DATE"])` raises `ValueError` and `openodia pii --type DATE` exits 2.
+- `openodia.pii` finds and masks personal identifiers in Odia text with patterns and one checksum. It is offline and adds no dependency. It needs a release newer than 0.1.14: `openodia pii` exits 2 on 0.1.14 and `import openodia.pii` fails there. `DATE` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["DATE"])` raises `ValueError` and `openodia pii --type DATE` exits 2. `MONEY` needs a release newer than 0.2.0: on 0.2.0, `pii.detect(text, types=["MONEY"])` raises `ValueError` and `openodia pii --type MONEY` exits 2.
 - Odia digits (`୦`-`୯`) and ASCII digits are both recognised. Offsets in the result count characters of your original text. On the command line they count the text it read: `--file` drops a leading BOM and turns CRLF and a lone CR into LF. `-` (stdin) drops a leading BOM only and keeps any `\r`: a Linux or macOS pipe delivers `\r\n` unchanged, so offsets from `-` can differ from `--file` by one per line break.
-- Matches that overlap merge into one span typed by the longest match, so for every detected value no part of it stays visible; see the limits below. A tie goes to the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `DATE`. `min_confidence` is applied before merging.
+- Matches that overlap merge into one span typed by the longest match, so for every detected value no part of it stays visible; see the limits below. A tie goes to the earlier of `EMAIL`, `URL`, `AADHAAR`, `PAN`, `PHONE`, `PINCODE`, `MONEY`, `DATE`. A `MONEY` match that overlaps a match of another type is dropped, so `MONEY` never changes the span or the type of another match. Only the types in `types` and the matches that reach `min_confidence` count. `min_confidence` is applied before merging.
+- `openodia pii` does not look for `MONEY` unless you pass `--type MONEY`; repeat `--type` to search for other types too.
 - `openodia pii --json` puts the raw matched `text` in every entity, so it contains the PII. Use `--mask --json` for output that holds only the masked text.
 
 ```python
@@ -541,6 +543,10 @@ pii.mask(text)
 # 'ମୋ ଫୋନ <PHONE>, ମେଲ <EMAIL>, ଆଧାର <AADHAAR>, PIN <PINCODE>'
 pii.mask(text, types=["EMAIL"], placeholder=lambda entity: "***")
 pii.detect(text, min_confidence=0.9)
+masked, store = pii.pseudonymize(text)
+# 'ମୋ ଫୋନ <PHONE_1>, ମେଲ <EMAIL_1>, ଆଧାର <AADHAAR_1>, PIN <PINCODE_1>'
+store.restore(masked) == text
+# True
 ```
 
 | Type | What it matches | Confidence |
@@ -552,6 +558,7 @@ pii.detect(text, min_confidence=0.9)
 | `PAN` | `AAAPA1234A`: uppercase, fourth letter one of `PCHFATBLJG` | 0.95 |
 | `PINCODE` | 6 digits, first 1-9, directly after `PIN`, `Pincode`, `PIN code` or `ପିନ` | 0.8 |
 | `DATE` | A real calendar day from 1900 to 2099. Named: `D Month YYYY` or `Month D, YYYY` with an English or Odia month name (`15 January 2024`, `15th Jan. 2024`, `May 4, 2024`, `୧୫ ଜାନୁଆରୀ ୨୦୨୪`), confidence 0.85. Digits only, day-month-year with `/`, `-` or `.` (`15/01/2024`, `5.1.2024`), confidence 0.7. `31/02/2024`, month 13, years outside that range and a date split by a line break are not found | 0.85 / 0.7 |
+| `MONEY` | A number directly after `₹`, `Rs` or `Rs.` (`₹1,50,000.50`, `Rs. 500`), or directly before `ଟଙ୍କା` (`୫୦୦ ଟଙ୍କା`, `500-600 ଟଙ୍କା`). Digit runs join into one number across up to three letters, `.`, `,`, dashes or zero-width joiners. One space or no-break space can come between the number and the sign or word. `Rs` is case-sensitive and must not follow a letter of any script or an Odia sign | 0.9 |
 
 The wider local-part class can mask more than the address: leading delimiters can be swallowed, so `key=val@host.com`, `?q=a@b.com`, `path/to/a@c.com` and `price$5@x.com` lose their prefix, `` `a@b.com` ``, `'a@b.com'` and `**a@b.com**` swallow only the leading delimiter, `ssh://git@host.com` loses `//` (`ssh://git@host` has no top-level domain and stays unchanged), and `www.x.com/a@b.com` becomes `<EMAIL>` instead of `<URL>`; nothing leaks.
 
@@ -559,7 +566,7 @@ Confidence ranks how specific a pattern is; it is not a probability.
 
 ??? warning "What it does not catch"
     - **Names**, nicknames and addresses. A masked text can still identify a person, so this is not anonymisation.
-    - Dates outside the `DATE` shapes, such as `15 January` with no year or `01/13/2024` month first, amounts, bank account and card numbers, landline numbers, passport and voter IDs.
+    - Dates outside the `DATE` shapes, such as `15 January` with no year or `01/13/2024` month first, amounts without `₹`, `Rs` or `ଟଙ୍କା` next to them, amount words such as `lakh` after the digits, bank account and card numbers, landline numbers, passport and voter IDs.
     - Lowercase PAN, Aadhaar written with other separators or split by line breaks, and a PIN code with no `PIN` or `ପିନ` before it.
     - Aadhaar numbers starting with 0 or 1, which UIDAI does not issue.
     - A bare domain with no `http(s)://` or `www.`, an email whose local part is over 64 characters (see the `EMAIL` row), and digits of other scripts such as Devanagari.
@@ -568,7 +575,7 @@ Confidence ranks how specific a pattern is; it is not a probability.
 
 - `mask` repeats detection and replacement until nothing changes, at most 10 passes, because masking a value can expose one that was glued to it, such as a PAN written right before a URL. With the default `<TYPE>` tags, masking its own output therefore changes nothing, unless the input chains more than 10 glued values. Past that, the text `mask` returns can still contain raw PII, so do not rely on it for input like that. A custom `placeholder` receives entities from the later passes too, with offsets into the partly masked text, and one that returns PII-shaped text, for example one that keeps the last four digits, can keep the loop running to its limit.
 - `detect` and `mask` raise `TypeError` for a `text` that is not a `str` or `types` given as a bare string, and `ValueError` for an unknown type or a `min_confidence` outside 0 to 1.
-- There is no pseudonymisation or reversible mapping: masking is one-way.
+- `mask` is one-way. `pseudonymize` writes numbered placeholders such as `<PHONE_1>` and returns a `KeyStore`, and `KeyStore.restore` puts the values back. The store holds the raw values, so keep it as private as the original text. `pii.pseudonymize` and `pii.KeyStore` need a release newer than 0.2.0: they raise `AttributeError` on 0.2.0.
 
 ### :material-format-letter-case: Odia alphabets 
 
@@ -912,16 +919,65 @@ wf.get_summary(threshold=3.0) # higher the threshold lesser the summary text
 
 ### :material-format-font: Legacy fonts
 
-`openodia.legacy` needs a release newer than 0.2.0: `import openodia.legacy` fails on 0.2.0. `legacy.decode` reads the bytes of text typed in an 8-bit Odia font as keystroke characters: cp1252 for each defined byte, while 0x81, 0x8D, 0x8F, 0x90 and 0x9D, which that codec leaves undefined, stay as those code points. `legacy.to_unicode(text, font="ORTTSarala")` converts those keystrokes to NFC Unicode Odia, so ଡ଼ is consonant plus nukta. `SUPPORTED_FONTS` is `("ORTTSarala",)`.
+`openodia.legacy` needs a release newer than 0.2.0: `import openodia.legacy` fails on 0.2.0. `legacy.decode` reads the bytes of text typed in an 8-bit Odia font as keystroke characters: cp1252 for each defined byte, while 0x81, 0x8D, 0x8F, 0x90 and 0x9D, which that codec leaves undefined, stay as those code points. `legacy.to_unicode(text, font="ORTTSarala")` converts those keystrokes to NFC Unicode Odia, so ଡ଼ is consonant plus nukta. `font="AkrutiOriSarala"` converts AkrutiOriSarala keystrokes the same way. `SUPPORTED_FONTS` is `("ORTTSarala", "AkrutiOriSarala")`. `legacy.detect_font(text)` converts each word of the text with each font and picks the font whose result has the most words that `spell.is_correct` accepts. A word is a run of characters between whitespace, as `str.split` sees it. A word counts for a font only when it holds a non-ASCII key that the font does not turn into only spaces and dandas, or into nothing, because English text is typed with the same ASCII keys and AkrutiOriSarala types the danda with `ö`. A word of one or two letters, as `str.isalpha` sees each character after `.?!,;:` and ASCII quotes at the ends are left out, does not count, because Latin text produces such words (`jó`, `dû`, `É`). The typographic quotes `“`, `”`, `‘`, `’`, `«` and `»` stay, because a font maps each of those keys to Odia. A text made only of such short words still gets no font, even when the keys are legacy font keys (`LÞ`, `Kò Pû`). Its conversion, with ASCII punctuation, whitespace and dandas at the ends left out, must start with a letter, as `str.isalpha` sees it, and be a word that `spell.is_correct` accepts. It returns a dict with the keys `font` and `confidence`, typed as `FontGuess`. `confidence` is the count for that font divided by the count for all fonts. `legacy.to_unicode_auto(text)` converts the whole text with that font. A tie, text with no known word, text of ASCII words only, and text with an Odia code point or a danda get no font, and `to_unicode_auto` leaves them as they are, so plain ASCII text does not change. A text that mixes the two fonts gets the one font with the most known words, and the words of the other font are converted with it and come out wrong: split such a text into runs of one font and call `to_unicode_auto` on each run. For example, `Niels Möller wrote this code.`, `Köln` and `£5` get no font, and `½` alone gets ORTTSarala (`ଷ୍ଟ`). Hungarian `Ez egy jó film.`, French `Elle a dû partir.` and Portuguese `É um bom dia` get no font. Latin text can still match when a longer word converts to a known word: `detect_font` gives AkrutiOriSarala for Italian `ciò` (`ମସି`). Pass `font` to `to_unicode` when you know the font.
 
 ```python
 from openodia import legacy
 
 legacy.decode(b"JX\xcf\x85")  # 'JXÏ…'
 legacy.to_unicode(legacy.decode(b"JX\xcf\xdeA"), font="ORTTSarala")  # 'ଓଡ଼ିଆ'
+legacy.to_unicode("IWÿò@û", font="AkrutiOriSarala")  # 'ଓଡ଼ିଆ'
+legacy.detect_font("IWÿò@û")  # {'font': 'AkrutiOriSarala', 'confidence': 1.0}
+legacy.to_unicode_auto("JXÏÞA")  # 'ଓଡ଼ିଆ'
 ```
 
 After the glyph table, `to_unicode` rebuilds each syllable in Unicode order: reph, base consonant, subjoined forms in the order typed, vowel sign, then nasal or visarga. A reph, vowel sign, nasal or visarga typed before a subjoined form gives the same output as typed after it (`ÒLÕÔÍ` and `ÒLÔÍÕ` both give `କ୍ୟ୍ରେଂ`). A reph typed in a syllable with no base consonant stays where it was typed. The left matra `Ò`, typed before the consonant, joins its right half `ß`, `×` or `Ð` into ୈ, ୌ or ୋ wherever that half is typed in the syllable (`ÒLàÔß` and `ÒLÔßà` both give `ର୍କ୍ୟୈ`). Only the first right half joins it, and a later one stays as typed (`ÒLÐß` gives `କୋß`). A second `Ò` in the same syllable gives େ after the joined sign (`ÒLÒÐ` gives `କୋେ`). A second reph in the same syllable is dropped (`Làà` gives `ର୍କ`). Nasals and visarga keep the order typed (`LÓÕ` gives `କଃଂ`). A nukta, `Ï` or a Unicode `଼`, goes right after the consonant typed last before it in the same syllable, ahead of any halant or zero-width joiner, also when a vowel sign, nasal, visarga or reph is typed in between (`XÐÏ` and `XÏÐ` both give `ଡ଼ା`). In a syllable with no consonant, a nukta goes ahead of the vowel signs. `ú` typed after କ, ସ or ପ puts a half ta before that consonant (`DLúf` gives `ଉତ୍କଳ`). A run of numeric separators all convert (`1Ð2Ð3` gives `୧|୨|୩`). The ORTTSarala glyph table and the `ú` half-ta rule come from the OdiaWikimedia ORTT-Sarala converter, https://github.com/OdiaWikimedia/Converter.
+
+For AkrutiOriSarala the syllable rules above apply with its own keys. The left matra is `ù`, and its right halves `÷`, `û` and `ø` give ୈ, ୋ and ୌ (`ùKû` gives `କୋ`). The reph is `ð` (`Kûð` gives `ର୍କା`). A Unicode `଼` follows the nukta rule (`Wû଼` gives `ଡ଼ା`). `Wÿ` and `Xÿ` give ଡ଼ and ଢ଼. The `ú` half-ta rule and the numeric separator rule are for ORTTSarala only (`Kú` gives `କୀ` and `1û2` gives `୧ା୨`). The AkrutiOriSarala glyph table comes from the OdiaWikimedia Akruti-Sarala converter, with one change: `Gø` gives `ଐ`, where that converter puts a space before `ଐ`. As in that converter, the table has `ô` only after `[`, `]`, `L`, `c` and `_` (`[ô` gives `ଥି`, `cô` gives `ତ୍ମ` and `_ô` gives `ତ୍ପ`), and `to_unicode` leaves any other `ô` as typed (`Kô` gives `କô`). The text of the Akruti 2006 fonts catalog, https://www.akruti.com/downloads/font-catalogs/Oriya/Akruti%20Regular%20Oriya%20%282006%29%20Font%20Catalog.pdf, has `ô` only after `[`, in `RûYò[ôfû` (`RûYò[ôfû` gives `ଜାଣିଥିଲା`). Some other keys have two readings, one in this table and one in the SIL map of AkrutiOriSarala-99; the docs list them, and this table follows the converter.
+
+Keys with two readings in AkrutiOriSarala. The first reading is what `to_unicode` gives. It follows the OdiaWikimedia converter. The second reading is from the SIL TECkit map of AkrutiOriSarala-99 (`Ori2Uni_AkrutiOriSarala99.map`). No glyph-level evidence settles these keys, so the table keeps the first reading. A key marked "unchanged" is not in the table, so `to_unicode` leaves it as typed.
+
+| Key | `to_unicode` gives | SIL map gives |
+| --- | --- | --- |
+| `}` | କ୍ର | ତ୍କ |
+| `Ô` | ୍ଚ | ୍ଜ |
+| `Õ` | ୍ଜ | ୍ଝ |
+| `á` | ୍ମୃ | ମ୍ତ |
+| `œ` | ତ୍ସ୍ନ | ସ୍ତ୍ନ |
+| `¼` | ଶ୍ଛ | ଶ୍ଥ |
+| `t` | ଗ୍ଧ | ଗ୍ଚ |
+| `*` | ଞ୍ଚ | the ASCII character `*` |
+| `<` | ଣ୍ଟ | an ASCII character (the map names byte 0x3C `left_square_bracket`) |
+| `ö` | ` ।` (a space, then ।) | ।, with no space |
+| `€` (byte 0x80) | unchanged | ଚ୍ଛ |
+| `„` (byte 0x84) | unchanged | କ୍ଷ୍ଙ |
+| `†` (byte 0x86) | unchanged | ୍ହ |
+| `‡` (byte 0x87) | unchanged | ଡ୍ଡ |
+| `ˆ` (byte 0x88) | unchanged | ୍କ |
+| byte 0x90 | unchanged | ୍ଞ |
+| `˜` (byte 0x98) | unchanged | ୍ତ |
+| `·` (byte 0xB7) | unchanged | ଟ୍ଭ |
+| `ÿ` (byte 0xFF) | unchanged | ଼ |
+
+### :material-set-split: Subword tokens
+
+- `openodia.subword` needs a release newer than 0.2.0: `import openodia.subword` fails on 0.2.0. It counts, splits and chunks text with the BrahmicTokenizer-131K vocabulary (Apache License 2.0).
+- It needs the `tokenizers` package. Install it with `pip install "openodia[subword]"`. `import openodia` does not load `tokenizers`.
+- The first call downloads `tokenizer.json` (about 8 MB) at a pinned revision, checks its SHA-256 and keeps it in `$XDG_CACHE_HOME/openodia/subword`. When `XDG_CACHE_HOME` is not set or is not an absolute path, the folder is `~/.cache/openodia/subword`. Set `OPENODIA_SUBWORD_FILE` to a local copy to work offline. The module uses the value of `XDG_CACHE_HOME` and of `OPENODIA_SUBWORD_FILE` as written. It does not strip spaces, and it does not expand `~`, `$HOME` or `${HOME}`.
+- Every function converts text to NFC first, so ଡ଼ as `U+0B5C` and as `U+0B21 U+0B3C` gives the same tokens.
+- A count is exact only for a model that uses this tokenizer. A count for a GPT or Claude model is an estimate.
+
+```python
+from openodia import subword
+
+subword.count_tokens("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।")  # 15
+subword.tokenize("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।")[:3]  # ['ମୁଁ', ' ଓ', 'ଡ଼ି']
+subword.decode(subword.encode("ଓଡ଼ିଆ"))  # 'ଓଡ଼ିଆ'
+subword.chunk("ମୁଁ ଓଡ଼ିଆ ଭାଷାକୁ ଭଲ ପାଏ।", 8)  # ['ମୁଁ ଓଡ଼ିଆ ଭାଷା', 'କୁ ଭଲ ପାଏ।']
+subword.count_tokens(["ଓଡ଼ିଆ ଭାଷା", "ମୁଁ ଭଲ ପାଏ"], per_word=True)  # 2.2
+```
+
+See the [Subword tokens API](api/subword.md) for the model file, the license and the paper.
 
 ## :bug: Known Issues
 

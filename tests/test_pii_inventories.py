@@ -14,6 +14,7 @@ ONE_OF_EACH = {
     "PAN": "ABCPE1234F",
     "PINCODE": "PIN 751001",
     "DATE": "15 January 2024",
+    "MONEY": "Rs 500",
 }
 WORDS = {
     "PHONE": ("phone", "mobile"),
@@ -23,6 +24,7 @@ WORDS = {
     "PAN": ("PAN",),
     "PINCODE": ("PIN code",),
     "DATE": ("date",),
+    "MONEY": ("money",),
 }
 INVENTORIES = [
     ("docs/application.md", "#### Masking phone"),

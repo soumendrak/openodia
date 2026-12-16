@@ -151,7 +151,7 @@ def test_package_exports_the_module_once() -> None:
 
     assert openodia.legacy is legacy
     assert openodia.__all__.count("legacy") == 1
-    assert legacy.__all__ == ["SUPPORTED_FONTS", "decode", "to_unicode"]
+    assert legacy.__all__ == ["SUPPORTED_FONTS", "FontGuess", "decode", "detect_font", "to_unicode", "to_unicode_auto"]
 
 
 ORTT_TABLE_SHA256 = "49369ff51556b5ada2854a3895436f5e13c1dab38e2a1837a9391da08f5d84a3"
