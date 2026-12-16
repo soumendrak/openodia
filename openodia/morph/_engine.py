@@ -477,7 +477,8 @@ def stem(word: str) -> str:
         word: One token. A sentence is not split.
 
     Returns:
-        The stem. ``stem(stem(word))`` is ``stem(word)``. ``""`` stays ``""``.
+        The stem. ``stem(stem(word))`` is ``stem(word)`` for 84,336 of the
+        84,362 distinct Odia dictionary tokens, and not for the other 26. ``""`` stays ``""``.
         A non-str raises ``TypeError``.
     """
     return _analyze(word)[0]

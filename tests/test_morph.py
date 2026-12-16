@@ -750,3 +750,43 @@ def test_the_achh_guard_changes_no_dictionary_token(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(engine, "_SUPPLETIVE_PRESENT_STEM", "\0")
     unguarded = [(stem(token), lemma(token)) for token in tokens]
     assert [token for token, one, other in zip(tokens, guarded, unguarded, strict=True) if one != other] == []
+
+
+_STEM_NOT_IDEMPOTENT = (
+    "ଅନକ୍ରମଣକରିବା",
+    "ଅମରିବା",
+    "ଅଳ୍ପରିବା",
+    "ଆଉଟପିଟାରିଛନ୍ତି",
+    "ଇଣ୍ଟେଲିଜିବିଲିଟି",
+    "ଇନଫଲେସନିବିଲିଟି",
+    "ଓଲଟାଇବା",
+    "କମବ୍ୟାଙ୍କିବା",
+    "ଗାବିବା",
+    "ଘାଟାରିବା",
+    "ଛିଙ୍କିବା",
+    "ଜିନରିଲା",
+    "ନକରିବା",
+    "ନବବିପରିବା",
+    "ପନିପରିବା",
+    "ପମ୍ପରିବା",
+    "ପରିକ୍ସନିବିଲିଟି",
+    "ପହଁରିବା",
+    "ଫିଙ୍କିବା",
+    "ବଞ୍ଚିବିବା",
+    "ବାନ୍ଦରିଲା",
+    "ଭୁଙ୍କିବା",
+    "ଭୋକିବିଲିଟି",
+    "ମଦିବିବର",
+    "ମନେକରିବା",
+    "ମୋନେଟାରିବା",
+)
+
+
+def test_stem_is_idempotent_on_every_dictionary_token_except_the_pinned_26() -> None:
+    from openodia.corpus.dictionary import get_dictionary
+
+    odia_run = re.compile(r"[\u0b00-\u0b7f]+")
+    tokens = {token for value in get_dictionary().values() for token in odia_run.findall(_nfc(value))}
+    assert len(tokens) == 84362
+    assert len(_STEM_NOT_IDEMPOTENT) == 26
+    assert sorted(token for token in tokens if stem(stem(token)) != stem(token)) == sorted(_STEM_NOT_IDEMPOTENT)
