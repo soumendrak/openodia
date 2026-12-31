@@ -225,6 +225,7 @@ _HUMANS = frozenset(_nfc(word) for word in ("ଲୋକ", "ବାଳକ", "ମଣ
 _INFINITIVE_OVERRIDE = {_nfc("ଯା"): "ଯିବା", _nfc("ଥା"): "ଥିବା", _nfc("ଚାହ"): _nfc("ଚାହିଁବା")}
 _CONJUNCTIVE_ROOTS = {_nfc("ହୋ"): _nfc("ହେ")}
 _SUPPLETIVE_PRESENT_STEM = _nfc("ଅଛ")
+_BILITY_SUFFIX = _nfc("ବିଲିଟି")
 _NASAL_ROOTS = tuple(root for root, form in _INFINITIVE_OVERRIDE.items() if form.startswith(root + "ିଁ"))
 
 
@@ -325,7 +326,11 @@ def _allows(guard: Guard, remainder: str) -> bool:
 
 
 def _known_nominal(remainder: str) -> bool:
-    return remainder in _NOUNS or remainder in _HUMANS
+    return (
+        remainder in _NOUNS
+        or remainder in _HUMANS
+        or (len(remainder) > len(_BILITY_SUFFIX) and remainder.endswith(_BILITY_SUFFIX) and _shape(remainder))
+    )
 
 
 def _infinitive_surface(text: str) -> bool:
@@ -477,8 +482,8 @@ def stem(word: str) -> str:
         word: One token. A sentence is not split.
 
     Returns:
-        The stem. ``stem(stem(word))`` is ``stem(word)`` for 84,336 of the
-        84,362 distinct Odia dictionary tokens, and not for the other 26. ``""`` stays ``""``.
+        The stem. ``stem(stem(word))`` is ``stem(word)`` for 84,340 of the
+        84,362 distinct Odia dictionary tokens, and not for the other 22. ``""`` stays ``""``.
         A non-str raises ``TypeError``.
     """
     return _analyze(word)[0]

@@ -757,8 +757,6 @@ _STEM_NOT_IDEMPOTENT = (
     "ଅମରିବା",
     "ଅଳ୍ପରିବା",
     "ଆଉଟପିଟାରିଛନ୍ତି",
-    "ଇଣ୍ଟେଲିଜିବିଲିଟି",
-    "ଇନଫଲେସନିବିଲିଟି",
     "ଓଲଟାଇବା",
     "କମବ୍ୟାଙ୍କିବା",
     "ଗାବିବା",
@@ -769,24 +767,53 @@ _STEM_NOT_IDEMPOTENT = (
     "ନବବିପରିବା",
     "ପନିପରିବା",
     "ପମ୍ପରିବା",
-    "ପରିକ୍ସନିବିଲିଟି",
     "ପହଁରିବା",
     "ଫିଙ୍କିବା",
     "ବଞ୍ଚିବିବା",
     "ବାନ୍ଦରିଲା",
     "ଭୁଙ୍କିବା",
-    "ଭୋକିବିଲିଟି",
     "ମଦିବିବର",
     "ମନେକରିବା",
     "ମୋନେଟାରିବା",
 )
 
 
-def test_stem_is_idempotent_on_every_dictionary_token_except_the_pinned_26() -> None:
+def test_stem_is_idempotent_on_every_dictionary_token_except_the_pinned_22() -> None:
     from openodia.corpus.dictionary import get_dictionary
 
     odia_run = re.compile(r"[\u0b00-\u0b7f]+")
     tokens = {token for value in get_dictionary().values() for token in odia_run.findall(_nfc(value))}
     assert len(tokens) == 84362
-    assert len(_STEM_NOT_IDEMPOTENT) == 26
+    assert len(_STEM_NOT_IDEMPOTENT) == 22
     assert sorted(token for token in tokens if stem(stem(token)) != stem(token)) == sorted(_STEM_NOT_IDEMPOTENT)
+
+
+@pytest.mark.parametrize(
+    "word",
+    (
+        "ଇଣ୍ଟେଲିଜିବିଲିଟି",
+        "ଇନଫଲେସନିବିଲିଟି",
+        "ପରିକ୍ସନିବିଲିଟି",
+        "ଭୋକିବିଲିଟି",
+    ),
+)
+def test_pinned_bility_nouns_lemmatize_as_nouns(word: str) -> None:
+    assert stem(word) == word
+    assert stem(stem(word)) == word
+    got = lemma(word)
+    assert got.pos == "NOUN"
+    assert got == Lemma(word, "NOUN", NounFeatures("singular", "nominative", False))
+
+
+@pytest.mark.parametrize("word", ("ଆକ୍ଟେବିଲିଟି", "ମୋବିଲିଟି"))
+def test_other_dictionary_bility_nouns_lemmatize_as_nouns(word: str) -> None:
+    assert stem(word) == word
+    assert stem(stem(word)) == word
+    assert lemma(word) == Lemma(word, "NOUN", NounFeatures("singular", "nominative", False))
+
+
+def test_inflected_bility_noun_peels_case_and_bare_biliti_keeps_definite() -> None:
+    assert stem("ଇଣ୍ଟେଲିଜିବିଲିଟିର") == "ଇଣ୍ଟେଲିଜିବିଲିଟି"
+    assert lemma("ଇଣ୍ଟେଲିଜିବିଲିଟିର") == Lemma("ଇଣ୍ଟେଲିଜିବିଲିଟି", "NOUN", NounFeatures("singular", "genitive", False))
+    assert stem("ବିଲିଟି") == "ବିଲି"
+    assert lemma("ବିଲିଟି") == Lemma("ବିଲି", "NOUN", NounFeatures("singular", "nominative", True))
